@@ -1772,13 +1772,17 @@
     var FX = { now:0 };
     function fxBusy(pl){ return !!(pl.fxNow || (pl.fxQueue && pl.fxQueue.length)); }
     /* ================= 入力バッファ =================
-       役演出中や着地処理の瞬間など、短い入力ロック中に押された回転／移動キーを
-       捨てずに少しだけ保持し、入力できる状態になった時点で順番に適用する。
-       保持は最大1500ms・最大4件まで（古いもの／溢れたものから捨てる）。
-       対象は回転（rotL／rotR）と左右移動だけ（ハードドロップや詠唱は保持しない） */
+       ツモの切り替わりの僅かな間など、演出中でない短い入力ロック中に押された
+       回転／移動キーを捨てずに少しだけ保持し、入力できる状態になった時点で
+       順番に適用する。保持は最大1500ms・最大4件まで（古いもの／溢れたものから捨てる）。
+       対象は回転（rotL／rotR）と左右移動だけ（ハードドロップや詠唱は保持しない）。
+       役演出の再生中はそのプレイヤーの入力不可（確定仕様）：演出中の入力は
+       バッファにも入れずその場で捨て、演出開始時点で溜まっていた分も破棄する
+       （enqueueFx 側でクリア）。 */
     var INPUT_BUF_MS = 1500, INPUT_BUF_MAX = 4;
     function bufferInput(pl, act){
       if (act !== "left" && act !== "right" && act !== "rotL" && act !== "rotR") return;
+      if (fxBusy(pl)) return; // 演出中は入力を受け付けない（バッファにも入れない）
       if (!pl.inputBuf) pl.inputBuf = [];
       pl.inputBuf.push({act:act, at:performance.now()});
       while (pl.inputBuf.length > INPUT_BUF_MAX) pl.inputBuf.shift();
@@ -1813,6 +1817,9 @@
     }
     function enqueueFx(pl, entries){
       if (!pl.fxQueue) pl.fxQueue = [];
+      // 演出開始：この時点で入力バッファに残っていた先行入力は破棄する
+      // （演出明けのツモへ持ち越さない）
+      if (pl.inputBuf) pl.inputBuf.length = 0;
       entries.forEach(function(r){
         // 演出は判定が返した証拠集合をそのまま使う（sids／lineCells／rect）
         pl.fxQueue.push({ name:r.name, stars:r.stars, stageUp:!!r._stageUp,
@@ -4838,7 +4845,7 @@
         }
         if (isEnd) renderEndless(); else render();
       } else {
-        // ロック中（演出中など）に押された回転／移動は捨てずにバッファへ回す
+        // ロック中に押された回転／移動はバッファへ回す（ただし演出中は bufferInput 側で破棄される）
         if (inGame && !frozen && pl.piece){
           if (edge(SETTINGS.pad.rotL)) bufferInput(pl, "rotL");
           if (edge(SETTINGS.pad.rotR)) bufferInput(pl, "rotR");
