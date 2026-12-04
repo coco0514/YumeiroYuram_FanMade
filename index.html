@@ -1017,7 +1017,7 @@
         <div class="set-audio-row">
           <span class="set-label">BGM</span>
           <button class="vol-btn" id="set-bgm-toggle"></button>
-          <input type="range" class="vol-slider" id="set-bgm-vol" min="0" max="100" step="1" value="80" aria-label="BGMの音量" />
+          <input type="range" class="vol-slider" id="set-bgm-vol" min="0" max="100" step="1" value="20" aria-label="BGMの音量" />
           <span class="vol-val" id="set-bgm-val"></span>
         </div>
         <div class="set-audio-row">
@@ -4072,7 +4072,7 @@
     var DEFAULT_PAD = {left:14, right:15, soft:13, hard:12, rotL:2, rotR:1, chant:3};
     var SETTINGS_KEY = "yumeSettingsV1";
     var SETTINGS = { keys:Object.assign({}, DEFAULT_KEYS), pad:Object.assign({}, DEFAULT_PAD),
-      palette:"standard", bgmOn:true, bgmVol:80, seOn:true, seVol:80, cpuDiff:"normal" };
+      palette:"standard", bgmOn:true, bgmVol:20, seOn:true, seVol:80, cpuDiff:"normal" };
     function loadSettings(){
       try {
         var raw = localStorage.getItem(SETTINGS_KEY);
@@ -4221,7 +4221,7 @@
       var v = base * Math.pow(10, db / 20);
       return v < 0 ? 0 : (v > 1 ? 1 : v);
     }
-    var BGM = { mode:null, position:0, playing:false, gain:0.8, restartRequested:false };
+    var BGM = { mode:null, position:0, playing:false, gain:0.2, restartRequested:false };
     var SE = { gain:0.8 };
     var bgmAudio = new Audio();
     bgmAudio.loop = true;
