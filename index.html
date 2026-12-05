@@ -609,6 +609,9 @@
       @media (pointer:coarse){ #touch-endless{ display:flex; } }
       #e-countdown{ position:absolute; inset:0; display:none; align-items:center; justify-content:center; pointer-events:none; z-index:5; }
       #e-countdown span{ display:inline-block; font-size:120px; font-weight:800; color:#f7547d; text-shadow:0 4px 0 rgba(36,17,64,.9), 0 10px 28px rgba(247,84,125,.45); }
+      /* 残り5秒以下の警告カウントダウン（開始カウントダウンより大きく、熱い赤で毎秒ポップ表示） */
+      #e-lowcd{ position:absolute; inset:0; display:none; align-items:center; justify-content:center; pointer-events:none; z-index:8; }
+      #e-lowcd span{ display:inline-block; font-size:170px; font-weight:800; color:#ff3b30; text-shadow:0 5px 0 rgba(36,17,64,.9), 0 12px 34px rgba(255,59,48,.55); }
       .e-result-rows{ display:flex; flex-direction:column; gap:4px; margin:10px 0 2px; }
       .e-result-row{ display:flex; justify-content:space-between; gap:10px; font-size:14px; font-weight:700; border-bottom:1px dashed #f0d9e6; padding:3px 2px; }
       .e-result-row .rv{ font-variant-numeric:tabular-nums; }
@@ -1076,6 +1079,7 @@
         <span class="timebar-num" id="e-time-num">のこり 90.0 秒</span>
       </div>
       <div id="e-countdown"><span id="e-countdown-num">3</span></div>
+      <div id="e-lowcd"><span id="e-lowcd-num">5</span></div>
       <div id="wipe-fx-e" class="wipe-fx">
         <div class="wipe-cover"></div>
         <div class="wipe-cloud" style="top:6%; width:340px; height:110px; background:#ffd7e7; animation-delay:0s;"></div>
@@ -3663,7 +3667,7 @@
     var EN = {
       timeLeft:90, elapsed:0, barMax:90,
       shapes:0, yaku:0, connect:0, magicTotal:0,
-      wait:null, cdT:0,
+      wait:null, cdT:0, lowCd:null,
       best:{time:0, shapes:0, yaku:0, connect:0, magic:0}
     };
     var BEST_KEY = "yumeEndlessBestV1";
@@ -3838,6 +3842,26 @@
       fill.style.width = Math.max(0, Math.min(100, dispTime / EN.barMax * 100)) + "%";
       fill.classList.toggle("low", dispTime <= 10 && G.state === "endless");
       document.getElementById("e-time-num").textContent = "のこり " + dispTime.toFixed(1) + " 秒";
+      // 残り5秒以下の警告カウントダウン：大きな数字（5→1）を毎秒ポップ表示し、カウント音を鳴らす。
+      // 判定はタイマー実値（EN.timeLeft）で行う。詠唱で回復して5秒を超えたら消え、
+      // 再び5秒以下になればまた表示される（EN.lowCd を戻すことで再ポップする）
+      var lowEl = document.getElementById("e-lowcd");
+      if (lowEl){
+        if (G.state === "endless" && EN.timeLeft <= 5 && EN.timeLeft > 0){
+          var lowNum = document.getElementById("e-lowcd-num");
+          var ln = Math.ceil(EN.timeLeft);
+          lowEl.style.display = "flex";
+          if (EN.lowCd !== ln){
+            EN.lowCd = ln;
+            lowNum.textContent = String(ln);
+            cdPop(lowNum, false);
+            playSE("count");
+          }
+        } else {
+          lowEl.style.display = "none";
+          EN.lowCd = null;
+        }
+      }
     }
     function startEndless(){
       G.mode = "endless"; G.settlePending = false;
@@ -3853,6 +3877,7 @@
       EN.timeLeft = 90; EN.elapsed = 0; EN.barMax = 90;
       EN.shapes = 0; EN.yaku = 0; EN.connect = 0; EN.magicTotal = 0; EN.chants = 0;
       EN.wait = null; EN.cdT = 0; EN.cdPhase = -1; EN.cdToken = (EN.cdToken || 0) + 1;
+      EN.lowCd = null; // 前のランの警告カウントダウン表示を持ち越さない
       EN.wipeT = 0; EN.wiped = false; // 前のランのワイプ進行も持ち越さない
       E.queue = []; resetBoard(E); // 開始時はキューも新規
       // 対戦と同じく、開始時は魔法力の表示値（_disp）を実値にスナップする
@@ -3949,6 +3974,7 @@
       document.getElementById("ov-result").classList.remove("show");
       document.getElementById("ov-endless-result").classList.remove("show");
       document.getElementById("e-countdown").style.display = "none";
+      document.getElementById("e-lowcd").style.display = "none"; EN.lowCd = null;
       document.getElementById("stage").style.display = "none";
       document.getElementById("stage-e").style.display = "none";
       document.getElementById("scr-battle").style.display = "none";
