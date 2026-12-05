@@ -1731,6 +1731,7 @@
         isCPU:isCPU, grid:emptyGrid(), queue:[], piece:null,
         fallAcc:0, holdAcc:0, lockN:0, penalty:0, hp:MAXHP,
         yaku:[], stars:0, magic:0, shapeCount:3,
+        roundYaku:{}, // このラウンド（盤面が差し替わるまで）に一度でも成立した役のid記録（隠し実績の同時達成判定用）
         windowOpen:false, halved:false, inputBuf:[],
         fxQueue:[], fxNow:null, fxT0:0, pendingFull:null, pendingGraceSettle:false,
         pendingSpawn:false, // 役演出明けの出現保留（演出中は落下待ち位置を空にし、終わった瞬間に即出現させる）
@@ -1764,6 +1765,7 @@
       pl.fallAcc = 0; pl.holdAcc = 0; pl.lockN = 0; pl.soft = false; pl._seSilent = false;
       pl.aiAcc = 0; pl.cycleElapsed = 0; pl.nextActIn = null;
       pl.windowOpen = false; pl.halved = false; pl.inputBuf = [];
+      pl.roundYaku = {}; // ラウンドが替わるので、同時達成判定の記録もここでリセットする
       pl.fxQueue = []; pl.fxNow = null; pl.fxT0 = 0; pl.fxGapUntil = 0; pl.pendingFull = null; pl.pendingGraceSettle = false;
       pl.pendingSpawn = false;
       pl.queue = savedQueue || []; refillQueue(pl);
@@ -4524,9 +4526,9 @@
       { id:"h-nightmare-flawless", name:"あくむ無傷勝利", cond:"CPU「あくむ」にノーダメージで勝つ", reward:"称号「勝ったな」" },
       { id:"h-cs9", name:"コネクトシェイプ9", cond:"コネクトシェイプ9を成立させる", reward:"名前の色「オーロラ」" },
       { id:"h-cc6", name:"コネクトカラー6", cond:"コネクトカラー6を成立させる", reward:"名札の色「ほしくず」" },
-      { id:"h-cross", name:"縦横ストレート同時", cond:"同じ着地で縦ストレートと横ストレートを同時に成立させる", reward:"称号「十文字斬り」" },
+      { id:"h-cross", name:"縦横ストレート同時", cond:"同じラウンドで縦ストレートと横ストレートの両方を成立させる", reward:"称号「十文字斬り」" },
       { id:"h-as2", name:"オールシェイプ2", cond:"盤面に全5種類の図形（I／O／L／S／T）がちょうど2個ずつ存在する状態にする", reward:"名札の模様「ダイヤ柄」" },
-      { id:"h-sq4ssq4", name:"スクエア4＋セイムスクエア4", cond:"同じ盤面にスクエア4とセイムスクエア4を同時に成立させる", reward:"称号「何も知らずにすくすく育って！」" },
+      { id:"h-sq4ssq4", name:"スクエア4＋セイムスクエア4", cond:"同じラウンドでスクエア4とセイムスクエア4の両方を成立させる", reward:"称号「何も知らずにすくすく育って！」" },
       { id:"h-link", name:"公式リンク", cond:"タイトル画面のファンノートから本家公式サイトを開く", reward:"称号「ゆめいろユラム好評発売中！」" }
     ];
     var HIDDEN_MAP = {};
@@ -4739,16 +4741,21 @@
       (fxEntries || []).forEach(function(r){ if (!bmap[yakuKey(r)]) newN++; });
       if (newN >= 2) unlockAch("double-yaku");
       /* 隠し実績の役判定（自分の盤面のみ。通常実績とは別枠で管理する） */
-      var hasY = function(id){ return pl.yaku.some(function(r){ return r.id === id; }); };
       var hasYName = function(id, nm){ return pl.yaku.some(function(r){ return r.id === id && r.name === nm; }); };
       if (hasYName("cs", "コネクトシェイプ9")) unlockHidden("h-cs9");
       if (hasYName("cc", "コネクトカラー6")) unlockHidden("h-cc6");
-      // 縦横ストレート同時：この着地で両方が新たに成立した（ストレートは☆が固定なので、
-      // fxEntries に載っている＝この着地で初めて成立した、と同値）
-      var fxHas = function(id){ return (fxEntries || []).some(function(r){ return r.id === id; }); };
-      if (fxHas("vs") && fxHas("hs")) unlockHidden("h-cross");
-      // スクエア4＋セイムスクエア4：同じ盤面に両方が成立している状態
-      if (hasY("sq4") && hasY("ssq4")) unlockHidden("h-sq4ssq4");
+      // 同時達成系は「同じラウンド（盤面が差し替わるまで）」で判定する：
+      // このラウンド中に一度でも成立した役を roundYaku へ記録し続け（盤面リセットで消える）、
+      // 対象の2役がどちらも記録された時点で解除する。同じ着地で同時に成立した場合も、
+      // 別々の着地で順に成立した場合も数える。従来の「同じ着地で両方が新規成立した
+      // ときだけ」という判定は厳しすぎて、同じラウンドで両方そろえても（写真のケース）
+      // 称号がもらえなかった
+      if (!pl.roundYaku) pl.roundYaku = {};
+      pl.yaku.forEach(function(r){ pl.roundYaku[r.id] = true; });
+      // 縦横ストレート同時：同じラウンドで両方を成立させる
+      if (pl.roundYaku.vs && pl.roundYaku.hs) unlockHidden("h-cross");
+      // スクエア4＋セイムスクエア4：同じラウンドで両方を成立させる
+      if (pl.roundYaku.sq4 && pl.roundYaku.ssq4) unlockHidden("h-sq4ssq4");
       // オールシェイプ2：全5種類の図形がちょうど2個ずつ存在する状態
       var evH = evalYaku(pl.grid);
       var tcH = { I:0, O:0, L:0, S:0, T:0 };
