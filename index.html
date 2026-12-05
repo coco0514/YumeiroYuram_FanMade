@@ -18,6 +18,7 @@
         --c0:#ff5d78; --c1:#ffc61a; --c2:#078a4e; --c3:#3d8bff; --c4:#a7adba;
         --c0l:#ffc2cd; --c1l:#fff2a8; --c2l:#7fd6a4; --c3l:#bfe0ff; --c4l:#e6e9ef;
         --c0d:#d63a55; --c1d:#d99a00; --c2d:#055c33; --c3d:#1f63c9; --c4d:#7d8494;
+        --frame-p:#f76d9b; --frame-c:#9a7fe8; --frame-light:#ff9ec4; --frame-mid:#c2497c; --frame-deep:#a83a63;
         --cell:min(38px, 5.4vh, calc((100vw - 190px)/12));
       }
       *{ box-sizing:border-box; }
@@ -59,7 +60,6 @@
       .logo-main{ font-size:clamp(27px, 6.4vw, 50px); font-weight:800; line-height:1.15; white-space:nowrap;
         background:linear-gradient(90deg,#f76d9b,#b18cff 55%,#57b6e8);
         -webkit-background-clip:text; background-clip:text; color:transparent; }
-      .logo-suffix{ font-size:.42em; font-weight:800; letter-spacing:.04em; margin-left:.45em; white-space:nowrap; }
       .logo-gems{ display:flex; gap:6px; justify-content:center; flex:none; }
       .logo-gems .dot{ width:14px; height:14px; }
       @media (max-width:520px){
@@ -84,7 +84,16 @@
       .bgm-credit{ position:absolute; right:14px; bottom:10px; max-width:94%; font-size:11px; line-height:1.6; color:var(--ink-soft); text-align:right; }
       .bgm-credit a{ color:#4f97c9; font-weight:700; }
       .rules-credit{ bottom:64px; max-width:520px; }
-      .set-credit{ font-size:11.5px; line-height:1.7; color:var(--ink-soft); margin-top:6px; }
+      /* 狭い画面では、絶対配置のクレジット2行が縦に伸びたタイトル画面のファンノート
+         （公式サイトへのリンクを含む）と重なってしまうため、通常フローへ戻して列の末尾に並べる。
+         あわせてメニューボタンを少し小さくし、左上のプロフィール表示とロゴが重ならない高さに収める */
+      @media (max-width:520px){
+        #scr-title{ gap:10px; }
+        .menu{ gap:9px; }
+        .menu .btn{ width:232px; font-size:16.5px; padding:9px 22px; }
+        .fan-note{ font-size:11px; line-height:1.6; }
+        .bgm-credit{ position:static; text-align:center; max-width:94vw; margin:2px 0; }
+      }
       .fan-note a{ color:#4f97c9; font-weight:700; }
 
       /* ---------- 対戦画面（ステージ 1600×900 をビューポートに収まるよう拡縮） ---------- */
@@ -115,8 +124,8 @@
       .next-belt .next-pair.first .dot{ width:43px; height:43px; }
       /* ベルト中央にぶら下がる装置（ピンクの機械モチーフ） */
       .belt-device{ position:absolute; left:50%; top:58px; transform:translateX(-50%); width:150px; height:84px; z-index:3; pointer-events:none;
-        background:linear-gradient(180deg,#ff9ec4,#f76d9b); border:3px solid #a83a63; border-top:none; border-radius:0 0 18px 18px; box-shadow:0 8px 18px rgba(0,0,0,.5), inset 0 0 0 2px rgba(255,255,255,.25); }
-      .belt-device::before{ content:""; position:absolute; left:50%; top:-14px; transform:translateX(-50%); width:34px; height:14px; background:#c2497c; border-radius:4px; }
+        background:linear-gradient(180deg,var(--frame-light),var(--frame-p)); border:3px solid var(--frame-deep); border-top:none; border-radius:0 0 18px 18px; box-shadow:0 8px 18px rgba(0,0,0,.5), inset 0 0 0 2px rgba(255,255,255,.25); }
+      .belt-device::before{ content:""; position:absolute; left:50%; top:-14px; transform:translateX(-50%); width:34px; height:14px; background:var(--frame-mid); border-radius:4px; }
       .bd-screen{ position:absolute; left:14px; right:14px; top:12px; bottom:12px; border-radius:10px; overflow:hidden; background:radial-gradient(circle at 50% 40%, #7fd6ff 0%, #3d8bff 55%, #1f4c9c 100%); box-shadow:inset 0 0 12px rgba(255,255,255,.5), inset 0 -6px 10px rgba(0,20,60,.45); }
       /* 装置の画面の中のゆめぐも（色はパレット変数で描く） */
       .bd-screen .dot{ position:absolute; }
@@ -150,8 +159,8 @@
       .pie-cap{ font-size:9px; font-weight:800; color:#c9b6e8; letter-spacing:.04em; }
       /* 盤面：グリッドは配置可能な6×8のみ。ゾーンは赤く塗った区切りのない帯、その上は暗いチェック柄 */
       /* 盤面の上辺は開ける（横バーなし）：両脇の柱だけが上まで伸び、ツモは開いた上部から入る */
-      .b-wrap{ position:relative; width:372px; flex:none; background:#1d1038; border:7px solid var(--pink-deep); border-top:none; border-bottom-color:#7cc4f5; border-radius:6px 6px 18px 18px; padding:0 6px 6px; box-shadow:0 10px 26px rgba(0,0,0,.45); }
-      .side.c .b-wrap{ border-color:#9a7fe8; border-bottom-color:#7cc4f5; border-top:none; }
+      .b-wrap{ position:relative; width:372px; flex:none; background:#1d1038; border:7px solid var(--frame-p); border-top:none; border-bottom-color:#7cc4f5; border-radius:6px 6px 18px 18px; padding:0 6px 6px; box-shadow:0 10px 26px rgba(0,0,0,.45); }
+      .side.c .b-wrap{ border-color:var(--frame-c); border-bottom-color:#7cc4f5; border-top:none; }
       .b-visual{ position:relative; width:346px; height:694px; overflow:hidden; border-radius:8px; background:#1d1038; }
       .b-plain{ position:absolute; left:0; right:0; top:0; background-color:#221344;
         background-image:linear-gradient(45deg,#2f1c5c 25%,transparent 25%,transparent 75%,#2f1c5c 75%),linear-gradient(45deg,#2f1c5c 25%,transparent 25%,transparent 75%,#2f1c5c 75%); }
@@ -268,6 +277,153 @@
       .magic-pop.up{ color:#2f9e63; } .magic-pop.down{ color:#e0567a; }
       @keyframes popfade{ 0%{ opacity:0; transform:translateY(8px);} 18%{ opacity:1; } 100%{ opacity:0; transform:translateY(-18px);} }
       @media (prefers-reduced-motion: reduce){ .magic-pop{ animation-duration:.01s; } }
+      /* プロフィール表示：魔法力の円の上の空きスペースに、称号＋名札プレート（名前）を大きめに出す。
+         円の位置・サイズには一切触れず、magic-wrap の上に絶対配置で浮かせる（猶予バナーやベルト装置と重ならない高さ） */
+      .prof{ position:absolute; left:50%; bottom:calc(100% + 45px); transform:translateX(-50%); height:56px; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:2px; z-index:4; pointer-events:none; width:max-content; max-width:288px; }
+      /* 左右のプロフィールは中央のベルト装置（x 725〜875）へ届かないよう、外側へ寄せる（拡大した幅でも届かない量） */
+      .magic-wrap.p .prof{ transform:translateX(calc(-50% - 34px)); }
+      .magic-wrap.c .prof{ transform:translateX(calc(-50% + 34px)); }
+      .prof.in-flow{ position:relative; left:auto; bottom:auto; transform:none; }
+      /* 名刺カード：角のある四角いプレートの中に、称号（小さく・名前の上）と名前を収める。称号は常時付くため、常に2段構成で形は変わらない */
+      .prof-plate{ display:inline-flex; flex-direction:column; align-items:center; border-radius:6px; padding:6px 18px 8px; box-shadow:0 4px 10px rgba(0,0,0,.45), inset 0 0 0 2px rgba(255,255,255,.35); max-width:288px; }
+      .prof-title{ display:block; font-size:12.5px; font-weight:800; letter-spacing:.08em; line-height:1.2; margin-bottom:1px; white-space:nowrap; }
+      /* 名前の視認性：常に控えめな暗色の縁取り（text-shadow の重ね）と薄い影を付ける。
+         名前色と名札色の明るさが近く読みにくい組み合わせでは、applyProfileTo が .ol-strong を付けて縁取りを自動で強くする */
+      .prof-name{ display:block; font-size:21px; font-weight:800; line-height:1.22; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:240px; text-shadow:-1px -1px 0 rgba(20,8,44,.5), 1px -1px 0 rgba(20,8,44,.5), -1px 1px 0 rgba(20,8,44,.5), 1px 1px 0 rgba(20,8,44,.5), 0 -1px 0 rgba(20,8,44,.5), 0 2px 3px rgba(16,6,36,.45); }
+      .prof-name.ol-strong{ text-shadow:-2px 0 0 rgba(18,7,40,.9), 2px 0 0 rgba(18,7,40,.9), 0 -2px 0 rgba(18,7,40,.9), 0 2px 0 rgba(18,7,40,.9), -1.5px -1.5px 0 rgba(18,7,40,.9), 1.5px -1.5px 0 rgba(18,7,40,.9), -1.5px 1.5px 0 rgba(18,7,40,.9), 1.5px 1.5px 0 rgba(18,7,40,.9), -1px -1px 0 rgba(18,7,40,.9), 1px -1px 0 rgba(18,7,40,.9), -1px 1px 0 rgba(18,7,40,.9), 1px 1px 0 rgba(18,7,40,.9), 0 3px 5px rgba(10,4,28,.55); }
+      /* 特別枠の名前色（グラデーション文字）：ゆめいろグラデーションとキラキラ金（どちらも流れるアニメーション付き）。
+         黒く見えるバグ対策：color:transparent＋background-clip:text の文字に通常の text-shadow 縁取りを重ねると、
+         影の色が文字の内側まで透けてグラデーションを覆い隠し、真っ黒に見えてしまう。そのためグラデーション文字では
+         text-shadow を切り、縁取りは -webkit-text-stroke、影は filter:drop-shadow で付けて両立させる */
+      .prof-name.fx-grad{ -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-fill-color:transparent; text-shadow:none; -webkit-text-stroke:1px rgba(20,8,44,.5); filter:drop-shadow(0 2px 2px rgba(16,6,36,.4)); background-size:200% 100%; }
+      .prof-name.fx-grad.ol-strong{ -webkit-text-stroke:1.8px rgba(18,7,40,.88); filter:drop-shadow(0 2px 3px rgba(10,4,28,.55)); }
+      .prof-name.fx-yume{ background-image:linear-gradient(90deg,#ff5d8f 0%,#b18cff 28%,#57b6e8 52%,#7fe3c8 76%,#ff5d8f 100%); animation:bgFlowX 6s linear infinite; }
+      .prof-name.fx-gold{ background-image:linear-gradient(90deg,#a86e00 0%,#f5b921 24%,#fff3a8 50%,#f5b921 76%,#a86e00 100%); animation:bgFlowX 3s linear infinite; }
+      /* ゆめいろサイクル（通常実績の報酬）：色相がひと巡りするグラデーションがゆっくり（12秒周期）流れ続ける */
+      .prof-name.fx-cycle{ background-image:linear-gradient(90deg,#ff6b9d 0%,#ffa94d 18%,#f5d90a 34%,#51cf66 52%,#4dabf7 68%,#b197fc 84%,#ff6b9d 100%); animation:bgFlowX 12s linear infinite; }
+      /* オーロラ（隠し実績の報酬）：緑→水色→紫→ピンクのオーロラ色が流れる（7秒周期） */
+      .prof-name.fx-aurora{ background-image:linear-gradient(90deg,#2fe6a8 0%,#4dc9e8 24%,#8a7dff 46%,#e86fd8 68%,#ff8fb5 84%,#2fe6a8 100%); animation:bgFlowX 7s linear infinite; }
+      @keyframes bgFlowX{ from{ background-position:0% 0; } to{ background-position:200% 0; } }
+      /* 名札「にじ」：虹色グラデーションが約6秒で1周期流れる。模様レイヤーは固定したまま一番下の虹レイヤーだけを動かすため、
+         模様の層数ごとにキーフレームを分ける（pat0=模様なし／pat1=模様1層／pat2=模様2層。2層目の模様のずらし量は代表値で固定する） */
+      .fx-rainbow.pat0{ animation:plateFlow0 6s linear infinite; }
+      .fx-rainbow.pat1{ animation:plateFlow1 6s linear infinite; }
+      .fx-rainbow.pat2{ animation:plateFlow2 6s linear infinite; }
+      @keyframes plateFlow0{ from{ background-position:0% 0; } to{ background-position:200% 0; } }
+      @keyframes plateFlow1{ from{ background-position:0 0, 0% 0; } to{ background-position:0 0, 200% 0; } }
+      @keyframes plateFlow2{ from{ background-position:0 0, 10px 10px, 0% 0; } to{ background-position:0 0, 10px 10px, 200% 0; } }
+      /* 編集画面の見本ドット／チップ用（単層背景を流すアニメーション） */
+      .flow6{ animation:plateFlow0 6s linear infinite; }
+      .flow3{ animation:plateFlow0 3s linear infinite; }
+      .flow12{ animation:plateFlow0 12s linear infinite; }
+      /* 名札「ほしくず」（隠し実績の報酬）：深い紺地の上に小さな星の層を2枚重ね、位相をずらして瞬かせる。
+         星は ::before／::after の背景で描き、文字などの子要素は z-index で星より上に保つ */
+      .fx-hoshikuzu{ position:relative; overflow:hidden; }
+      .fx-hoshikuzu::before, .fx-hoshikuzu::after{ content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; background-repeat:repeat; }
+      .fx-hoshikuzu::before{ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34'%3E%3Cpath d='M8 3l1.6 3.9 3.9 1.6-3.9 1.6L8 14l-1.6-3.9L2.5 8.5l3.9-1.6z' fill='rgba(255,255,255,0.95)'/%3E%3Ccircle cx='25' cy='24' r='1.3' fill='rgba(255,255,255,0.8)'/%3E%3Ccircle cx='29' cy='7' r='1' fill='rgba(190,220,255,0.8)'/%3E%3C/svg%3E"); background-size:34px 34px; animation:hoshikuzuTwinkle 2.6s ease-in-out infinite; }
+      .fx-hoshikuzu::after{ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26'%3E%3Cpath d='M17 11l1.2 3 3 1.2-3 1.2-1.2 3-1.2-3-3-1.2 3-1.2z' fill='rgba(255,244,200,0.9)'/%3E%3Ccircle cx='5' cy='6' r='1.1' fill='rgba(255,255,255,0.75)'/%3E%3Ccircle cx='22' cy='22' r='0.9' fill='rgba(190,220,255,0.7)'/%3E%3C/svg%3E"); background-size:26px 26px; background-position:9px 13px; animation:hoshikuzuTwinkle 3.4s ease-in-out -1.7s infinite; }
+      @keyframes hoshikuzuTwinkle{ 0%,100%{ opacity:.25; } 50%{ opacity:.95; } }
+      .fx-hoshikuzu > *{ position:relative; z-index:1; }
+      @media (prefers-reduced-motion: reduce){ .fx-hoshikuzu::before, .fx-hoshikuzu::after{ animation:none; opacity:.7; } }
+      @media (prefers-reduced-motion: reduce){ .prof-name.fx-yume, .prof-name.fx-gold, .prof-name.fx-cycle, .prof-name.fx-aurora, .fx-rainbow, .flow6, .flow3, .flow12{ animation:none; } }
+      /* タイトル画面左上：名刺（称号＋名札）は表示専用で大きめに出し、その真下の「プロフィール」ボタンを押すと編集画面が開く */
+      .title-prof-wrap{ position:absolute; top:16px; left:16px; z-index:2; display:flex; flex-direction:column; align-items:stretch; gap:8px; }
+      .title-prof{ display:flex; flex-direction:column; align-items:flex-start; gap:2px; background:rgba(255,255,255,.55); border:2px solid rgba(255,255,255,.85); border-radius:16px; padding:10px 14px; text-align:left; box-shadow:0 4px 12px rgba(120,70,110,.16); }
+      .title-prof-btn{ font-size:15px; padding:8px 20px; }
+      @media (max-height:700px){ .title-prof-wrap{ top:8px; left:8px; } .title-prof{ padding:7px 11px; } }
+      @media (max-width:520px){ .title-prof-wrap{ transform:scale(.85); transform-origin:top left; } }
+      /* プロフィール編集画面 */
+      .profile-card{ max-width:560px; width:100%; }
+      .prof-preview{ display:flex; align-items:center; justify-content:center; background:linear-gradient(180deg,#2b1754,#1d0f3d); border-radius:14px; padding:10px 12px 12px; margin-bottom:10px; }
+      .prof-name-row{ display:flex; align-items:center; gap:10px; margin-bottom:6px; }
+      .prof-name-row .set-label{ width:104px; flex:none; }
+      #prof-name-input{ flex:1; min-width:0; font-family:inherit; font-size:15px; font-weight:800; padding:6px 12px; border:2px solid #f3d9e8; border-radius:10px; color:var(--ink); background:#fff8fb; }
+      #prof-name-input:focus{ outline:3px solid #f0a500; outline-offset:1px; }
+      .prof-color-dot{ width:19px; height:19px; border-radius:50%; flex:none; border:2px solid #e3d3e2; box-shadow:inset -2px -3px 4px rgba(0,0,0,.18), 0 1px 3px rgba(20,8,40,.3); }
+      .prof-plate-chip{ width:30px; height:19px; border-radius:5px; flex:none; box-shadow:inset 0 0 0 2px rgba(255,255,255,.4), 0 1px 3px rgba(20,8,40,.3); }
+      .prof-note{ text-align:center; font-size:12px; font-weight:700; color:var(--ink-soft); margin:2px 0 0; }
+      /* 実績画面：全実績をカテゴリ見出し付きの縦リストで並べ、リスト部分だけがスクロールする。
+         達成度（解除数／全数＋％）はカード上部に固定し、スクロールしても常に見える。
+         ウィンドウは画面の許す範囲で大きく広げ（幅・高さともビューポート基準）、
+         リスト部分が残りの高さをすべて使って一度に多くの実績が見えるようにする */
+      .achieve-card{ display:flex; flex-direction:column; }
+      .card.achieve-card{ width:min(97vw, 1080px); max-width:1080px; height:95vh; height:95dvh; }
+      .ach-progress{ text-align:center; font-weight:800; color:var(--ink); margin:0 0 10px; font-size:15.5px; flex:none; }
+      .ach-scroll{ overflow-y:auto; background:#fff8fb; border:2px solid #f3d9e8; border-radius:14px; padding:8px 10px; scroll-behavior:smooth; flex:1 1 auto; min-height:0; }
+      @media (prefers-reduced-motion: reduce){ .ach-scroll{ scroll-behavior:auto; } }
+      .ach-list{ display:flex; flex-direction:column; gap:7px; }
+      .ach-cat-head{ font-size:12.5px; font-weight:800; color:var(--ink-soft); letter-spacing:.12em; margin:9px 2px 0; }
+      .ach-cat-head:first-child{ margin-top:0; }
+      /* 各行は横並び：左に実績名と条件、右に報酬テキストとプレビューを置き、1件あたりの高さを抑える */
+      .ach-item{ display:flex; align-items:center; gap:14px; border:2px solid #f3d9e8; border-radius:12px; padding:7px 11px 8px; background:#fff; }
+      .ach-item.got{ border-color:#f0b429; background:#fffbe9; }
+      .ach-item.dim{ opacity:.62; }
+      .ach-item-main{ flex:1 1 auto; min-width:0; }
+      .ach-item-side{ flex:none; max-width:48%; display:flex; flex-direction:column; align-items:flex-end; gap:3px; }
+      .ach-item-head{ display:flex; align-items:baseline; gap:6px; }
+      .ach-mark{ color:#d8c6d4; font-size:13px; flex:none; }
+      .ach-item.got .ach-mark{ color:#f0a500; }
+      .ach-name{ font-weight:800; font-size:14.5px; }
+      .ach-reward{ font-size:11.5px; font-weight:700; color:#b03a68; text-align:right; }
+      .ach-cond{ font-size:11.5px; color:var(--ink-soft); margin-top:1px; line-height:1.45; }
+      /* 報酬プレビュー：見た目のある報酬は実物の小さなサンプルを並べる（効果音セットだけは見た目が無いので出さない） */
+      .ach-previews{ display:flex; align-items:center; gap:9px; flex-wrap:wrap; justify-content:flex-end; }
+      .ach-prev{ display:inline-flex; align-items:center; }
+      .ach-prev-dots{ gap:3px; }
+      .ach-prev-dot{ width:15px; height:15px; border-radius:50%; flex:none; box-shadow:inset -2px -3px 4px rgba(0,0,0,.16), inset 2px 3px 4px rgba(255,255,255,.15), 0 1px 2px rgba(20,8,40,.25); }
+      .ach-prev-frame{ width:32px; height:23px; border-radius:5px; border:4px solid #ccc; display:inline-block; box-shadow:0 1px 3px rgba(20,8,40,.3); }
+      .ach-prev-bg{ width:40px; height:25px; border-radius:6px; display:inline-flex; align-items:center; justify-content:center; color:#ffe9a8; font-size:12px; box-shadow:inset 0 0 0 2px rgba(255,255,255,.35), 0 1px 3px rgba(20,8,40,.3); }
+      .bgprev-gear{ background:linear-gradient(180deg,#2b1754,#150a2e); }
+      .bgprev-star{ background:linear-gradient(180deg,#0a1132,#101c4e); }
+      .bgprev-cloud{ background:linear-gradient(180deg,#ffd9ae,#b76d9a 60%,#5d4480); }
+      .bgprev-sweets{ background:linear-gradient(180deg,#fff0f6,#ffe0ec 55%,#e2f2ff); }
+      .bgprev-deepsea{ background:linear-gradient(180deg,#0d4a5e,#052635); }
+      .ach-prev-plate{ width:40px; height:25px; border-radius:6px; display:inline-flex; align-items:center; justify-content:center; box-shadow:inset 0 0 0 2px rgba(255,255,255,.35), 0 1px 3px rgba(20,8,40,.3); }
+      .ach-prev-titlechip{ width:auto; height:auto; min-height:25px; padding:3px 10px; }
+      .ach-prev-titletext{ font-size:11.5px; font-weight:800; color:#fff; text-shadow:0 1px 2px rgba(10,4,28,.65); white-space:nowrap; }
+      /* 名前の色の見本文字：単色はその色で、グラデーション2種は本物と同じ流れるグラデーション文字で出す */
+      .ach-prev-name{ font-size:14.5px; font-weight:800; color:#fff; text-shadow:-1px -1px 0 rgba(20,8,44,.5), 1px -1px 0 rgba(20,8,44,.5), -1px 1px 0 rgba(20,8,44,.5), 1px 1px 0 rgba(20,8,44,.5), 0 2px 3px rgba(16,6,36,.45); }
+      .ach-prev-name.fx-grad{ -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-fill-color:transparent; text-shadow:none; -webkit-text-stroke:.7px rgba(20,8,44,.55); filter:drop-shadow(0 1px 1px rgba(16,6,36,.4)); background-size:200% 100%; }
+      .ach-prev-name.fx-yume{ background-image:linear-gradient(90deg,#ff5d8f 0%,#b18cff 28%,#57b6e8 52%,#7fe3c8 76%,#ff5d8f 100%); animation:bgFlowX 6s linear infinite; }
+      .ach-prev-name.fx-gold{ background-image:linear-gradient(90deg,#a86e00 0%,#f5b921 24%,#fff3a8 50%,#f5b921 76%,#a86e00 100%); animation:bgFlowX 3s linear infinite; }
+      .ach-prev-name.fx-cycle{ background-image:linear-gradient(90deg,#ff6b9d 0%,#ffa94d 18%,#f5d90a 34%,#51cf66 52%,#4dabf7 68%,#b197fc 84%,#ff6b9d 100%); animation:bgFlowX 12s linear infinite; }
+      .ach-prev-name.fx-aurora{ background-image:linear-gradient(90deg,#2fe6a8 0%,#4dc9e8 24%,#8a7dff 46%,#e86fd8 68%,#ff8fb5 84%,#2fe6a8 100%); animation:bgFlowX 7s linear infinite; }
+      @media (prefers-reduced-motion: reduce){ .ach-prev-name.fx-yume, .ach-prev-name.fx-gold, .ach-prev-name.fx-cycle, .ach-prev-name.fx-aurora{ animation:none; } }
+      /* 実績解除のお知らせ：対戦中には出さず、タイトルへ戻ったタイミングで貯まった分をまとめて大きく出す */
+      #ach-notify{ position:fixed; inset:0; z-index:60; display:none; align-items:center; justify-content:center; background:rgba(43,23,84,.45); padding:16px; }
+      #ach-notify.show{ display:flex; }
+      .ach-notify-card{ background:linear-gradient(180deg,#fffdf5,#fff3d9); border:3px solid #f0b429; border-radius:20px; padding:22px 26px; max-width:470px; width:100%; box-shadow:0 18px 44px rgba(80,40,90,.42); text-align:center; animation:notifypop .35s ease-out; }
+      @keyframes notifypop{ 0%{ transform:scale(.8); opacity:0; } 60%{ transform:scale(1.045); opacity:1; } 100%{ transform:scale(1); opacity:1; } }
+      @media (prefers-reduced-motion: reduce){ .ach-notify-card{ animation:none; } }
+      .ach-notify-title{ font-size:25px; font-weight:800; color:#c22454; margin-bottom:12px; }
+      .ach-notify-list{ max-height:46vh; overflow-y:auto; margin-bottom:6px; scroll-behavior:smooth; }
+      @media (prefers-reduced-motion: reduce){ .ach-notify-list{ scroll-behavior:auto; } }
+      /* 通知の行も実績ウィンドウと同じ考え方で横並びにし、1件あたりの高さを抑える */
+      .ach-notify-item{ display:flex; align-items:center; justify-content:space-between; gap:10px; text-align:left; background:rgba(255,255,255,.78); border:2px solid #f6d789; border-radius:12px; padding:8px 14px; margin-bottom:8px; }
+      .ach-notify-name{ flex:1 1 auto; min-width:0; font-size:17.5px; font-weight:800; color:var(--ink); }
+      .ach-notify-reward{ flex:none; max-width:52%; text-align:right; font-size:12.5px; font-weight:700; color:#b03a68; }
+      /* 隠し実績の解除お知らせ：通常のお知らせとは混ぜず、その後に別枠で出す。
+         通常より大きく、金色基調＋光の帯の演出で豪華にする */
+      #hach-notify{ position:fixed; inset:0; z-index:61; display:none; align-items:center; justify-content:center; background:rgba(26,14,2,.55); padding:16px; }
+      #hach-notify.show{ display:flex; }
+      .hach-notify-card{ position:relative; overflow:hidden; background:linear-gradient(165deg,#fffdf2,#ffeeb0 52%,#ffd968 100%); border:4px solid #c07f10; border-radius:26px; padding:30px 34px 26px; max-width:560px; width:100%; box-shadow:0 26px 60px rgba(80,45,0,.55), 0 0 46px rgba(255,205,80,.6), inset 0 0 0 3px rgba(255,255,255,.65); text-align:center; animation:hachpop .55s ease-out; }
+      @keyframes hachpop{ 0%{ transform:scale(.68) rotate(-2deg); opacity:0; } 55%{ transform:scale(1.07) rotate(.8deg); opacity:1; } 100%{ transform:scale(1) rotate(0deg); opacity:1; } }
+      .hach-notify-card::before{ content:""; position:absolute; top:-70%; left:-35%; width:45%; height:240%; background:linear-gradient(100deg, rgba(255,255,255,0), rgba(255,255,255,.5), rgba(255,255,255,0)); transform:rotate(8deg); animation:hachshine 2.8s ease-in-out infinite; pointer-events:none; }
+      @keyframes hachshine{ 0%,55%{ left:-35%; } 90%,100%{ left:115%; } }
+      @media (prefers-reduced-motion: reduce){ .hach-notify-card{ animation:none; } .hach-notify-card::before{ animation:none; display:none; } }
+      .hach-notify-deco{ font-size:19px; letter-spacing:.5em; color:#d99a00; margin-bottom:2px; }
+      .hach-notify-title{ font-size:31px; font-weight:800; color:#8a4d00; text-shadow:0 2px 0 rgba(255,255,255,.7), 0 0 18px rgba(255,190,40,.55); margin-bottom:4px; }
+      .hach-notify-sub{ font-size:13px; font-weight:700; color:#a86e00; margin-bottom:14px; }
+      .hach-notify-list{ max-height:48vh; overflow-y:auto; margin-bottom:8px; scroll-behavior:smooth; }
+      @media (prefers-reduced-motion: reduce){ .hach-notify-list{ scroll-behavior:auto; } }
+      .hach-notify-item{ display:flex; align-items:center; justify-content:space-between; gap:10px; text-align:left; background:rgba(255,255,255,.88); border:2.5px solid #e8b93c; border-radius:14px; padding:10px 16px; margin-bottom:9px; box-shadow:0 3px 10px rgba(160,100,0,.18); }
+      .hach-notify-name{ flex:1 1 auto; min-width:0; font-size:19.5px; font-weight:800; color:#7a4a00; }
+      .hach-notify-side{ flex:none; max-width:52%; display:flex; flex-direction:column; align-items:flex-end; gap:3px; }
+      .hach-notify-reward{ text-align:right; font-size:13px; font-weight:700; color:#b03a68; }
+      #btn-hachnotify-close{ background:linear-gradient(180deg,#ffd968,#f0a500); box-shadow:0 4px 0 #b97f06, 0 8px 18px rgba(160,100,0,.35); font-size:18px; padding:10px 34px; }
+      /* ロック中の報酬アイテムをサイクリングで表示しているときの行（適用はされない） */
+      .choice-row.choice-locked .choice-value{ color:#b9a3c2; }
+      .choice-row.choice-locked .choice-arrow{ color:#d8c6d4; }
       @keyframes pulse{ 0%,100%{ transform:scale(1);} 50%{ transform:scale(1.045);} }
       @media (prefers-reduced-motion: reduce){ .chant-pill.show{ animation:none; } }
       /* 猶予表示：上部中央・相手の円の上に置く小さなピル（黄色〜オレンジに赤文字） */
@@ -333,8 +489,8 @@
         box-shadow:0 4px 12px rgba(0,0,0,.35); }
       /* 中央上部のピンク装置（画面の中にゆめぐも） */
       .e-device2{ position:absolute; left:872px; top:14px; width:176px; height:118px; z-index:3; pointer-events:none;
-        background:linear-gradient(180deg,#ff9ec4,#f76d9b); border:3px solid #a83a63; border-radius:16px; box-shadow:0 10px 22px rgba(0,0,0,.5), inset 0 0 0 2px rgba(255,255,255,.25); }
-      .e-device2::before{ content:""; position:absolute; left:50%; top:-13px; transform:translateX(-50%); width:40px; height:13px; background:#c2497c; border-radius:4px 4px 0 0; }
+        background:linear-gradient(180deg,var(--frame-light),var(--frame-p)); border:3px solid var(--frame-deep); border-radius:16px; box-shadow:0 10px 22px rgba(0,0,0,.5), inset 0 0 0 2px rgba(255,255,255,.25); }
+      .e-device2::before{ content:""; position:absolute; left:50%; top:-13px; transform:translateX(-50%); width:40px; height:13px; background:var(--frame-mid); border-radius:4px 4px 0 0; }
       .ed-screen{ position:absolute; left:16px; right:16px; top:15px; bottom:15px; border-radius:10px; overflow:hidden; background:radial-gradient(circle at 50% 40%, #7fd6ff 0%, #3d8bff 55%, #1f4c9c 100%); box-shadow:inset 0 0 12px rgba(255,255,255,.5), inset 0 -6px 10px rgba(0,20,60,.45); }
       .ed-screen .dot{ position:absolute; }
       .ed-d1{ left:24px; top:26px; width:34px; height:34px; background:radial-gradient(circle at 34% 30%, var(--c0l), var(--c0) 62%, var(--c0d)); }
@@ -355,10 +511,55 @@
       .bg-gear2.rev{ animation-direction:reverse; }
       .bg-gear2 svg{ display:block; width:100%; height:100%; }
       @media (prefers-reduced-motion: reduce){ .bg-gear2{ animation:none; } }
+      /* 背景テーマ「星空」：歯車を消し、濃い紺に星が瞬く穏やかな背景にする（タイトル／対戦／エンドレス共通） */
+      .bg-starfield{ display:none; position:absolute; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
+      body.bg-star .bg-starfield{ display:block; }
+      .bg-starfield span{ position:absolute; line-height:1; color:#ffe9a8; text-shadow:0 0 8px rgba(255,233,168,.75); animation:twinkle 3.4s ease-in-out infinite; }
+      body.bg-star .bg-gear2{ display:none; }
+      body.bg-star{ background:linear-gradient(180deg,#0a1132 0%,#101c4e 55%,#070c26 100%); }
+      body.bg-star.in-game{ background:linear-gradient(180deg,#0c1438 0%,#0e1a48 58%,#060a22 100%); }
+      body.bg-star .cloud{ display:none; }
+      body.bg-star #stage, body.bg-star #stage-e{ background:radial-gradient(900px 420px at 50% 0%, rgba(140,170,255,.15), rgba(140,170,255,0) 70%); }
+      body.bg-star .logo-sub{ color:#bcc9f7; }
+      body.bg-star .bgm-credit{ color:#96a6de; }
+      body.bg-star .fan-note{ background:rgba(13,20,52,.8); color:#c9d4f6; }
+      @media (prefers-reduced-motion: reduce){ .bg-starfield span{ animation:none; } }
+      /* 背景テーマ追加分（雲のゆめ／お菓子／深海）：いずれもステージ内の専用レイヤーを body クラスで出し分け、
+         歯車は隠す。盤面そのものは不透明な濃色なので、背景が変わっても盤面や玉の視認性は保たれる */
+      .bg-clouds,.bg-sweetsfx,.bg-bubbles{ display:none; position:absolute; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
+      body.bg-cloud .bg-clouds, body.bg-sweets .bg-sweetsfx, body.bg-deepsea .bg-bubbles{ display:block; }
+      body.bg-cloud .bg-gear2, body.bg-sweets .bg-gear2, body.bg-deepsea .bg-gear2{ display:none; }
+      /* 雲のゆめ：夕方〜夜のグラデーション＋柔らかい雲のシルエットがゆっくり漂う */
+      body.bg-cloud{ background:linear-gradient(180deg,#ffd9ae 0%,#f7a58b 34%,#b76d9a 68%,#5d4480 100%); }
+      body.bg-cloud.in-game{ background:linear-gradient(180deg,#241845 0%,#4b2c5c 42%,#7c4460 72%,#2c1a44 100%); }
+      body.bg-cloud #stage, body.bg-cloud #stage-e{ background:radial-gradient(900px 420px at 50% 0%, rgba(255,170,140,.14), rgba(255,170,140,0) 70%); }
+      .bgc{ position:absolute; border-radius:999px; background:rgba(26,14,50,.38); filter:blur(2px); animation:clouddrift 26s ease-in-out infinite alternate; }
+      .bgc::before,.bgc::after{ content:""; position:absolute; border-radius:50%; background:inherit; }
+      .bgc::before{ width:46%; height:150%; left:14%; top:-62%; }
+      .bgc::after{ width:30%; height:112%; right:13%; top:-42%; }
+      .bgc.light{ background:rgba(255,176,150,.20); }
+      @keyframes clouddrift{ from{ margin-left:-26px; } to{ margin-left:38px; } }
+      /* お菓子：パステル調の地に、キャンディやクッキーなどのモチーフのシルエットを散らす */
+      body.bg-sweets{ background:linear-gradient(180deg,#fff0f6 0%,#ffe0ec 45%,#e2f2ff 100%); }
+      body.bg-sweets.in-game{ background:linear-gradient(180deg,#46204a 0%,#5a2750 55%,#33173a 100%); }
+      body.bg-sweets #stage, body.bg-sweets #stage-e{ background:radial-gradient(900px 420px at 50% 0%, rgba(255,170,205,.13), rgba(255,170,205,0) 70%); }
+      .bg-sweetsfx svg{ position:absolute; opacity:.9; }
+      /* 深海：深い青緑に、泡がゆっくり上がっていく */
+      body.bg-deepsea{ background:linear-gradient(180deg,#0d4a5e 0%,#08384e 55%,#052635 100%); }
+      body.bg-deepsea.in-game{ background:linear-gradient(180deg,#07303f 0%,#052a3a 58%,#031a26 100%); }
+      body.bg-deepsea #stage, body.bg-deepsea #stage-e{ background:radial-gradient(900px 420px at 50% 0%, rgba(120,220,255,.12), rgba(120,220,255,0) 70%); }
+      body.bg-deepsea .cloud{ display:none; }
+      .bgb{ position:absolute; border-radius:50%; border:2px solid rgba(170,235,255,.30); background:radial-gradient(circle at 34% 30%, rgba(255,255,255,.35), rgba(255,255,255,.04) 60%); animation:bubblerise 9s linear infinite; }
+      @keyframes bubblerise{ 0%{ transform:translateY(70px); opacity:0; } 14%{ opacity:.85; } 84%{ opacity:.7; } 100%{ transform:translateY(-190px); opacity:0; } }
+      /* 暗めのテーマではタイトル画面の文字色も合わせる */
+      body.bg-cloud .logo-sub, body.bg-deepsea .logo-sub{ color:#e6dcf5; }
+      body.bg-cloud .fan-note, body.bg-deepsea .fan-note{ background:rgba(20,14,44,.75); color:#ddd2f2; }
+      body.bg-cloud .bgm-credit, body.bg-deepsea .bgm-credit{ color:#b9aede; }
+      @media (prefers-reduced-motion: reduce){ .bgc, .bgb{ animation:none; } }
       /* 左カラム：盤面（対戦と同じ大きさ・縦いっぱい） */
       .e-side{ position:absolute; left:58px; top:122px; width:372px; display:flex; flex-direction:column; gap:8px; }
       /* 魔法力の円は1つだけ、中央（中心は幅約39％・高さ約42％、直径は幅の約15.5％）。青緑の面に金の縁、中は数字だけ */
-      .e-center{ position:absolute; left:434px; top:254px; width:380px; display:flex; flex-direction:column; align-items:center; gap:8px; }
+      .e-center{ position:absolute; left:434px; top:200px; width:380px; display:flex; flex-direction:column; align-items:center; gap:8px; }
       .magic-circle{ position:relative; width:248px; height:248px; border-radius:50%; flex:none;
         background:radial-gradient(circle at 50% 38%, #3ec9b2 0%, #14957e 55%, #0b5e50 100%);
         border:6px solid #f5b921; box-shadow:0 10px 24px rgba(0,0,0,.45), inset 0 0 0 4px rgba(255,255,255,.14);
@@ -518,28 +719,42 @@
       /* ピンクは「現在選択中（キーボードカーソルの位置）」を示すためだけに使う。
          前回選んだ難易度がピンクで残る表示はせず、オレンジのフォーカス枠もこのポップアップでは出さない */
       #ov-diff .diff-btn.nav-focus{ outline:none !important; background:linear-gradient(180deg,#ffa4c4,#f76d9b); color:#fff; border-color:#f76d9b; box-shadow:0 4px 0 #d84f7f, 0 8px 16px rgba(247,109,155,.35); }
+      /* タイトル画面も難易度選択と同じ方式：オレンジの枠ではなく、選択中のボタン自体をピンクにする。
+         対象はメニューのボタンとプロフィールボタン（タイトル画面で .nav-focus が付く要素はこの2種だけ） */
+      #scr-title .btn.nav-focus{ outline:none !important; background:linear-gradient(180deg,#ffa4c4,#f76d9b); color:#fff; box-shadow:0 4px 0 #d84f7f, 0 8px 16px rgba(247,109,155,.35); }
       #ov-pause{ z-index:25; }
       #ov-pause .menu .btn{ width:250px; font-size:18px; padding:12px 26px; }
       #ov-settings{ z-index:30; }
-      .settings-card{ max-width:880px; width:100%; max-height:none; overflow:visible; padding:12px 20px 10px; }
-      .settings-card h2{ font-size:19px; margin-bottom:6px; }
-      .set-grid{ display:grid; grid-template-columns:104px 1fr 1fr; gap:4px 10px; align-items:center; }
+      .settings-card{ max-width:880px; width:100%; max-height:none; overflow:visible; padding:10px 20px 8px; }
+      .settings-card h2{ font-size:19px; margin-bottom:4px; }
+      .set-grid{ display:grid; grid-template-columns:104px 1fr 1fr; gap:3px 10px; align-items:center; }
       .set-head{ font-size:12px; font-weight:800; color:var(--ink-soft); letter-spacing:.08em; text-align:center; }
       .set-label{ font-size:13.5px; font-weight:800; color:var(--ink); white-space:nowrap; }
       .set-btn{ border:2px solid #f3d9e8; background:#fff8fb; color:var(--ink); border-radius:10px; padding:4px 10px; font-size:13.5px; font-weight:800; min-height:30px; width:100%; }
       .set-btn.capturing{ border-color:#f0a500; background:#fff6dd; color:#8a6100; }
-      .set-sec{ margin:8px 0 4px; font-size:13px; font-weight:800; color:#c2497c; }
-      .set-pal-row{ display:flex; gap:8px; flex-wrap:wrap; }
-      .pal-btn{ display:inline-flex; align-items:center; gap:9px; border:2px solid #f3d9e8; background:#fff; color:var(--ink-soft); border-radius:999px; padding:4px 12px 4px 14px; font-size:13.5px; font-weight:800; min-height:30px; }
-      /* パレットは2行×2列の配置に固定し、フォーカス移動（上下左右の2次元）と見た目を一致させる */
-      @media (min-width:560px){ .pal-btn{ flex:1 1 40%; justify-content:center; } }
-      .pal-btn.active{ background:linear-gradient(180deg,#bde6ff,#7cc4f5); color:#fff; border-color:#7cc4f5; }
-      .pal-label{ white-space:nowrap; }
+      /* セクションの小見出し（キーコンフィグ／カスタマイズ／音量）：控えめな小タイトル＋右へ伸びる薄い罫で区切りを示し、
+         前のセクションとの間には少し広めの余白を空ける。最初の見出しだけは「設定」タイトルの直後なので余白を詰める */
+      .settings-card h3.set-sec{ display:flex; align-items:center; gap:10px; margin:10px 0 4px; font-size:13.5px; font-weight:800; color:#c2497c; letter-spacing:.07em; line-height:1.3; }
+      .settings-card h3.set-sec::after{ content:""; flex:1; height:2px; border-radius:999px; background:linear-gradient(90deg,#f2b9d2,#f3d9e8 55%,rgba(243,217,232,0)); }
+      .settings-card h3.set-sec:first-of-type{ margin-top:2px; }
+      /* 選択系の項目（カラーパレット／フレーム色／背景）は「1項目＝1行」。
+         行には項目名と現在の値だけを出し、フォーカス中に左右キー／十字キーで値を切り替える（循環）。
+         行の両端の ◀ ▶ は切替可能の目印で、フォーカス中だけ少し濃くする */
+      .choice-row{ display:flex; align-items:center; gap:10px; width:100%; border:2px solid #f3d9e8; background:#fff; color:var(--ink); border-radius:12px; padding:4px 12px; font-family:inherit; font-size:14px; font-weight:800; min-height:35px; margin:0 0 5px; text-align:left; cursor:pointer; }
+      .choice-name{ flex:none; }
+      .choice-value{ margin-left:auto; display:inline-flex; align-items:center; gap:9px; color:var(--ink-soft); }
+      .choice-arrow{ flex:none; font-size:10px; color:#e6b9d0; }
+      .choice-row.nav-focus .choice-arrow{ color:#f0a500; }
+      /* 1行セレクタの矢印はマウスでも押せる（◀＝前へ／▶＝次へ）。当たり判定と hover の手がかりを持たせる */
+      .choice-row .choice-arrow{ padding:3px 8px; margin:-3px -5px; border-radius:9px; }
+      .choice-row .choice-arrow:hover{ background:rgba(240,165,0,.18); color:#d98e00; }
+      /* フレーム色の見本：盤面色の濃い地に、現在のフレーム色の太枠を付けた小さな盤面アイコン（枠色は JS が現在の値に合わせる） */
+      .frame-swatch{ width:20px; height:20px; border-radius:5px; border:5px solid #f76d9b; background:#241140; flex:none; box-shadow:0 1px 3px rgba(20,8,40,.3); }
       .pal-samples{ display:inline-flex; align-items:center; gap:3px; flex:none; }
       /* ゆめぐもサンプル：盤面の .gem と同じ丸・グラデーション・ツヤ・影で描く（色は各パレット定義から JS が直接付ける） */
       .pal-sample{ position:relative; width:19px; height:19px; border-radius:50%; flex:none; box-shadow:inset -2px -3px 5px rgba(0,0,0,.16), inset 2px 3px 5px rgba(255,255,255,.26), 0 2px 4px rgba(20,8,40,.35); }
       .pal-sample::after{ content:""; position:absolute; width:28%; height:19%; left:18%; top:12%; border-radius:50%; background:rgba(255,255,255,.34); transform:rotate(-18deg); }
-      .set-audio-row{ display:flex; align-items:center; gap:10px; margin-top:4px; }
+      .set-audio-row{ display:flex; align-items:center; gap:10px; margin-top:3px; }
       .set-audio-row .set-label{ width:104px; flex:none; }
       .vol-btn{ border:2px solid #f3d9e8; background:#fff8fb; color:var(--ink); border-radius:10px; padding:4px 12px; font-size:13.5px; font-weight:800; min-height:30px; }
       /* 音量スライダー（ドラッグ／タッチ／フォーカス時の左右キーで調整） */
@@ -554,8 +769,10 @@
         .settings-card{ padding:8px 14px 6px; }
         .settings-card h2{ font-size:16px; margin-bottom:3px; }
         .set-grid{ gap:2px 8px; }
-        .set-btn,.vol-btn,.pal-btn{ min-height:24px; padding:1px 8px; font-size:12.5px; }
-        .set-sec{ margin:5px 0 2px; }
+        .set-btn,.vol-btn{ min-height:24px; padding:1px 8px; font-size:12.5px; }
+        .choice-row{ min-height:28px; margin-bottom:4px; font-size:12.5px; }
+        .settings-card h3.set-sec{ margin:6px 0 3px; font-size:12.5px; }
+        .settings-card h3.set-sec:first-of-type{ margin-top:1px; }
         .set-bottom{ margin-top:4px; padding-top:5px; }
       }
 
@@ -601,32 +818,32 @@
       #ov-howto{ z-index:28; }
       #ov-howto .card{ width:1360px; max-width:1360px; flex:none; max-height:none; overflow:visible; padding:12px 18px; display:flex; flex-direction:column; }
       .howto-head{ display:flex; align-items:center; justify-content:space-between; gap:12px; flex:none; margin-bottom:6px; }
-      .howto-head h2{ margin:0; font-size:21px; }
-      .howto-head .btn{ padding:7px 24px; font-size:14.5px; }
-      .howto-tabs{ display:flex; gap:8px; flex:none; margin-bottom:10px; }
-      .howto-tab{ border:2px solid #f0c3d8; background:#fff; color:var(--ink-soft); border-radius:999px; padding:7px 24px; font-size:15px; font-weight:800; min-height:38px; }
+      .howto-head h2{ margin:0; font-size:24px; }
+      .howto-head .btn{ padding:8px 26px; font-size:15.5px; }
+      .howto-tabs{ display:flex; gap:8px; flex:none; margin-bottom:12px; }
+      .howto-tab{ border:2px solid #f0c3d8; background:#fff; color:var(--ink-soft); border-radius:999px; padding:9px 28px; font-size:16.5px; font-weight:800; min-height:42px; }
       .howto-tab.active{ background:linear-gradient(180deg,#ffa4c4,#f76d9b); color:#fff; border-color:#f76d9b; box-shadow:0 3px 0 #d84f7f; }
       .howto-panel{ display:none; }
       .howto-panel.show{ display:block; }
-      .howto-steps{ display:grid; grid-template-columns:1fr 1fr; gap:13px 20px; }
-      .hstep{ display:flex; gap:10px; align-items:flex-start; }
+      .howto-steps{ display:grid; grid-template-columns:1fr 1fr; gap:18px 26px; }
+      .hstep{ display:flex; gap:12px; align-items:flex-start; }
       .hstep-main{ flex:1; min-width:0; }
-      .hstep-title{ font-size:13.5px; font-weight:800; margin-bottom:3px; }
-      .hstep-no{ display:inline-block; background:linear-gradient(180deg,#ffa4c4,#f76d9b); color:#fff; border-radius:999px; min-width:20px; text-align:center; padding:0 6px; margin-right:6px; font-size:12px; }
-      .hstep-body{ display:flex; gap:10px; align-items:flex-start; }
+      .hstep-title{ font-size:16.5px; font-weight:800; margin-bottom:6px; }
+      .hstep-no{ display:inline-block; background:linear-gradient(180deg,#ffa4c4,#f76d9b); color:#fff; border-radius:999px; min-width:25px; text-align:center; padding:1px 7px; margin-right:7px; font-size:14px; }
+      .hstep-body{ display:flex; gap:14px; align-items:flex-start; }
       .hstep-text{ flex:1; min-width:0; }
-      .hstep-text p{ margin:0 0 2px; font-size:12px; line-height:1.55; }
+      .hstep-text p{ margin:0 0 5px; font-size:14.5px; line-height:1.8; }
       .hstep-arrow{ display:none; }
-      .howto-img{ width:84px; height:auto; flex:none; display:block; border-radius:7px; box-shadow:0 3px 9px rgba(60,20,80,.35); }
+      .howto-img{ width:104px; height:auto; flex:none; display:block; border-radius:7px; box-shadow:0 3px 9px rgba(60,20,80,.35); }
       /* 役一覧は4列にして縦を詰め、その分カードの余白を削って文字と例画像を大きく使う（1画面に収まる範囲で最大化） */
-      .yaku-grid{ display:grid; grid-template-columns:repeat(4, 1fr); gap:12px; }
-      .yaku-entry{ display:flex; gap:12px; align-items:center; background:#fff8fb; border:1.5px solid #f6dce9; border-radius:14px; padding:10px 12px; }
-      .yaku-entry .howto-img{ width:104px; }
+      .yaku-grid{ display:grid; grid-template-columns:repeat(4, 1fr); gap:14px; }
+      .yaku-entry{ display:flex; gap:13px; align-items:center; background:#fff8fb; border:1.5px solid #f6dce9; border-radius:14px; padding:10px 12px; }
+      .yaku-entry .howto-img{ width:108px; }
       .yaku-entry .ye-text{ flex:1; min-width:0; }
-      .yaku-entry .ye-name{ font-size:17.5px; font-weight:800; line-height:1.35; margin-bottom:3px; }
-      .yaku-entry .ye-cond{ font-size:13.5px; color:var(--ink-soft); line-height:1.5; margin-bottom:4px; }
-      .yaku-entry .ye-stars{ font-size:14.5px; font-weight:800; color:#c78f06; line-height:1.5; }
-      .howto-note{ font-size:13px; line-height:1.55; color:var(--ink-soft); margin:10px 0 0; }
+      .yaku-entry .ye-name{ font-size:19px; font-weight:800; line-height:1.35; margin-bottom:4px; }
+      .yaku-entry .ye-cond{ font-size:15px; color:var(--ink-soft); line-height:1.65; margin-bottom:5px; }
+      .yaku-entry .ye-stars{ font-size:16px; font-weight:800; color:#c78f06; line-height:1.5; }
+      .howto-note{ font-size:14.5px; line-height:1.7; color:var(--ink-soft); margin:12px 0 0; }
       /* 流れの文章では、仕組みの核になる用語（魔法力・詠唱・猶予・精算など）を太字＋濃い色で目立たせる */
       .hstep-text p strong{ font-weight:800; color:#b03a68; }
 
@@ -642,6 +859,12 @@
   <body>
     <!-- タイトル画面 -->
     <section id="scr-title">
+      <div class="title-prof-wrap">
+        <div class="title-prof" id="title-prof-card">
+          <span class="prof-plate"><span class="prof-title"></span><span class="prof-name"></span></span>
+        </div>
+        <button type="button" class="btn sub title-prof-btn" id="btn-profile">プロフィール</button>
+      </div>
       <div class="logo-badge">
         <div class="logo-gems" aria-hidden="true">
           <span class="dot" style="background:radial-gradient(circle at 34% 30%,var(--c0l),var(--c0))"></span>
@@ -649,23 +872,24 @@
           <span class="dot" style="background:radial-gradient(circle at 34% 30%,var(--c2l),var(--c2))"></span>
           <span class="dot" style="background:radial-gradient(circle at 34% 30%,var(--c3l),var(--c3))"></span>
         </div>
-        <div class="logo-main">ゆめぐもパズル<span class="logo-suffix">〜ユラム風〜</span></div>
+        <div class="logo-main">ゆめぐもパズル</div>
       </div>
       <div class="logo-sub">役づくり対戦パズル</div>
       <nav class="menu">
-        <button class="btn" id="btn-start">CPUと対戦</button>
-        <button class="btn sub" id="btn-endless">エンドレス</button>
+        <button class="btn sub" id="btn-start">CPUと対戦</button>
         <button class="btn sub" id="btn-online">オンラインマッチ</button>
+        <button class="btn sub" id="btn-endless">エンドレス</button>
+        <button class="btn sub" id="btn-achieve">実績</button>
         <button class="btn sub" id="btn-howto">遊び方</button>
         <button class="btn sub" id="btn-settings">設定</button>
       </nav>
       <p class="fan-note">
         これは『役づくりパズル ゆめいろユラム』（日本一ソフトウェア）のゲームシステムを参考にした
         <strong>非公式のファンメイド試作</strong>です。公式の素材・キャラクター・音楽・文章は一切使用していません。<br />
-        本家公式サイト：<a href="https://nippon1.jp/consumer/yuram/" target="_blank" rel="noopener">役づくりパズル ゆめいろユラム | 日本一ソフトウェア</a>
+        本家公式サイト：<a id="fan-official-link" href="https://nippon1.jp/consumer/yuram/" target="_blank" rel="noopener">役づくりパズル ゆめいろユラム | 日本一ソフトウェア</a>
       </p>
       <p class="bgm-credit">BGM：『しゅわしゅわクラゲ姫』アネモネの音楽工房 ／ 『ぽっぷすたー』猫きまぐれBGM工房 ／ 『gaming mode』parosu0215</p>
-      <p class="bgm-credit rules-credit">ルール調査協力：ゆめいろユラムシミュレータ（rakikiki） <a href="https://rakikiki.github.io/yuram/" target="_blank" rel="noopener">https://rakikiki.github.io/yuram/</a><br />役一覧・☆・魔法力計算・初期配置パターンなど、ルールの事実を参考にしました（コードは参考にしていません）。</p>
+      <p class="bgm-credit rules-credit">参考：ゆめいろユラムシミュレータ（rakikiki） <a href="https://rakikiki.github.io/yuram/" target="_blank" rel="noopener">https://rakikiki.github.io/yuram/</a></p>
     </section>
 
     <!-- 対戦画面（1600×900ステージ内） -->
@@ -693,6 +917,7 @@
         <div class="circles-row">
           <div class="magic-col p">
             <div class="magic-wrap p" id="magic-wrap-p">
+              <div class="prof" id="prof-p"><div class="prof-plate"><span class="prof-title"></span><span class="prof-name"></span></div></div>
               <div class="b-circle"><div class="bc-num" id="magic-p">0</div></div>
             </div>
             <div class="chant-pill" id="chant-pill-p">詠唱！</div>
@@ -700,6 +925,7 @@
           </div>
           <div class="magic-col c">
             <div class="magic-wrap c" id="magic-wrap-c">
+              <div class="prof" id="prof-c"><div class="prof-plate"><span class="prof-title"></span><span class="prof-name"></span></div></div>
               <div class="b-circle"><div class="bc-num" id="magic-c">0</div></div>
             </div>
             <div class="chant-pill" id="chant-pill-c">詠唱！</div>
@@ -795,6 +1021,7 @@
 
       <!-- 中央：魔法力の円（1つだけ）＋詠唱プロンプト＋役ピル -->
       <div class="e-center">
+        <div class="prof in-flow" id="prof-e"><div class="prof-plate"><span class="prof-title"></span><span class="prof-name"></span></div></div>
         <div class="magic-circle" id="e-magic-circle">
           <div class="e-pop" id="e-magic-pop"></div>
           <div class="mc-num" id="e-magic-num">0</div>
@@ -996,6 +1223,7 @@
     <div class="overlay" id="ov-settings">
       <div class="card settings-card">
         <h2>設定</h2>
+        <h3 class="set-sec">キーコンフィグ</h3>
         <div class="set-grid" id="set-grid">
           <div></div><div class="set-head">キーボード</div><div class="set-head">ゲームパッド</div>
           <div class="set-label">左移動</div><button class="set-btn" id="set-kb-0"></button><button class="set-btn" id="set-pad-0"></button>
@@ -1006,14 +1234,12 @@
           <div class="set-label">右回転</div><button class="set-btn" id="set-kb-5"></button><button class="set-btn" id="set-pad-5"></button>
           <div class="set-label">詠唱</div><button class="set-btn" id="set-kb-6"></button><button class="set-btn" id="set-pad-6"></button>
         </div>
-        <div class="set-sec">カラーパレット</div>
-        <div class="set-pal-row">
-          <button class="pal-btn" id="set-pal-0" data-pal="standard"><span class="pal-label">標準</span><span class="pal-samples" aria-hidden="true"></span></button>
-          <button class="pal-btn" id="set-pal-1" data-pal="okabe"><span class="pal-label">Okabe-Ito</span><span class="pal-samples" aria-hidden="true"></span></button>
-          <button class="pal-btn" id="set-pal-2" data-pal="contrast"><span class="pal-label">高コントラスト</span><span class="pal-samples" aria-hidden="true"></span></button>
-          <button class="pal-btn" id="set-pal-3" data-pal="pastel"><span class="pal-label">パステル</span><span class="pal-samples" aria-hidden="true"></span></button>
-        </div>
-        <div class="set-sec">音量</div>
+        <h3 class="set-sec">カスタマイズ</h3>
+        <button type="button" class="choice-row" id="set-pal-row"><span class="choice-arrow" aria-hidden="true">◀</span><span class="choice-name">カラーパレット</span><span class="choice-value"><span id="set-pal-name">標準</span><span class="pal-samples" id="set-pal-samples" aria-hidden="true"></span></span><span class="choice-arrow" aria-hidden="true">▶</span></button>
+        <button type="button" class="choice-row" id="set-frame-row"><span class="choice-arrow" aria-hidden="true">◀</span><span class="choice-name">フレーム色</span><span class="choice-value"><span id="set-frame-name">ピンク</span><span class="frame-swatch" id="set-frame-swatch" aria-hidden="true"></span></span><span class="choice-arrow" aria-hidden="true">▶</span></button>
+        <button type="button" class="choice-row" id="set-bg-row"><span class="choice-arrow" aria-hidden="true">◀</span><span class="choice-name">背景</span><span class="choice-value"><span id="set-bg-name">歯車とパイプ</span></span><span class="choice-arrow" aria-hidden="true">▶</span></button>
+        <button type="button" class="choice-row" id="set-seset-row"><span class="choice-arrow" aria-hidden="true">◀</span><span class="choice-name">効果音セット</span><span class="choice-value"><span id="set-seset-name">標準</span></span><span class="choice-arrow" aria-hidden="true">▶</span></button>
+        <h3 class="set-sec">音量</h3>
         <div class="set-audio-row">
           <span class="set-label">BGM</span>
           <button class="vol-btn" id="set-bgm-toggle"></button>
@@ -1026,11 +1252,69 @@
           <input type="range" class="vol-slider" id="set-se-vol" min="0" max="100" step="1" value="80" aria-label="SEの音量" />
           <span class="vol-val" id="set-se-val"></span>
         </div>
-        <div class="set-credit">BGMクレジット：タイトル『しゅわしゅわクラゲ姫』／アネモネの音楽工房 ・ 対戦『ぽっぷすたー』／猫きまぐれBGM工房 ・ エンドレス『gaming mode』／parosu0215</div>
         <div class="set-hint" id="set-hint"></div>
         <div class="set-bottom">
           <button class="btn sub" id="set-reset">デフォルトに戻す</button>
           <button class="btn" id="set-back">戻る</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- プロフィール編集（タイトル画面左上のプロフィールから開く。名前・名前の色・名札の色・称号はここに集約） -->
+    <div class="overlay" id="ov-profile">
+      <div class="card profile-card">
+        <h2>プロフィール</h2>
+        <div class="prof-preview">
+          <div class="prof in-flow" id="prof-preview"><div class="prof-plate"><span class="prof-title"></span><span class="prof-name"></span></div></div>
+        </div>
+        <div class="prof-name-row">
+          <span class="set-label">名前</span>
+          <input id="prof-name-input" type="text" maxlength="10" autocomplete="off" aria-label="名前（10文字まで）" />
+        </div>
+        <button type="button" class="choice-row" id="prof-namecolor-row"><span class="choice-arrow" aria-hidden="true">◀</span><span class="choice-name">名前の色</span><span class="choice-value"><span id="prof-namecolor-name">しろ</span><span class="prof-color-dot" id="prof-namecolor-dot" aria-hidden="true"></span></span><span class="choice-arrow" aria-hidden="true">▶</span></button>
+        <button type="button" class="choice-row" id="prof-platecolor-row"><span class="choice-arrow" aria-hidden="true">◀</span><span class="choice-name">名札の色</span><span class="choice-value"><span id="prof-platecolor-name">さくら</span><span class="prof-plate-chip" id="prof-platecolor-chip" aria-hidden="true"></span></span><span class="choice-arrow" aria-hidden="true">▶</span></button>
+        <button type="button" class="choice-row" id="prof-pattern-row"><span class="choice-arrow" aria-hidden="true">◀</span><span class="choice-name">名札の模様</span><span class="choice-value"><span id="prof-pattern-name">なし</span><span class="prof-plate-chip" id="prof-pattern-chip" aria-hidden="true"></span></span><span class="choice-arrow" aria-hidden="true">▶</span></button>
+        <button type="button" class="choice-row" id="prof-title-row"><span class="choice-arrow" aria-hidden="true">◀</span><span class="choice-name">称号</span><span class="choice-value"><span id="prof-title-name">ゆめぐも見習い</span></span><span class="choice-arrow" aria-hidden="true">▶</span></button>
+        <p class="prof-note">色・模様・称号は、行を選んで左右キーで切り替えます。対戦画面とオンラインの相手にもこのプロフィールが表示されます。</p>
+        <p class="prof-note" id="prof-hint" style="min-height:1.2em;"></p>
+        <div class="set-bottom">
+          <button class="btn" id="prof-back">戻る</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 実績：達成度は上部に固定表示し、一覧は縦リストでスクロールする -->
+    <div class="overlay" id="ov-achieve">
+      <div class="card achieve-card">
+        <h2>実績</h2>
+        <p class="ach-progress" id="ach-progress">解除済み 0 / 33（0%）</p>
+        <div class="ach-scroll" id="ach-scroll" tabindex="-1">
+          <div class="ach-list" id="ach-list"></div>
+        </div>
+        <div class="btns">
+          <button class="btn" id="btn-achieve-close">戻る</button>
+        </div>
+      </div>
+    </div>
+    <!-- 実績解除のお知らせ：対戦中は出さず、タイトルへ戻った時に貯まった分をまとめて出す -->
+    <div id="ach-notify" aria-live="polite">
+      <div class="ach-notify-card">
+        <div class="ach-notify-title">★ 実績解除！</div>
+        <div class="ach-notify-list" id="ach-notify-list" tabindex="-1"></div>
+        <div class="btns">
+          <button class="btn" id="btn-achnotify-close">やった！</button>
+        </div>
+      </div>
+    </div>
+    <!-- 隠し実績の解除お知らせ：通常のお知らせを閉じた後に、別枠で通常より豪華に出す（通常分とは混ぜない） -->
+    <div id="hach-notify" aria-live="polite">
+      <div class="hach-notify-card">
+        <div class="hach-notify-deco">✦ ✦ ✦</div>
+        <div class="hach-notify-title">隠し実績 解除！</div>
+        <div class="hach-notify-sub">秘密の実績を達成しました</div>
+        <div class="hach-notify-list" id="hach-notify-list" tabindex="-1"></div>
+        <div class="btns">
+          <button class="btn" id="btn-hachnotify-close">すごい！</button>
         </div>
       </div>
     </div>
@@ -1256,10 +1540,10 @@
           return out;
         }
         largestComponentsBy(function(s){ return s.st; }).forEach(function(r){
-          if (r.n >= 3) add("コネクトシェイプ（" + Math.min(r.n,9) + "つ）", CS_STARS[Math.min(r.n,9)], "cs", {sids:r.sids, sub:r.key});
+          if (r.n >= 3) add("コネクトシェイプ" + Math.min(r.n,9), CS_STARS[Math.min(r.n,9)], "cs", {sids:r.sids, sub:r.key});
         });
         largestComponentsBy(function(s){ return "c" + s.c; }).forEach(function(r){
-          if (r.n >= 3) add("コネクトカラー（" + Math.min(r.n,6) + "つ）", CC_STARS[Math.min(r.n,6)], "cc", {sids:r.sids, sub:r.key});
+          if (r.n >= 3) add("コネクトカラー" + Math.min(r.n,6), CC_STARS[Math.min(r.n,6)], "cc", {sids:r.sids, sub:r.key});
         });
 
         var colorCount = [0,0,0,0], typeCount = {I:0,O:0,L:0,S:0,T:0};
@@ -1449,6 +1733,7 @@
         yaku:[], stars:0, magic:0, shapeCount:3,
         windowOpen:false, halved:false, inputBuf:[],
         fxQueue:[], fxNow:null, fxT0:0, pendingFull:null, pendingGraceSettle:false,
+        pendingSpawn:false, // 役演出明けの出現保留（演出中は落下待ち位置を空にし、終わった瞬間に即出現させる）
         plan:null, aiAcc:0, soft:false,
         cycleElapsed:0, nextActIn:null // CPU用：ツモ1個の周期の経過時間と、周期内で次に動くまでの待ち時間
       };
@@ -1480,6 +1765,7 @@
       pl.aiAcc = 0; pl.cycleElapsed = 0; pl.nextActIn = null;
       pl.windowOpen = false; pl.halved = false; pl.inputBuf = [];
       pl.fxQueue = []; pl.fxNow = null; pl.fxT0 = 0; pl.fxGapUntil = 0; pl.pendingFull = null; pl.pendingGraceSettle = false;
+      pl.pendingSpawn = false;
       pl.queue = savedQueue || []; refillQueue(pl);
       recompute(pl);
     }
@@ -1531,6 +1817,17 @@
       if (sy >= 0 && pl.grid[sy][sx]) return false;
       return true;
     }
+    /* ================= ツモの出現タイミング（役演出明け） =================
+       役演出が再生される着地では、次のツモは演出の間は出さない（落下待ち位置は空）。
+       演出が終わり切った瞬間に、次のツモが落下待ち位置へ即出現する（移動アニメーション
+       は付けない）。演出の無い通常の出現（ラウンド開始・ワイプ明け等）も即出現で、
+       すべての出現は「その場に即現れる」形に統一する。 */
+    // 着地直後の出現要求：役演出が再生されるなら出現を保留し（落下待ち位置は空のまま）、
+    // 演出が終わり切った時点で onFxDrained が即出現させる
+    function spawnAfterLock(pl){
+      if (fxBusy(pl)){ pl.pendingSpawn = true; return; }
+      spawnPiece(pl);
+    }
     function spawnPiece(pl){
       // オンライン対戦では相手（C）の盤面は相手側が駆動し、スナップショットで受け取るだけ（ローカルで出現させない）
       if (G.mode === "online" && pl === C) return;
@@ -1538,6 +1835,11 @@
       var pair = pl.queue.shift(); refillQueue(pl);
       // 出現位置はゾーン（赤い帯）の中ではなく、その上の出現エリア（ゾーンの1マス上）。滞在の間はここに留まり、そこから落ち始める
       var pc = {x:2, y:-1, rot:0, ca:pair[0], cb:pair[1]};
+      // 出現は常に即出現（移動アニメーションは付けない）
+      placePiece(pl, pc);
+    }
+    // ツモを落下待ち位置へ実際に置き、滞在→落下の流れを開始する
+    function placePiece(pl, pc){
       pl.piece = pc; pl.lockN = 0; pl.fallAcc = 0; pl.holdAcc = 0; pl.aiAcc = 0; pl.cycleElapsed = 0; pl.nextActIn = null; // 出現直後は滞在から始める（CPUはこの瞬間から周期の計測を始める）
       if (!canPlace(pl, pieceCells(pc))){
         // 出現位置が塞がれている＝盤面満杯として扱う（リセットはしない）
@@ -1682,6 +1984,8 @@
         if (pl.shapeCount > beforeShapeCount) EN.shapes += pl.shapeCount - beforeShapeCount;
         if (improved) EN.yaku += improvedCount(beforeYaku, pl.yaku);
       }
+      // 実績判定（自分の盤面の着地だけ：図形の累計／役の初成立／二役同時）
+      if (pl === P || pl === E) achOnPieceLocked(pl, beforeShapeCount, beforeYaku, fxEntries);
       onPieceLocked(pl, improved);
     }
     function onPieceLocked(pl, improved){
@@ -1690,7 +1994,7 @@
       if (pl === E){
         if (G.state !== "endless") return;
         if (isBoardFull(pl)){ handleFullBoard(pl, improved); return; }
-        spawnPiece(pl);
+        spawnAfterLock(pl);
         return;
       }
       var side = pl === P ? "P" : "C";
@@ -1708,13 +2012,13 @@
         G.chant.left--;
         updateGraceBanner();
         if (G.chant.left <= 0){ endGrace(); return; }
-        spawnPiece(pl);
+        spawnAfterLock(pl);
         if (pl.isCPU) maybeCPUChant(); // 猶予中の反撃詠唱の判断（演出中なら onFxDrained で再判定）
         return;
       }
       if (G.state === "playing"){
         if (isBoardFull(pl)){ handleFullBoard(pl, improved); return; }
-        spawnPiece(pl);
+        spawnAfterLock(pl);
         if (pl.isCPU) maybeCPUChant();
       }
     }
@@ -1725,9 +2029,14 @@
         pl.piece = null;
         // 演出キューが残っている間は自動詠唱を保留し、全部再生し終えてから発動する
         if (fxBusy(pl)){ pl.pendingFull = improved; return; }
-        // 対戦と同じ「その瞬間」分岐：新しい役／段階上昇があれば半減なし、なければ半減
+        // エンドレス限定の満杯分岐（対戦の半減精算とは別ルール）：
+        // 最後の一手で新しい役の成立／☆上昇があり詠唱できる状態なら通常通り詠唱して続行。
+        // 詠唱できない状態なら、半減の強制詠唱で続行せず、その場でエンドレス終了（本家ルール）
         if (improved) startEndlessChant(false, "盤面満杯の瞬間に役が成立／段階上昇 → 自動詠唱（半減なし）");
-        else startEndlessChant(true, "盤面満杯だがその瞬間に新しい役なし → 半減で詠唱");
+        else {
+          addLog("エンドレス：盤面が全部埋まって詠唱できないため終了");
+          endlessGameOver();
+        }
         return;
       }
       var side = pl === P ? "P" : "C";
@@ -1851,6 +2160,12 @@
       if (pl.pendingFull !== null && pl.pendingFull !== undefined){
         var imp = pl.pendingFull; pl.pendingFull = null;
         handleFullBoard(pl, imp);
+      }
+      // 役演出の間ずっと待たせてあった次のツモを、演出が終わり切ったこの瞬間に
+      // 落下待ち位置へ即出現させる（移動アニメーション無し）
+      if (pl.pendingSpawn){
+        pl.pendingSpawn = false;
+        spawnPiece(pl);
       }
       // 役演出が終わった瞬間が、開いた詠唱ウィンドウの中で最初に詠唱できる瞬間。
       // CPUはここで即座に詠唱判断を行う（着地直後は演出中で判断できず、ここで
@@ -2326,9 +2641,10 @@
       if (G.state === "grace"){
         if (!G.chant || G.chant.target !== by) return false;
         if (fxBusy(chanter) || !chanter.windowOpen) return false;
-        chanter.piece = null;
+        chanter.piece = null; chanter.pendingSpawn = false;
         chanter.windowOpen = false;
         playSE("chant");
+        if (by === "P") achOnChant(chanter.stars, chanter.magic); // 実績：詠唱系（反撃詠唱も数える）
         addLog((by === "P" ? "あなた" : "CPU") + "が猶予中に反撃詠唱（確定値 " + chanter.magic + "）→ 精算へ");
         showMsg(by === "P" ? "反撃詠唱！ そのまま精算へ" : oppName() + "が反撃詠唱！ そのまま精算へ");
         if (G.mode === "online" && by === "P") NET.send({t:"chant", halved:false, snap:netSnapshot(P)});
@@ -2339,8 +2655,8 @@
       if (fxBusy(chanter)) return false; // 演出中は手動・自動とも詠唱しない
       if (!opts.auto && !chanter.windowOpen) return false;
       if (opts.auto && opts.halved === false && !chanter.windowOpen) return false;
-      // 詠唱した時点で落下中のツモは消える
-      chanter.piece = null;
+      // 詠唱した時点で落下中のツモは消える（出現保留も同様に消える）
+      chanter.piece = null; chanter.pendingSpawn = false;
       chanter.windowOpen = false;
       if (opts.halved) applyHalving(chanter, opts.reason || "詠唱失敗");
       G.state = "grace";
@@ -2357,6 +2673,7 @@
       playSE("chant"); // SE：詠唱（手動・CPU・自動・強制の全経路がここを通る）
       addLog((by === "P" ? "あなた" : "CPU") + "が詠唱" + (opts.halved ? "（半減確定 " + chanter.magic + "）" : "（確定値 " + chanter.magic + "）") + " → 相手に猶予5手");
       showMsg(by === "P" ? "詠唱！ " + oppName() + "に5手の猶予" : oppName() + "が詠唱！ あなたに5手の猶予");
+      if (by === "P") achOnChant(chanter.stars, chanter.magic); // 実績：詠唱系（半減反映後の確定値で判定）
       updateGraceBanner();
       render();
       // オンライン対戦：自分の詠唱は相手へ即通知する（相手側でも同じ詠唱演出・猶予が始まる）
@@ -2389,7 +2706,7 @@
         return;
       }
       pl.pendingGraceSettle = false;
-      pl.piece = null; // 詠唱が揃う時点で落下中ツモは消える（詠唱した側と同じ扱い）
+      pl.piece = null; pl.pendingSpawn = false; // 詠唱が揃う時点で落下中ツモは消える（詠唱した側と同じ扱い）
       recompute(pl); // 最終盤面で再評価（☆はこの再計算で魔法力へ反映される）
       // 半減判定は、最後の一手の時点で確定・保持された判定だけを使う
       if (G.chant.lastMoveImproved){
@@ -2399,6 +2716,7 @@
         applyHalving(pl, "猶予の最後の一手で新しい役の成立も☆上昇もなかったため");
         addLog("猶予終了判定：" + (pl === P ? "あなた" : "CPU") + "は猶予の最後の一手で新しい役の成立も☆上昇もなし → 魔法力半減で詠唱した扱い（確定値 " + pl.magic + "）");
       }
+      if (pl === P) achOnChant(pl.stars, pl.magic); // 実績：猶予明けの強制詠唱も自分の詠唱として数える
       doSettle();
     }
     // 猶予ターン切れのトリガー：判定と精算そのものは合流処理に任せる
@@ -2470,6 +2788,8 @@
       snapMagicDisp("p", pm); snapMagicDisp("c", cm);
       var winner = pm > cm ? "P" : (cm > pm ? "C" : null);
       var loser = winner === "P" ? C : (winner === "C" ? P : null);
+      // 実績「起死回生」：半減した詠唱でこのラウンドを取った
+      if (winner === "P" && P.halved) unlockAch("comeback");
       G.settle = {
         phase:"chantfx", t:0, pm:pm, cm:cm, winner:winner,
         damage: winner ? (winner === "P" ? pm : cm) : 0,
@@ -2742,6 +3062,7 @@
       // オンライン対戦は決着済みなので、以降の相手の切断では切断表示を出さない
       if (G.mode === "online") NET.inMatch = false;
       var win = C.hp <= 0 && P.hp > 0;
+      if (win) achOnMatchWin(); // 実績：初勝利／難易度別勝利（下位への自動解除込み）／累計勝利／オンライン初勝利
       var t = document.getElementById("result-title");
       t.textContent = win ? "勝利！" : "敗北…";
       t.className = "result-title " + (win ? "win" : "lose");
@@ -2772,7 +3093,7 @@
       // 待ち時間の間に見えてしまうため、表示は前ラウンドのまま凍結する。
       // キューの一新と最初のツモの出現は、ワイプの雲が画面を覆い切っている
       // 最中（tickSettle の wipe 中点）でのみ行われ、その render では凍結を解く
-      var nextFrozen = G.state === "settle" && !(G.settle && G.settle.wiped);
+      var nextFrozen = (G.state === "settle" && !(G.settle && G.settle.wiped));
       if (!nextFrozen){
         var nh = pl.queue.slice(0, nextCount).map(function(pair, i){
           return '<span class="next-pair' + (i === 0 ? " first" : "") + '">' + dotHTML(pair[0]) + dotHTML(pair[1]) + "</span>";
@@ -3264,6 +3585,7 @@
       if (!G.lastTs) G.lastTs = ts;
       pollPad(ts);
       volHoldTick(ts);
+      achHoldTick(ts);
       bgmTick(ts);
       if (G.paused){ G.lastTs = ts; return; } // ポーズ中は進行・タイマー・演出をすべて止める
       var dt = Math.min(100, ts - G.lastTs); G.lastTs = ts;
@@ -3296,6 +3618,7 @@
           EN.timeLeft -= dt / 1000;
           EN.elapsed += dt / 1000;
         }
+        achEndlessSurvival(); // 実績：180秒／300秒／600秒生存（1回の挑戦の経過時間で判定）
         if (EN.timeLeft <= 0){
           EN.timeLeft = 0;
           endlessGameOver();
@@ -3370,7 +3693,7 @@
       var total = 0;
       (list || []).forEach(function(r){
         if (r.id === "cs" || r.id === "cc"){
-          var m = /（(\d+)つ）/.exec(r.name);
+          var m = /(\d+)$/.exec(r.name);
           if (m) total += parseInt(m[1], 10);
         }
       });
@@ -3393,8 +3716,13 @@
       var magicVal = E.magic;
       var secs = magicVal / 1000;
       EN.magicTotal += magicVal;
+      // 実績：この挑戦での詠唱回数と、詠唱系（☆／魔法力）の判定
+      EN.chants = (EN.chants || 0) + 1;
+      achOnChant(E.stars, magicVal);
+      if (EN.chants >= 10) unlockAch("endless-chant10");
+      if (EN.chants >= 25) unlockAch("endless-chant25");
       EN.connect += connectTotalFor(E.yaku);
-      E.piece = null;
+      E.piece = null; E.pendingSpawn = false;
       E.windowOpen = false;
       playSE("chant"); // SE：詠唱（エンドレス）
       G.state = "endless-wait";
@@ -3418,7 +3746,7 @@
     }
     function endlessGameOver(){
       G.state = "endless-over";
-      E.piece = null;
+      E.piece = null; E.pendingSpawn = false;
       var cur = { time:Math.floor(EN.elapsed), shapes:EN.shapes, yaku:EN.yaku, connect:EN.connect, magic:EN.magicTotal };
       var isNew = {};
       ["time","shapes","yaku","connect","magic"].forEach(function(k){
@@ -3511,6 +3839,8 @@
     }
     function startEndless(){
       G.mode = "endless"; G.settlePending = false;
+      unlockAch("endless-play"); // 実績：エンドレスモードで1回遊ぶ
+      updateProfiles(); // 円の上に自分のプロフィールを表示する
       resetPopFx(); // 開始時にポップ表示を初期化（前のランの減点ポップ「−250」を持ち越さない）
       G.paused = false;
       hideAllOverlays();
@@ -3519,7 +3849,7 @@
       holdBgmForCountdown("endless"); // カウントダウン中は無音。BGMは「スタート！」表示後に再生位置0から開始
       loadBest();
       EN.timeLeft = 90; EN.elapsed = 0; EN.barMax = 90;
-      EN.shapes = 0; EN.yaku = 0; EN.connect = 0; EN.magicTotal = 0;
+      EN.shapes = 0; EN.yaku = 0; EN.connect = 0; EN.magicTotal = 0; EN.chants = 0;
       EN.wait = null; EN.cdT = 0; EN.cdPhase = -1; EN.cdToken = (EN.cdToken || 0) + 1;
       EN.wipeT = 0; EN.wiped = false; // 前のランのワイプ進行も持ち越さない
       E.queue = []; resetBoard(E); // 開始時はキューも新規
@@ -3555,6 +3885,7 @@
        呼び出し側に残し、盤面・HP・演出・表示・カウントダウンの初期化はここに統一する */
     function setupBattleScreen(){
       resetPopFx(); // 開始時にポップ表示を初期化（前の試合のマイナス表記を持ち越さない）
+      updateProfiles(); // 円の上のプロフィール（自分／CPU／オンラインの相手）をこの試合の顔ぶれに合わせる
       G.paused = false;
       hideAllOverlays();
       document.body.classList.add("in-game");
@@ -3622,6 +3953,7 @@
       document.getElementById("scr-endless").style.display = "none";
       document.getElementById("scr-title").style.display = "flex";
       navSetCtx("title", "btn-start");
+      showAchNotify(); // 対戦中に貯まった実績解除があれば、タイトルへ戻ったこのタイミングでまとめて知らせる
     }
 
     /* ================= 第11段階：オンライン対戦（PeerJS／4桁ルームコード） =================
@@ -3721,7 +4053,11 @@
       if (!s) return;
       var grid = sanitizeGrid(s.grid);
       if (!grid) return; // 形が不正なスナップショットは丸ごと捨てる
-      C.grid = grid; C.queue = sanitizeQueue(s.queue); C.piece = sanitizePiece(s.piece);
+      C.grid = grid; C.queue = sanitizeQueue(s.queue);
+      // 相手側でも役演出の間は落下待ち位置を空にする（送信側が出現を遅らせるため、
+      // 演出中は piece=null で届く）。演出が終わってツモが届いたら、その瞬間に
+      // 落下待ち位置へ即出現させる（移動アニメーションは付けない）
+      C.piece = sanitizePiece(s.piece);
       C.hp = (typeof s.hp === "number" && isFinite(s.hp)) ? Math.max(0, Math.min(MAXHP, Math.floor(s.hp))) : C.hp;
       C.penalty = (typeof s.penalty === "number" && isFinite(s.penalty)) ? s.penalty : 0;
       if (typeof s.hold === "number" && isFinite(s.hold)) C.holdAcc = Math.max(0, Math.min(HOLD_MS, s.hold));
@@ -3773,7 +4109,8 @@
 
     var NET = {
       active:false, connected:false, inMatch:false, isHost:false,
-      code:"", peer:null, conn:null, myReady:false, peerReady:false, startTimer:null
+      code:"", peer:null, conn:null, myReady:false, peerReady:false, startTimer:null,
+      peerProfile:null // 接続時に交換した相手のプロフィール（検証済みのものだけを入れる）
     };
     // 接続設定：STUNで直接接続を試み、できない環境では公開TURNサーバーへフォールバックする
     NET.peerOpts = function(){
@@ -3789,11 +4126,13 @@
       try { if (NET.conn && NET.conn.open) NET.conn.send(obj); } catch (e) {}
     };
     NET.sendSnap = function(){ NET.send({t:"snap", snap:netSnapshot(P)}); };
+    // 接続が開いたタイミングと準備OKのタイミングで、自分のプロフィールを相手へ送る
+    NET.sendProfile = function(){ NET.send({t:"profile", prof:myProfile()}); };
     NET.setStatus = function(t){ document.getElementById("on-status").textContent = t || ""; };
     NET.roomStatus = function(t){ document.getElementById("on-room-status").textContent = t || ""; };
     NET.cleanup = function(){
       NET.active = false; NET.connected = false; NET.inMatch = false;
-      NET.myReady = false; NET.peerReady = false;
+      NET.myReady = false; NET.peerReady = false; NET.peerProfile = null;
       if (NET.startTimer){ clearTimeout(NET.startTimer); NET.startTimer = null; }
       try { if (NET.conn) NET.conn.close(); } catch (e) {}
       try { if (NET.peer) NET.peer.destroy(); } catch (e) {}
@@ -3845,6 +4184,7 @@
       conn.on("open", function(){
         if (!NET.active) return;
         NET.connected = true;
+        NET.sendProfile(); // 接続したらまずプロフィールを交換する
         NET.roomStatus(NET.isHost ? "相手が参加しました！" : "部屋に接続しました！");
         var rb = document.getElementById("btn-online-ready");
         rb.style.display = ""; rb.disabled = false; rb.textContent = "準備OK！";
@@ -3918,6 +4258,7 @@
       NET.myReady = true;
       var rb = document.getElementById("btn-online-ready");
       rb.disabled = true; rb.textContent = "準備OK！（相手を待っています）";
+      NET.sendProfile(); // 開いた直後の送信が行き違いになっていても、準備OKの時点で確実に届ける
       NET.send({t:"ready"});
       NET.maybeStart();
     };
@@ -3953,6 +4294,12 @@
         NET.peerReady = true;
         if (!NET.myReady) NET.roomStatus("相手の準備ができました！");
         NET.maybeStart();
+      }
+      else if (d.t === "profile"){
+        // 相手のプロフィールは信用しない：名前は10文字までに切り詰め、色・称号は
+        // こちらの一覧にある値だけを採用する（表示は textContent なのでHTMLにはならない）
+        var sp = sanitizeProfile(d.prof);
+        if (sp){ NET.peerProfile = sp; if (NET.inMatch) updateProfiles(); }
       }
       else if (d.t === "start"){ NET.beginMatch(); }
       else if (d.t === "snap"){
@@ -4079,7 +4426,8 @@
     var DEFAULT_PAD = {left:14, right:15, soft:13, hard:12, rotL:2, rotR:1, chant:3};
     var SETTINGS_KEY = "yumeSettingsV1";
     var SETTINGS = { keys:Object.assign({}, DEFAULT_KEYS), pad:Object.assign({}, DEFAULT_PAD),
-      palette:"standard", bgmOn:true, bgmVol:20, seOn:true, seVol:80, cpuDiff:"normal" };
+      palette:"standard", frame:"pink", bg:"gear", bgmOn:true, bgmVol:20, seOn:true, seVol:80, cpuDiff:"normal", seSet:"standard",
+      profile:{ name:"プレイヤー", nameColor:"white", plateColor:"sakura", pattern:"none", title:"ゆめぐも見習い" } };
     function loadSettings(){
       try {
         var raw = localStorage.getItem(SETTINGS_KEY);
@@ -4089,18 +4437,365 @@
         if (s.keys) ACTIONS.forEach(function(a){ if (typeof s.keys[a] === "string" && s.keys[a]) SETTINGS.keys[a] = s.keys[a]; });
         if (s.pad) ACTIONS.forEach(function(a){ if (typeof s.pad[a] === "number") SETTINGS.pad[a] = s.pad[a]; });
         if (typeof s.palette === "string" && PALETTES[s.palette]) SETTINGS.palette = s.palette;
+        if (typeof s.frame === "string" && FRAMES[s.frame]) SETTINGS.frame = s.frame;
+        if (typeof s.bg === "string" && BG_THEMES[s.bg]) SETTINGS.bg = s.bg;
         if (typeof s.bgmOn === "boolean") SETTINGS.bgmOn = s.bgmOn;
         if (typeof s.bgmVol === "number") SETTINGS.bgmVol = Math.max(0, Math.min(100, s.bgmVol));
         if (typeof s.seOn === "boolean") SETTINGS.seOn = s.seOn;
         if (typeof s.seVol === "number") SETTINGS.seVol = Math.max(0, Math.min(100, s.seVol));
         if (typeof s.cpuDiff === "string" && DIFFS[s.cpuDiff]) SETTINGS.cpuDiff = s.cpuDiff;
+        if (typeof s.seSet === "string" && SE_SETS[s.seSet]) SETTINGS.seSet = s.seSet;
+        if (s.profile && typeof s.profile === "object"){
+          var sp = sanitizeProfile(s.profile);
+          if (sp) SETTINGS.profile = sp;
+        }
       } catch (e) { /* 保存が読めない環境では既定値で続行 */ }
     }
     function saveSettings(){
       try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(SETTINGS)); } catch (e) {}
       applyAudioSettings();
     }
-    /* カラーパレット4種（l=ハイライト／m=本体／d=影・枠）。図形への模様・記号・形文字は付けない */
+    /* ================= 実績システム =================
+       解除状態と判定用の累計は専用キー yumeAchieveV1 に保存する（キーは今後も変更しない）。
+       読み込みは寛容方式：未知の項目は無視し、不足項目は既定値で補うので、将来項目が
+       増えても古いセーブが壊れない。報酬アイテムは対応する実績を解除するまで選べない */
+    var ACH_KEY = "yumeAchieveV1";
+    var ACH_DEFS = [
+      { id:"first-shape", cat:0, name:"はじめての図形", cond:"図形を初めて作る", reward:"称号「ゆめぐも使い」" },
+      { id:"first-win", cat:0, name:"初勝利", cond:"CPU戦で初めて勝つ", reward:"名札の模様「水玉」" },
+      { id:"set-name", cat:0, name:"プレイヤー名を設定", cond:"プロフィールの名前を既定（プレイヤー）から変更する", reward:"名前の色「ゆめいろサイクル」" },
+      { id:"yaku-cs", cat:1, name:"コネクトシェイプ3", cond:"コネクトシェイプ3を初めて成立させる", reward:"称号「つなげる手」" },
+      { id:"yaku-cc", cat:1, name:"コネクトカラー3", cond:"コネクトカラー3を初めて成立させる", reward:"名札「サンセット」" },
+      { id:"yaku-ac", cat:1, name:"オールカラー", cond:"オールカラーを初めて成立させる", reward:"名札の模様「ストライプ」" },
+      { id:"yaku-as", cat:1, name:"オールシェイプ", cond:"オールシェイプを初めて成立させる", reward:"名札の模様「星柄」" },
+      { id:"yaku-vs", cat:1, name:"縦ストレート", cond:"縦ストレートを初めて成立させる", reward:"称号「まっすぐ職人」" },
+      { id:"yaku-hs", cat:1, name:"横ストレート", cond:"横ストレートを初めて成立させる", reward:"称号「横一文字」" },
+      { id:"yaku-sq4", cat:1, name:"スクエア4", cond:"スクエア4を初めて成立させる", reward:"名札の模様「チェック」" },
+      { id:"yaku-ssq4", cat:1, name:"セイムスクエア4", cond:"セイムスクエア4を初めて成立させる", reward:"名前の色「キラキラ金」" },
+      { id:"yaku-sq9", cat:1, name:"スクエア9", cond:"スクエア9を初めて成立させる", reward:"パレット「深海」" },
+      { id:"yaku-half", cat:1, name:"ハーフスプレッド", cond:"ハーフスプレッドを初めて成立させる", reward:"名札の色「にじ」" },
+      { id:"yaku-spread", cat:1, name:"スプレッド", cond:"スプレッドを初めて成立させる", reward:"名札「ゆめいろ」" },
+      { id:"yaku-all", cat:1, name:"全役制覇", cond:"全11役を成立させる", reward:"名前の色「ゆめいろグラデーション」＋称号「役づくりマスター」" },
+      { id:"double-yaku", cat:2, name:"二役同時", cond:"同じ着地で2つ以上の役を成立させる", reward:"称号「二刀流」" },
+      { id:"chant-star10", cat:2, name:"☆10詠唱", cond:"合計☆10以上で詠唱する", reward:"効果音セット「キラキラ」" },
+      { id:"chant-15000", cat:2, name:"大魔法", cond:"魔法力15,000以上で詠唱する", reward:"フレーム色「金」" },
+      { id:"chant-25000", cat:2, name:"カンスト詠唱", cond:"魔法力25,000で詠唱する", reward:"背景「お菓子」" },
+      { id:"comeback", cat:2, name:"起死回生", cond:"半減詠唱でラウンドを取る", reward:"称号「起死回生」" },
+      { id:"win-weak", cat:3, name:"よわい勝利", cond:"CPU「よわい」に勝つ", reward:"パレット「キャンディ」" },
+      { id:"win-normal", cat:3, name:"ふつう勝利", cond:"CPU「ふつう」に勝つ", reward:"効果音セット「ぽよん」" },
+      { id:"win-strong", cat:3, name:"つよい勝利", cond:"CPU「つよい」に勝つ", reward:"パレット「ネオン」" },
+      { id:"win-nightmare", cat:3, name:"あくむ勝利", cond:"CPU「あくむ」に勝つ", reward:"背景「星空」" },
+      { id:"endless-play", cat:4, name:"エンドレスをプレイ", cond:"エンドレスモードで1回遊ぶ", reward:"称号「終わりがないのが「終わり」」" },
+      { id:"endless-300", cat:4, name:"180秒生存", cond:"エンドレスで1回の挑戦で180秒生き残る", reward:"パレット「夕焼け」" },
+      { id:"endless-600", cat:4, name:"300秒生存", cond:"エンドレスで1回の挑戦で300秒生き残る", reward:"背景「深海」" },
+      { id:"endless-900", cat:4, name:"600秒生存", cond:"エンドレスで1回の挑戦で600秒生き残る", reward:"称号「暇人」" },
+      { id:"endless-chant10", cat:4, name:"詠唱10回", cond:"エンドレスで1回の挑戦で10回詠唱する", reward:"効果音セット「レトロ」" },
+      { id:"endless-chant25", cat:4, name:"詠唱25回", cond:"エンドレスで1回の挑戦で25回詠唱する", reward:"称号「無限詠唱」" },
+      { id:"shapes-500", cat:5, name:"図形職人", cond:"図形を累計500個作る", reward:"称号「図形職人」" },
+      { id:"wins-10", cat:5, name:"常連", cond:"対戦で累計10勝する（CPU戦・オンライン合算）", reward:"背景「雲のゆめ」" },
+      { id:"online-win", cat:5, name:"オンライン初勝利", cond:"オンライン対戦で初めて勝つ", reward:"称号「対戦ありがとうございました」" },
+      { id:"all", cat:6, name:"全実績制覇", cond:"他の全33実績を解除する", reward:"称号「ゆめいろユラムを買おう」" }
+    ];
+    var ACH_DEFS_MAP = {};
+    ACH_DEFS.forEach(function(d){ ACH_DEFS_MAP[d.id] = d; });
+    var ACH_CATS = ["入門","役","詠唱","CPU戦","エンドレス","累計・通信","特別"];
+    /* 報酬アイテム → 解除に必要な実績id。ここに無いアイテムは最初から自由に使える */
+    var ACH_LOCK = {
+      palette:   { candy:"win-weak", neon:"win-strong", yuuyake:"endless-300", shinkai:"yaku-sq9" },
+      frame:     { gold:"chant-15000" },
+      bg:        { star:"win-nightmare", cloud:"wins-10", sweets:"chant-25000", deepsea:"endless-600" },
+      seSet:     { kirakira:"chant-star10", poyon:"win-normal", retro:"endless-chant10" },
+      nameColor: { "yume-grad":"yaku-all", gold:"yaku-ssq4", "yume-cycle":"set-name" },
+      plateColor:{ sunset:"yaku-cc", yumeiro:"yaku-spread", rainbow:"yaku-half" },
+      pattern:   { dots:"first-win", stripes:"yaku-ac", stars:"yaku-as", check:"yaku-sq4" },
+      title:     { "ゆめぐも使い":"first-shape", "つなげる手":"yaku-cs",
+                   "まっすぐ職人":"yaku-vs", "横一文字":"yaku-hs",
+                   "役づくりマスター":"yaku-all", "二刀流":"double-yaku", "起死回生":"comeback",
+                   "暇人":"endless-900", "無限詠唱":"endless-chant25",
+                   "終わりがないのが「終わり」":"endless-play",
+                   "図形職人":"shapes-500", "対戦ありがとうございました":"online-win" }
+    };
+    /* ================= 隠し実績 =================
+       実績ウィンドウの一覧には出さず、達成率％にも一切含めない。解除状態は ACH.hidden に保存する。
+       報酬アイテムは対応する隠し実績を解除するまで、プロフィール編集の選択肢に一切表示しない
+       （通常実績の報酬のような 🔒 表示もしない。存在自体を隠す） */
+    var HIDDEN_DEFS = [
+      { id:"h-endless-1800", name:"1800秒耐久", cond:"エンドレスで1回の挑戦で1800秒生き残る", reward:"称号「究極の暇人」" },
+      { id:"h-nightmare-flawless", name:"あくむ無傷勝利", cond:"CPU「あくむ」にノーダメージで勝つ", reward:"称号「勝ったな」" },
+      { id:"h-cs9", name:"コネクトシェイプ9", cond:"コネクトシェイプ9を成立させる", reward:"名前の色「オーロラ」" },
+      { id:"h-cc6", name:"コネクトカラー6", cond:"コネクトカラー6を成立させる", reward:"名札の色「ほしくず」" },
+      { id:"h-cross", name:"縦横ストレート同時", cond:"同じ着地で縦ストレートと横ストレートを同時に成立させる", reward:"称号「十文字斬り」" },
+      { id:"h-as2", name:"オールシェイプ2", cond:"盤面に全5種類の図形（I／O／L／S／T）がちょうど2個ずつ存在する状態にする", reward:"名札の模様「ダイヤ柄」" },
+      { id:"h-sq4ssq4", name:"スクエア4＋セイムスクエア4", cond:"同じ盤面にスクエア4とセイムスクエア4を同時に成立させる", reward:"称号「何も知らずにすくすく育って！」" },
+      { id:"h-link", name:"公式リンク", cond:"タイトル画面のファンノートから本家公式サイトを開く", reward:"称号「ゆめいろユラム好評発売中！」" }
+    ];
+    var HIDDEN_MAP = {};
+    HIDDEN_DEFS.forEach(function(d){ HIDDEN_MAP[d.id] = d; });
+    /* 隠し実績の報酬アイテム → 解除に必要な実績id（ACH_LOCK とは別管理）。
+       隠し実績「全実績制覇」（id:"all"）の報酬・称号「ゆめいろユラムを買おう」もここに含める：
+       "all" の解除状態は ACH.unlocked 側に保存されるため、表示判定は lockAchUnlocked 経由で行う */
+    var ACH_LOCK_HIDDEN = {
+      nameColor: { aurora:"h-cs9" },
+      plateColor:{ hoshikuzu:"h-cc6" },
+      pattern:   { diamond:"h-as2" },
+      title:     { "究極の暇人":"h-endless-1800", "勝ったな":"h-nightmare-flawless", "十文字斬り":"h-cross",
+                   "何も知らずにすくすく育って！":"h-sq4ssq4", "ゆめいろユラム好評発売中！":"h-link",
+                   "ゆめいろユラムを買おう":"all" }
+    };
+    var ACH = { unlocked:{}, hidden:{}, yaku:{}, totals:{ shapes:0, wins:0 } };
+    function loadAch(){
+      try {
+        var raw = localStorage.getItem(ACH_KEY);
+        if (!raw) return;
+        var a = JSON.parse(raw);
+        if (!a || typeof a !== "object") return;
+        if (a.unlocked && typeof a.unlocked === "object")
+          ACH_DEFS.forEach(function(d){ if (a.unlocked[d.id] === true) ACH.unlocked[d.id] = true; });
+        if (a.hidden && typeof a.hidden === "object")
+          HIDDEN_DEFS.forEach(function(d){ if (a.hidden[d.id] === true) ACH.hidden[d.id] = true; });
+        // 移行：旧・通常実績「あくむ無傷勝利」（win-nightmare-flawless）を解除済みのセーブでは、
+        // 隠し実績側（h-nightmare-flawless）も解除済みとして引き継ぐ
+        if (a.unlocked && a.unlocked["win-nightmare-flawless"] === true) ACH.hidden["h-nightmare-flawless"] = true;
+        if (a.yaku && typeof a.yaku === "object")
+          ["cs","cc","ac","as","vs","hs","sq4","ssq4","sq9","half","spread"].forEach(function(k){ if (a.yaku[k] === true) ACH.yaku[k] = true; });
+        if (a.totals && typeof a.totals === "object"){
+          if (typeof a.totals.shapes === "number" && isFinite(a.totals.shapes)) ACH.totals.shapes = Math.max(0, Math.floor(a.totals.shapes));
+          if (typeof a.totals.wins === "number" && isFinite(a.totals.wins)) ACH.totals.wins = Math.max(0, Math.floor(a.totals.wins));
+        }
+      } catch (e) { /* 保存が読めない環境では未解除の状態で続行 */ }
+    }
+    function saveAch(){
+      try { localStorage.setItem(ACH_KEY, JSON.stringify(ACH)); } catch (e) {}
+    }
+    function achUnlocked(id){ return !!ACH.unlocked[id]; }
+    /* kind は cycleChoice の種別名（palette／frame／bg／seSet／nameColor／plateColor／pattern／profTitle）か
+       設定カテゴリ名（title）で受ける。ロックされていなければ null、ロック中なら必要な実績idを返す */
+    function itemLockAch(kind, key){
+      var k = kind === "profTitle" ? "title" : kind;
+      var m = ACH_LOCK[k];
+      if (m && m[key]) return m[key];
+      var hm = ACH_LOCK_HIDDEN[k];
+      return (hm && hm[key]) || null;
+    }
+    /* ロック解除に必要な実績が解除済みか（通常実績と隠し実績の両方を見る） */
+    function lockAchUnlocked(achId){
+      if (HIDDEN_MAP[achId]) return !!ACH.hidden[achId];
+      return achUnlocked(achId);
+    }
+    function isItemLocked(kind, key){
+      var a = itemLockAch(kind, key);
+      return !!a && !lockAchUnlocked(a);
+    }
+    /* 隠し実績の報酬かどうか（隠し報酬は解除まで選択肢に一切出さないための判定） */
+    function hiddenLockAch(kind, key){
+      var k = kind === "profTitle" ? "title" : kind;
+      var hm = ACH_LOCK_HIDDEN[k];
+      return (hm && hm[key]) || null;
+    }
+    /* 解除通知：対戦中には出さず、解除分をここへ貯めておく。
+       タイトル画面へ戻ったタイミング（toTitle）で showAchNotify がまとめて大きく表示し、
+       効果音セットの音色に連動した小さなファンファーレ（playSE("fanfare")）を鳴らす */
+    var ACH_PENDING = [];
+    function showAchNotify(){
+      // 通常分が無ければ、貯まっている隠し実績のお知らせを直接出す
+      if (!ACH_PENDING.length){ showHAchNotify(); return; }
+      var list = document.getElementById("ach-notify-list");
+      list.innerHTML = "";
+      ACH_PENDING.forEach(function(def){
+        var row = document.createElement("div");
+        row.className = "ach-notify-item";
+        var nm = document.createElement("div");
+        nm.className = "ach-notify-name"; nm.textContent = "✦ " + def.name;
+        var rw = document.createElement("div");
+        rw.className = "ach-notify-reward"; rw.textContent = "報酬：" + def.reward;
+        row.appendChild(nm); row.appendChild(rw);
+        list.appendChild(row);
+      });
+      ACH_PENDING = [];
+      list.scrollTop = 0;
+      document.getElementById("ach-notify").classList.add("show");
+      playSE("fanfare");
+      // 最初はリストにフォーカスを置く：上下でリスト内をスクロールでき、端まで来たら「やった！」へ抜ける
+      navSetCtx("achnotify", "ach-notify-list");
+    }
+    function closeAchNotify(){
+      achHoldClear();
+      document.getElementById("ach-notify").classList.remove("show");
+      navSetCtx("title", "btn-start");
+      // 通常のお知らせを閉じた後に、隠し実績のお知らせを別枠で続けて出す
+      showHAchNotify();
+    }
+    /* ================= 隠し実績の解除とお知らせ =================
+       隠し実績の解除分は通常分とは別の待ち行列に貯め、タイトルへ戻った時に
+       通常のお知らせの「後」へ、金色基調の豪華な別枠パネルで出す（通常分とは混ぜない）。
+       ファンファーレも通常より華やかな専用の fanfareGrand を鳴らす */
+    var HIDDEN_PENDING = [];
+    function unlockHidden(id){
+      var def = HIDDEN_MAP[id];
+      if (!def || ACH.hidden[id]) return;
+      ACH.hidden[id] = true;
+      saveAch();
+      HIDDEN_PENDING.push(def);
+    }
+    /* 隠し実績id → その実績で解放される報酬アイテムの一覧（ACH_LOCK_HIDDEN の逆引き） */
+    function hiddenRewardItems(id){
+      var out = [];
+      Object.keys(ACH_LOCK_HIDDEN).forEach(function(kind){
+        var m = ACH_LOCK_HIDDEN[kind];
+        Object.keys(m).forEach(function(key){ if (m[key] === id) out.push({kind:kind, key:key}); });
+      });
+      return out;
+    }
+    function showHAchNotify(){
+      if (!HIDDEN_PENDING.length) return;
+      // 通常のお知らせが開いている間は出さない（閉じたタイミングで改めて呼ばれる）
+      if (document.getElementById("ach-notify").classList.contains("show")) return;
+      var list = document.getElementById("hach-notify-list");
+      list.innerHTML = "";
+      HIDDEN_PENDING.forEach(function(def){
+        var row = document.createElement("div");
+        row.className = "hach-notify-item";
+        var nm = document.createElement("div");
+        nm.className = "hach-notify-name"; nm.textContent = "✦ " + def.name;
+        var side = document.createElement("div");
+        side.className = "hach-notify-side";
+        var rw = document.createElement("div");
+        rw.className = "hach-notify-reward"; rw.textContent = "報酬：" + def.reward;
+        side.appendChild(rw);
+        var prevs = document.createElement("div");
+        prevs.className = "ach-previews";
+        hiddenRewardItems(def.id).forEach(function(ri){
+          var pv = achPreviewEl(ri);
+          if (pv) prevs.appendChild(pv);
+        });
+        if (prevs.childNodes.length) side.appendChild(prevs);
+        row.appendChild(nm); row.appendChild(side);
+        list.appendChild(row);
+      });
+      HIDDEN_PENDING = [];
+      list.scrollTop = 0;
+      document.getElementById("hach-notify").classList.add("show");
+      playSE("fanfareGrand");
+      navSetCtx("hachnotify", "hach-notify-list");
+    }
+    function closeHAchNotify(){
+      achHoldClear();
+      document.getElementById("hach-notify").classList.remove("show");
+      navSetCtx("title", "btn-start");
+    }
+    function unlockAch(id){
+      var def = ACH_DEFS_MAP[id];
+      if (!def || ACH.unlocked[id]) return;
+      ACH.unlocked[id] = true;
+      saveAch();
+      ACH_PENDING.push(def);
+      // 全実績制覇は「他の実績がすべて揃った瞬間」に続けて解除する
+      if (id !== "all"){
+        var n = 0;
+        ACH_DEFS.forEach(function(d){ if (d.id !== "all" && ACH.unlocked[d.id]) n++; });
+        if (n >= ACH_DEFS.length - 1) unlockAch("all");
+      }
+    }
+    /* ロックされるようになったアイテムを選択中だった場合は、そのカテゴリの自由な既定値へ自動で戻す */
+    function sanitizeRewardSelections(){
+      var changed = false;
+      if (isItemLocked("palette", SETTINGS.palette)){ SETTINGS.palette = "standard"; changed = true; }
+      if (isItemLocked("frame", SETTINGS.frame)){ SETTINGS.frame = "pink"; changed = true; }
+      if (isItemLocked("bg", SETTINGS.bg)){ SETTINGS.bg = "gear"; changed = true; }
+      if (isItemLocked("seSet", SETTINGS.seSet)){ SETTINGS.seSet = "standard"; changed = true; }
+      if (isItemLocked("nameColor", SETTINGS.profile.nameColor)){ SETTINGS.profile.nameColor = "white"; changed = true; }
+      if (isItemLocked("plateColor", SETTINGS.profile.plateColor)){ SETTINGS.profile.plateColor = "sakura"; changed = true; }
+      if (isItemLocked("pattern", SETTINGS.profile.pattern)){ SETTINGS.profile.pattern = "none"; changed = true; }
+      if (isItemLocked("title", SETTINGS.profile.title)){ SETTINGS.profile.title = "ゆめぐも見習い"; changed = true; }
+      if (changed) saveSettings();
+    }
+    /* 着地のたびの判定（自分の盤面のみ：対戦のP／エンドレスのE）。図形の累計・役の初成立・二役同時を見る */
+    var YAKU_ACH = { cs:"yaku-cs", cc:"yaku-cc", ac:"yaku-ac", as:"yaku-as", vs:"yaku-vs", hs:"yaku-hs",
+                     sq4:"yaku-sq4", ssq4:"yaku-ssq4", sq9:"yaku-sq9", half:"yaku-half", spread:"yaku-spread" };
+    var YAKU_IDS_ALL = ["cs","cc","ac","as","vs","hs","sq4","ssq4","sq9","half","spread"];
+    function achOnPieceLocked(pl, beforeShapeCount, beforeYaku, fxEntries){
+      var dShapes = pl.shapeCount - beforeShapeCount;
+      if (dShapes > 0){
+        ACH.totals.shapes += dShapes;
+        unlockAch("first-shape");
+        if (ACH.totals.shapes >= 500) unlockAch("shapes-500");
+        saveAch();
+      }
+      var yakuChanged = false;
+      pl.yaku.forEach(function(r){
+        if (!ACH.yaku[r.id]){
+          ACH.yaku[r.id] = true; yakuChanged = true;
+          if (YAKU_ACH[r.id]) unlockAch(YAKU_ACH[r.id]);
+        }
+      });
+      if (yakuChanged){
+        saveAch();
+        if (YAKU_IDS_ALL.every(function(k){ return ACH.yaku[k]; })) unlockAch("yaku-all");
+      }
+      // 二役同時：この着地で「着地前には無かった役」が2つ以上成立したか
+      var bmap = {};
+      (beforeYaku || []).forEach(function(r){ bmap[yakuKey(r)] = 1; });
+      var newN = 0;
+      (fxEntries || []).forEach(function(r){ if (!bmap[yakuKey(r)]) newN++; });
+      if (newN >= 2) unlockAch("double-yaku");
+      /* 隠し実績の役判定（自分の盤面のみ。通常実績とは別枠で管理する） */
+      var hasY = function(id){ return pl.yaku.some(function(r){ return r.id === id; }); };
+      var hasYName = function(id, nm){ return pl.yaku.some(function(r){ return r.id === id && r.name === nm; }); };
+      if (hasYName("cs", "コネクトシェイプ9")) unlockHidden("h-cs9");
+      if (hasYName("cc", "コネクトカラー6")) unlockHidden("h-cc6");
+      // 縦横ストレート同時：この着地で両方が新たに成立した（ストレートは☆が固定なので、
+      // fxEntries に載っている＝この着地で初めて成立した、と同値）
+      var fxHas = function(id){ return (fxEntries || []).some(function(r){ return r.id === id; }); };
+      if (fxHas("vs") && fxHas("hs")) unlockHidden("h-cross");
+      // スクエア4＋セイムスクエア4：同じ盤面に両方が成立している状態
+      if (hasY("sq4") && hasY("ssq4")) unlockHidden("h-sq4ssq4");
+      // オールシェイプ2：全5種類の図形がちょうど2個ずつ存在する状態
+      var evH = evalYaku(pl.grid);
+      var tcH = { I:0, O:0, L:0, S:0, T:0 };
+      evH.shapes.forEach(function(s){ if (tcH[s.st] != null) tcH[s.st]++; });
+      if (["I","O","L","S","T"].every(function(t){ return tcH[t] === 2; })) unlockHidden("h-as2");
+    }
+    /* 詠唱のたびの判定（対戦・エンドレス共通）。stars／magic は半減反映後の確定値で見る */
+    function achOnChant(stars, magic){
+      if (stars >= 10) unlockAch("chant-star10");
+      if (magic >= 15000) unlockAch("chant-15000");
+      if (magic >= 25000) unlockAch("chant-25000");
+    }
+    /* 試合に勝ったときの判定（gameOver から勝敗確定後に呼ばれる） */
+    function achOnMatchWin(){
+      ACH.totals.wins += 1;
+      saveAch();
+      if (G.mode === "online"){
+        unlockAch("online-win");
+      } else if (G.mode === "cpu"){
+        unlockAch("first-win");
+        // 上位難易度に勝ったら、下位難易度の勝利実績も自動で解除する
+        var order = ["win-weak","win-normal","win-strong","win-nightmare"];
+        var di = DIFF_ORDER.indexOf(SETTINGS.cpuDiff);
+        for (var i = 0; i <= di && i < order.length; i++) unlockAch(order[i]);
+        if (SETTINGS.cpuDiff === "nightmare" && P.hp >= MAXHP) unlockHidden("h-nightmare-flawless"); // 隠し実績：あくむ無傷勝利
+      }
+      if (ACH.totals.wins >= 10) unlockAch("wins-10");
+    }
+    /* エンドレスの生存時間の判定（プレイ中に毎フレーム呼ばれる） */
+    function achEndlessSurvival(){
+      if (EN.elapsed >= 180) unlockAch("endless-300");
+      if (EN.elapsed >= 300) unlockAch("endless-600");
+      if (EN.elapsed >= 600) unlockAch("endless-900");
+      if (EN.elapsed >= 1800) unlockHidden("h-endless-1800"); // 隠し実績：1800秒耐久
+    }
+    /* 効果音セット4種：standard=標準（従来の音そのまま）／kirakira=キラキラ／poyon=ぽよん／retro=レトロ。
+       どのセットでも「操作音は小さく短く、重要イベントほどはっきり」という音量・長さの階段は維持し、
+       音色と音程のキャラクターだけを変える（playSE の分岐先で実装） */
+    var SE_SET_ORDER = ["standard", "kirakira", "poyon", "retro"];
+    var SE_SETS = {
+      standard:{ label:"標準" },
+      kirakira:{ label:"キラキラ" },
+      poyon:{ label:"ぽよん" },
+      retro:{ label:"レトロ" }
+    };
+    /* カラーパレット6種（l=ハイライト／m=本体／d=影・枠）。図形への模様・記号・形文字は付けない */
+    var PALETTE_ORDER = ["standard","okabe","contrast","pastel","jewel","milky","candy","neon","yuuyake","shinkai"];
     /* 全パレット共通の方針：黄（色1）は明るい黄色、緑（色2）は明確に暗く深い緑にして、
        色相だけでなく明度でも差を付ける（黄緑のような中間色は使わない）。赤（色0）と緑も明度・色相の両方で離す */
     var PALETTES = {
@@ -4127,8 +4822,264 @@
         {l:"#fff7cc", m:"#ffd94d", d:"#e0aa1e"},
         {l:"#b5e6c8", m:"#4cb877", d:"#2f8a54"},
         {l:"#dcefff", m:"#a8cdf0", d:"#6f9fd0"},
-        {l:"#efefef", m:"#cfd4d9", d:"#9aa1a8"} ] }
+        {l:"#efefef", m:"#cfd4d9", d:"#9aa1a8"} ] },
+      /* 宝石：深く濃い宝石色。黄はトパーズらしく明るい琥珀、緑はエメラルドらしく暗く深く */
+      jewel:{ label:"宝石", colors:[
+        {l:"#ff7a8a", m:"#c8102e", d:"#7f0a1e"},
+        {l:"#ffec9e", m:"#ffb300", d:"#c67c00"},
+        {l:"#4cc38a", m:"#00704a", d:"#00402a"},
+        {l:"#6f9be8", m:"#123c8c", d:"#0a2456"},
+        {l:"#cbb8d9", m:"#7a6a8a", d:"#4a3d5c"} ] },
+      /* ミルキー：白をたっぷり混ぜた淡い乳色。黄は一番明るく、緑はこの組の中で一番深くする */
+      milky:{ label:"ミルキー", colors:[
+        {l:"#ffe9ec", m:"#ff9fae", d:"#e0708a"},
+        {l:"#fffbe0", m:"#ffe066", d:"#e3b93e"},
+        {l:"#cdeeda", m:"#5da87e", d:"#3c7a58"},
+        {l:"#eef6ff", m:"#9ec2f0", d:"#6f97cc"},
+        {l:"#f4f1ec", m:"#d8d3cc", d:"#a89f96"} ] },
+      /* キャンディ（実績報酬）：いちごピンク／レモン／ミント／ソーダのお菓子色。4色は色相と明度でしっかり離す */
+      candy:{ label:"キャンディ", colors:[
+        {l:"#ffd3e0", m:"#ff6b9d", d:"#d63a6e"},
+        {l:"#fff9b8", m:"#ffe135", d:"#d9a400"},
+        {l:"#c8f7e3", m:"#17b978", d:"#0a7a4e"},
+        {l:"#bdefff", m:"#29b6f6", d:"#0277bd"},
+        {l:"#fdfaff", m:"#d9c8f5", d:"#a58fd0"} ] },
+      /* ネオン（実績報酬）：暗い背景に映える蛍光トーン。ピンク／黄／緑／水色を原色寄りの蛍光で離す */
+      neon:{ label:"ネオン", colors:[
+        {l:"#ffb3ec", m:"#ff2fd6", d:"#b3008f"},
+        {l:"#feffb0", m:"#f5ff00", d:"#a8b800"},
+        {l:"#b3ffd9", m:"#00e676", d:"#00994d"},
+        {l:"#b3f4ff", m:"#00d5ff", d:"#0091b3"},
+        {l:"#e6ccff", m:"#b26bff", d:"#7b2fbf"} ] },
+      /* 夕焼け（実績報酬）：オレンジ／ローズ／すみれ／藍の夕空グラデーション */
+      yuuyake:{ label:"夕焼け", colors:[
+        {l:"#ffdcb0", m:"#ff8a2a", d:"#d95f00"},
+        {l:"#ffc7d6", m:"#fb4d7d", d:"#c22454"},
+        {l:"#d9c2ff", m:"#8b5cf6", d:"#5f34c9"},
+        {l:"#b3c6ff", m:"#3445b8", d:"#1f2a75"},
+        {l:"#ffeef5", m:"#d8b4c8", d:"#a87e96"} ] },
+      /* 深海（実績報酬）：青緑中心の深い色。エメラルド／深青／海緑／深紫藍で層の深さを分ける */
+      shinkai:{ label:"深海", colors:[
+        {l:"#7fe8d4", m:"#0aa68f", d:"#065f52"},
+        {l:"#8fc7ff", m:"#1668c4", d:"#0a3d75"},
+        {l:"#a8e6a1", m:"#2e8b57", d:"#17573a"},
+        {l:"#b9a8ff", m:"#4b3a9e", d:"#2a1e63"},
+        {l:"#eafcff", m:"#b8d8e0", d:"#7fa8b5"} ] }
     };
+    /* 盤面フレーム色4種：p=あなた側の枠／c=相手側の枠／light・mid・deep=枠に連なる装置（ベルト・盤面脇の機械）の濃淡。
+       既定のピンクは現行の見た目そのまま（あなた側ピンク、相手側は紫） */
+    var FRAME_ORDER = ["pink","gold","lavender","mint"];
+    var FRAMES = {
+      pink:    { label:"ピンク",     p:"#f76d9b", c:"#9a7fe8", light:"#ff9ec4", mid:"#c2497c", deep:"#a83a63" },
+      gold:    { label:"金",         p:"#eaa92e", c:"#d18a1d", light:"#ffd970", mid:"#c07f16", deep:"#96660c" },
+      lavender:{ label:"ラベンダー", p:"#a78bfa", c:"#8a6fe8", light:"#cfc2ff", mid:"#8a68e0", deep:"#6748b8" },
+      mint:    { label:"ミント",     p:"#2fbf9b", c:"#25a583", light:"#8fe3c8", mid:"#1f9d7d", deep:"#14755d" }
+    };
+    function applyFrame(name){
+      var f = FRAMES[name] || FRAMES.pink;
+      var root = document.documentElement;
+      root.style.setProperty("--frame-p", f.p);
+      root.style.setProperty("--frame-c", f.c);
+      root.style.setProperty("--frame-light", f.light);
+      root.style.setProperty("--frame-mid", f.mid);
+      root.style.setProperty("--frame-deep", f.deep);
+    }
+    /* 背景テーマ5種：gear=歯車とパイプ（濃い紫・現行）／star=星空（濃い紺に瞬く星）／
+       cloud=雲のゆめ（夕方〜夜のグラデーションに雲のシルエット）／sweets=お菓子（パステル＋お菓子モチーフ）／
+       deepsea=深海（深い青緑に泡）。切り替えは body のクラスだけで行い、タイトル／対戦／エンドレスの全画面へ即反映される */
+    var BG_ORDER = ["gear","star","cloud","sweets","deepsea"];
+    var BG_THEMES = {
+      gear:{ label:"歯車とパイプ" },
+      star:{ label:"星空" },
+      cloud:{ label:"雲のゆめ" },
+      sweets:{ label:"お菓子" },
+      deepsea:{ label:"深海" }
+    };
+    function applyBg(name){
+      if (!BG_THEMES[name]) name = "gear";
+      var b = document.body;
+      b.classList.toggle("bg-star", name === "star");
+      b.classList.toggle("bg-cloud", name === "cloud");
+      b.classList.toggle("bg-sweets", name === "sweets");
+      b.classList.toggle("bg-deepsea", name === "deepsea");
+    }
+    /* ================= プロフィール（名前／名前の色／名札の色／称号） =================
+       編集はタイトル画面左上のプロフィールから開く専用画面に集約し、設定と同じ SETTINGS（localStorage）へ保存する。
+       実績の報酬に割り当てられた項目だけは、対応する実績を解除するまで選べない（ACH_LOCK を参照） */
+    var PROF_NAME_COLORS = [
+      { key:"white",    label:"しろ",         color:"#ffffff" },
+      { key:"sakura",   label:"さくら",       color:"#ff5d8f" },
+      { key:"sora",     label:"そら",         color:"#57b6e8" },
+      { key:"murasaki", label:"ゆめむらさき", color:"#c9b8ff" },
+      { key:"wakaba",   label:"わかば",       color:"#3ec97e" },
+      { key:"taiyo",    label:"たいよう",     color:"#ffb300" },
+      /* 特別枠：文字自体を流れるグラデーションにする2種。color の代わりに textFx で描き分け、swatch は編集画面の見本ドット用。
+         ゆめいろグラデーション＝多色グラデーションがゆっくり流れる／キラキラ金＝金の上を光が流れる（約3秒周期） */
+      { key:"yume-grad", label:"ゆめいろグラデーション", textFx:"yume", swatch:"linear-gradient(90deg,#ff5d8f,#b18cff 30%,#57b6e8 55%,#7fe3c8 80%,#ff5d8f)" },
+      { key:"gold",      label:"キラキラ金",             textFx:"gold", swatch:"linear-gradient(90deg,#a86e00,#f5b921 30%,#fff3a8 50%,#f5b921 70%,#a86e00)" },
+      /* ゆめいろサイクル（通常実績「プレイヤー名を設定」の報酬）：色相がひと巡りするグラデーションがゆっくり流れ続ける */
+      { key:"yume-cycle", label:"ゆめいろサイクル", textFx:"cycle", swatch:"linear-gradient(90deg,#ff6b9d,#ffa94d 25%,#51cf66 50%,#4dabf7 75%,#b197fc)" },
+      /* オーロラ（隠し実績の報酬）：緑〜紫〜ピンクのオーロラ色が流れる */
+      { key:"aurora",    label:"オーロラ",         textFx:"aurora", swatch:"linear-gradient(90deg,#2fe6a8,#8a7dff 50%,#ff6fd8)" }
+    ];
+    var PROF_PLATE_COLORS = [
+      { key:"sakura",  label:"さくら",   bg:"linear-gradient(180deg,#ffa4c4,#f76d9b)" },
+      { key:"sora",    label:"そら",     bg:"linear-gradient(180deg,#a8dcff,#57a8e8)" },
+      { key:"yuuyake", label:"ゆうやけ", bg:"linear-gradient(180deg,#ffd9a0,#ff8f5c)" },
+      { key:"wakaba",  label:"わかば",   bg:"linear-gradient(180deg,#a9e8c0,#4cb877)" },
+      { key:"sumire",  label:"すみれ",   bg:"linear-gradient(180deg,#d5c6ff,#9a7fe8)" },
+      { key:"yoru",    label:"よる",     bg:"linear-gradient(180deg,#4b3a75,#2b1a52)" },
+      /* 特別枠：複数色の静止グラデーション2種＋流れる虹色1種（animated のものは約6秒で1周期、背景を流す） */
+      { key:"yumeiro", label:"ゆめいろ",   bg:"linear-gradient(90deg,#ff8fb5,#aee3ff)" },
+      { key:"sunset",  label:"サンセット", bg:"linear-gradient(90deg,#ff9a3d,#b18cff)" },
+      { key:"rainbow", label:"にじ",       bg:"linear-gradient(90deg,#ff5d8f,#ffb300,#3ec97e,#57b6e8,#b18cff,#ff5d8f)", animated:true },
+      /* ほしくず（隠し実績の報酬）：深い紺地に小さな星が瞬く（星の層は applyPlateBg が fx-hoshikuzu クラスで重ねる） */
+      { key:"hoshikuzu", label:"ほしくず", bg:"linear-gradient(180deg,#263069,#0b1030)", stars:true }
+    ];
+    /* 名札の模様（名札の色とは独立した選択肢）：選んだ色の上に同系色の濃淡として重ねる。先頭の "none" が「なし」 */
+    var PROF_PATTERNS = [
+      { key:"none",    label:"なし" },
+      { key:"dots",    label:"水玉" },
+      { key:"stripes", label:"ストライプ" },
+      { key:"stars",   label:"星柄" },
+      { key:"check",   label:"チェック" },
+      { key:"diamond", label:"ダイヤ柄" }
+    ];
+    function profPatternEntry(key){
+      for (var i = 0; i < PROF_PATTERNS.length; i++) if (PROF_PATTERNS[i].key === key) return PROF_PATTERNS[i];
+      return PROF_PATTERNS[0];
+    }
+    /* 称号プリセット：「なし」は無く、常時どれかが付く。先頭の「ゆめぐも見習い」が既定で、最初から所持している扱い。
+       オンラインで受け取った称号もこの一覧にあるものだけを採用し、それ以外（旧データの "" を含む）は既定へ寄せる */
+    var PROF_DEFAULT_TITLE = "ゆめぐも見習い";
+    var PROF_TITLES = ["ゆめぐも見習い", "ゆめぐも使い", "役づくり見習い", "ゆめの案内人", "星屑コレクター",
+      "つなげる手", "まっすぐ職人", "横一文字", "役づくりマスター", "二刀流", "起死回生", "暇人", "無限詠唱", "終わりがないのが「終わり」", "図形職人", "対戦ありがとうございました", "ゆめいろユラムを買おう",
+      /* 隠し実績の報酬称号：対応する隠し実績を解除するまで、プロフィール編集の選択肢には一切出さない（choiceMeta 側で除外する） */
+      "究極の暇人", "勝ったな", "十文字斬り", "何も知らずにすくすく育って！", "ゆめいろユラム好評発売中！"];
+    function profNameColorEntry(key){
+      for (var i = 0; i < PROF_NAME_COLORS.length; i++) if (PROF_NAME_COLORS[i].key === key) return PROF_NAME_COLORS[i];
+      return PROF_NAME_COLORS[0];
+    }
+    function profPlateColorEntry(key){
+      for (var i = 0; i < PROF_PLATE_COLORS.length; i++) if (PROF_PLATE_COLORS[i].key === key) return PROF_PLATE_COLORS[i];
+      return PROF_PLATE_COLORS[0];
+    }
+    /* プロフィールの検証（自分の保存データにも、オンラインで受け取った相手のデータにも同じものを使う）。
+       名前は10文字までに切り詰め、色はキー一覧にあるものだけ、称号はプリセットにあるものだけを採用する。
+       表示側は必ず textContent で描くので、ここを通った文字列がHTMLとして解釈されることはない */
+    function sanitizeProfile(d){
+      if (!d || typeof d !== "object") return null;
+      var name = (typeof d.name === "string") ? Array.from(d.name).slice(0, 10).join("") : "";
+      return {
+        name: name || "プレイヤー",
+        nameColor: profNameColorEntry(d.nameColor).key === d.nameColor ? d.nameColor : "white",
+        plateColor: profPlateColorEntry(d.plateColor).key === d.plateColor ? d.plateColor : "sakura",
+        pattern: profPatternEntry(d.pattern).key === d.pattern ? d.pattern : "none",
+        title: PROF_TITLES.indexOf(d.title) >= 0 ? d.title : PROF_DEFAULT_TITLE
+      };
+    }
+    function myProfile(){
+      return { name:SETTINGS.profile.name, nameColor:SETTINGS.profile.nameColor,
+        plateColor:SETTINGS.profile.plateColor, pattern:SETTINGS.profile.pattern, title:SETTINGS.profile.title };
+    }
+    /* CPU側のプロフィール：名前は「CPU（難易度名）」、色は既定（白文字＋すみれの名札）、称号なし */
+    function cpuProfile(){
+      var d = DIFFS[SETTINGS.cpuDiff] || DIFFS.normal;
+      return { name:"CPU（" + d.label + "）", nameColor:"white", plateColor:"sumire", pattern:"none", title:"ゆめぐも使い" };
+    }
+    /* 星柄のタイル（小さな星を描いた SVG を背景レイヤーとして敷く） */
+    function profStarSvg(fill){
+      return "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26'%3E%3Cpath d='M13 3l3 6.2 6.8.8-5 4.6 1.4 6.7L13 18l-6.2 3.3 1.4-6.7-5-4.6 6.8-.8z' fill='" + fill + "'/%3E%3C/svg%3E\")";
+    }
+    /* 模様レイヤー（background-image／size／position の組）：白の淡色と濃色の2層で、どの名札色の上でも同系色の濃淡に見える。
+       名前の視認性を落とさない薄さに留める */
+    function profPatternLayers(key){
+      if (key === "dots") return {
+        img:["radial-gradient(circle, rgba(255,255,255,.26) 2.4px, rgba(255,255,255,0) 3.4px)",
+             "radial-gradient(circle, rgba(32,12,64,.12) 2.4px, rgba(32,12,64,0) 3.4px)"],
+        size:["20px 20px","20px 20px"], pos:["0 0","10px 10px"] };
+      if (key === "stripes") return {
+        img:["repeating-linear-gradient(45deg, rgba(255,255,255,.16) 0 7px, rgba(255,255,255,0) 7px 14px, rgba(32,12,64,.09) 14px 21px, rgba(32,12,64,0) 21px 28px)"],
+        size:["auto"], pos:["0 0"] };
+      if (key === "stars") return {
+        img:[profStarSvg("rgba(255,255,255,0.30)"), profStarSvg("rgba(32,12,64,0.14)")],
+        size:["26px 26px","26px 26px"], pos:["0 0","13px 13px"] };
+      if (key === "check") return {
+        img:["repeating-linear-gradient(0deg, rgba(255,255,255,.14) 0 8px, rgba(255,255,255,0) 8px 16px)",
+             "repeating-linear-gradient(90deg, rgba(32,12,64,.09) 0 8px, rgba(32,12,64,0) 8px 16px)"],
+        size:["auto","auto"], pos:["0 0","0 0"] };
+      /* ダイヤ柄（隠し実績の報酬）：斜め45度の線を白／濃色で交差させたひし形の格子 */
+      if (key === "diamond") return {
+        img:["repeating-linear-gradient(45deg, rgba(255,255,255,.16) 0 2px, rgba(255,255,255,0) 2px 16px)",
+             "repeating-linear-gradient(-45deg, rgba(32,12,64,.11) 0 2px, rgba(32,12,64,0) 2px 16px)"],
+        size:["auto","auto"], pos:["0 0","0 0"] };
+      return null;
+    }
+    /* 要素の背景に「模様レイヤー＋名札の色」をまとめて付ける（名札本体と編集画面の見本チップで共用） */
+    function applyPlateBg(el, pe, patternKey){
+      var layers = profPatternLayers(patternKey);
+      var img = layers ? layers.img.slice() : [];
+      var size = layers ? layers.size.slice() : [];
+      var pos = layers ? layers.pos.slice() : [];
+      img.push(pe.bg); size.push(pe.animated ? "200% 100%" : "auto"); pos.push("0 0");
+      el.style.backgroundImage = img.join(", ");
+      el.style.backgroundSize = size.join(", ");
+      el.style.backgroundPosition = pos.join(", ");
+      /* アニメーションする名札色（にじ）はクラスで流す。模様の層数もクラスにし、キーフレーム側で虹レイヤーだけを動かす */
+      el.classList.toggle("fx-rainbow", !!pe.animated);
+      el.classList.remove("pat0", "pat1", "pat2");
+      if (pe.animated) el.classList.add("pat" + (layers ? layers.img.length : 0));
+      /* ほしくずは星の瞬きを ::before／::after で重ねるクラスで描く（地の色は通常通り bg で付ける） */
+      el.classList.toggle("fx-hoshikuzu", !!pe.stars);
+    }
+    /* 相対輝度（視認性の自動補正用）。グラデーションは含まれる色の平均で代表させる */
+    function profHexLum(hex){
+      var r = parseInt(hex.slice(1,3),16)/255, g = parseInt(hex.slice(3,5),16)/255, b = parseInt(hex.slice(5,7),16)/255;
+      function f(c){ return c <= 0.03928 ? c/12.92 : Math.pow((c+0.055)/1.055, 2.4); }
+      return 0.2126*f(r) + 0.7152*f(g) + 0.0722*f(b);
+    }
+    function profAvgLum(css){
+      var m = (css || "").match(/#[0-9a-fA-F]{6}/g);
+      if (!m || !m.length) return 0.5;
+      var s = 0;
+      for (var i = 0; i < m.length; i++) s += profHexLum(m[i]);
+      return s / m.length;
+    }
+    /* プロフィール表示要素（.prof-plate の中に .prof-title／.prof-name を持つ要素）へ1人分を反映する */
+    function applyProfileTo(el, prof){
+      if (!el || !prof) return;
+      var pe = profPlateColorEntry(prof.plateColor);
+      var plate = el.querySelector(".prof-plate");
+      applyPlateBg(plate, pe, prof.pattern);
+      var pLum = profAvgLum(pe.bg);
+      /* 称号はカードの中（名前の上）に小さく出す。色は名札の明るさに合わせて読みやすい側へ寄せる */
+      var tt = el.querySelector(".prof-title");
+      tt.textContent = prof.title || PROF_DEFAULT_TITLE;
+      if (pLum >= 0.38){ tt.style.color = "rgba(46,20,86,.88)"; tt.style.textShadow = "0 1px 0 rgba(255,255,255,.35)"; }
+      else { tt.style.color = "rgba(255,255,255,.94)"; tt.style.textShadow = "0 1px 2px rgba(10,4,28,.55)"; }
+      var nm = el.querySelector(".prof-name");
+      nm.textContent = prof.name;
+      var ne = profNameColorEntry(prof.nameColor);
+      /* グラデーション文字はクラスで描く（単色の color は付けない）。前回付いたクラスは必ず付け直して残らないようにする */
+      nm.classList.toggle("fx-grad", !!ne.textFx);
+      ["yume","gold","cycle","aurora"].forEach(function(fx){ nm.classList.toggle("fx-" + fx, ne.textFx === fx); });
+      nm.style.color = ne.textFx ? "" : ne.color;
+      /* 視認性の自動補正：名前色と名札色のコントラストが低い組み合わせでは縁取り（.ol-strong）を強くする。
+         グラデーション文字×グラデーションプレートのような読みにくい組み合わせでも縁取りで読めるようにする（色の選択自体は制限しない） */
+      var nLum = ne.color ? profHexLum(ne.color) : profAvgLum(ne.swatch);
+      var ratio = (Math.max(nLum, pLum) + 0.05) / (Math.min(nLum, pLum) + 0.05);
+      nm.classList.toggle("ol-strong", ratio < 2.6);
+    }
+    /* 全画面のプロフィール表示を現在の状態に合わせる：対戦の自分側＝自分のプロフィール、
+       相手側＝オンラインなら相手のプロフィール／それ以外はCPU、エンドレスとタイトル左上＝自分のプロフィール */
+    function updateProfiles(){
+      var mine = myProfile();
+      applyProfileTo(document.getElementById("prof-p"), mine);
+      applyProfileTo(document.getElementById("prof-e"), mine);
+      applyProfileTo(document.getElementById("title-prof-card"), mine);
+      var opp = (typeof NET !== "undefined" && G.mode === "online" && NET.peerProfile) ? NET.peerProfile : cpuProfile();
+      applyProfileTo(document.getElementById("prof-c"), opp);
+    }
     function applyPalette(name){
       var pal = PALETTES[name] || PALETTES.standard;
       var root = document.documentElement;
@@ -4142,26 +5093,21 @@
       // NEXT表示は innerHTML キャッシュ済みのため、次回描画で新しい色に付け替える
       ["next-p","next-c","next-e"].forEach(function(id){ var el = document.getElementById(id); if (el) el._h = null; });
     }
-    /* 設定画面のパレットボタンに、各パレット定義そのものから4色（実際にツモで使う色0〜3）のゆめぐもサンプルを描く。
-       色付けは盤面の .gem と同じ radial-gradient（ハイライト色→本体62%→影色）。選択中パレットではなく、そのボタンのパレットの色を使う */
-    function buildPaletteSamples(){
-      ["standard","okabe","contrast","pastel"].forEach(function(name, i){
-        var btn = document.getElementById("set-pal-" + i);
-        if (!btn) return;
-        var holder = btn.querySelector(".pal-samples");
-        if (!holder || holder.childNodes.length) return;
-        var pal = PALETTES[name];
-        if (!pal) return;
-        for (var k = 0; k < 4; k++){
-          var c = pal.colors[k];
-          var s = document.createElement("span");
-          s.className = "pal-sample";
-          s.style.background = "radial-gradient(circle at 34% 30%, " + c.l + ", " + c.m + " 62%, " + c.d + ")";
-          holder.appendChild(s);
-        }
-      });
+    /* 設定画面のパレット行に、現在のパレットの4色（実際にツモで使う色0〜3）のゆめぐもサンプルを描く。
+       色付けは盤面の .gem と同じ radial-gradient（ハイライト色→本体62%→影色）。updateSettingsUI から呼ばれる */
+    function renderPalSamples(){
+      var holder = document.getElementById("set-pal-samples");
+      if (!holder) return;
+      var pal = PALETTES[SETTINGS.palette] || PALETTES.standard;
+      holder.innerHTML = "";
+      for (var k = 0; k < 4; k++){
+        var c = pal.colors[k];
+        var s = document.createElement("span");
+        s.className = "pal-sample";
+        s.style.background = "radial-gradient(circle at 34% 30%, " + c.l + ", " + c.m + " 62%, " + c.d + ")";
+        holder.appendChild(s);
+      }
     }
-    buildPaletteSamples();
     /* CPU難易度4段階：配置の賢さ（評価関数）は全難易度で最高レベルに統一し、
        ミス率のような「わざと下手になる」調整は入れない。
        落とし方は全難易度で急降下（ハードドロップ）に統一し、難易度の差は
@@ -4328,13 +5274,14 @@
     /* 本物の審判ホイッスル：高い基本音に、笛の中の玉が転がる速いトレモロ（約32Hz）と
        周波数の小さな揺れ、息のノイズを重ねる。長さは約0.55秒。
        音色はそのままに、音量だけ他の効果音と同程度の聴感レベルへ抑える */
-    function whistleSound(){
+    function whistleSound(base, vol){
       if (!ensureCtx()) return;
+      base = base || 2350; vol = vol || 0.13;
       var t0 = AC.currentTime, dur = 0.55;
       var g = AC.createGain();
       g.gain.setValueAtTime(0.0001, t0);
-      g.gain.exponentialRampToValueAtTime(0.13, t0 + 0.03);
-      g.gain.setValueAtTime(0.13, t0 + dur - 0.13);
+      g.gain.exponentialRampToValueAtTime(vol, t0 + 0.03);
+      g.gain.setValueAtTime(vol, t0 + dur - 0.13);
       g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
       // 玉の震え：音量への速いトレモロ
       var lfo = AC.createOscillator(); lfo.frequency.value = 32;
@@ -4342,7 +5289,7 @@
       lfo.connect(lfoG); lfoG.connect(g.gain);
       lfo.start(t0); lfo.stop(t0 + dur + 0.05);
       // 基本音＋少しずらした第2音（笛の厚み）。周波数にも小さな揺れを付ける
-      [2350, 2480].forEach(function(f){
+      [base, base * 2480 / 2350].forEach(function(f){
         var o = AC.createOscillator(); o.type = "sine";
         o.frequency.setValueAtTime(f, t0);
         var fl = AC.createOscillator(); fl.frequency.value = 27;
@@ -4356,9 +5303,241 @@
       // 息のノイズ（笛の帯域だけを通す）
       noiseHit({d:dur, v:0.03, f:2600, type:"bandpass"});
     }
+    /* 効果音の入口：設定の効果音セットで音色を分岐する。
+       音量（v）と長さ（d）の階段は全セット共通の設計で、セットごとに音色・音程のキャラクターだけを変える */
     function playSE(name){
       if (!SETTINGS.seOn || SE.gain <= 0) return;
       if (!ensureCtx()) return;
+      var set = SETTINGS.seSet || "standard";
+      if (set === "kirakira") return playSEKirakira(name);
+      if (set === "poyon") return playSEPoyon(name);
+      if (set === "retro") return playSERetro(name);
+      return playSEStandard(name);
+    }
+    /* キラキラ：高めで明るいベル／星屑の音色。役成立などは小さなアルペジオで華やかに */
+    function playSEKirakira(name){
+      switch (name){
+        case "move":   tone({f:1320, f2:1560, d:0.05, type:"sine", v:0.05}); break;
+        case "rotate": tone({f:1568, f2:2093, d:0.06, type:"sine", v:0.06}); break;
+        case "soft":   tone({f:880, f2:660, d:0.04, type:"triangle", v:0.06}); break;
+        case "hard":
+          noiseHit({d:0.14, v:0.20, f:3600, f2:300});
+          tone({f:1568, f2:392, d:0.13, type:"sine", v:0.18});
+          break;
+        case "land":
+          tone({f:784, f2:523, d:0.08, type:"sine", v:0.22});
+          tone({f:2093, d:0.06, type:"sine", v:0.05});
+          noiseHit({d:0.04, v:0.05, f:4000, type:"highpass"});
+          break;
+        case "shape":
+          [1319, 1568, 2093].forEach(function(f, i){ tone({f:f, t:i * 0.045, d:0.14, type:"sine", v:0.13}); });
+          break;
+        case "garbage":
+          tone({f:392, f2:196, d:0.2, type:"sawtooth", v:0.08});
+          noiseHit({d:0.16, v:0.08, f:800, f2:150});
+          break;
+        case "vanish": tone({f:2093, f2:523, d:0.13, type:"sine", v:0.09}); break;
+        case "fanfare":
+          [1047, 1319, 1568, 2093].forEach(function(f, i){ tone({f:f, t:i * 0.08, d:0.24, type:"sine", v:0.15}); });
+          tone({f:3136, t:0.24, d:0.3, type:"sine", v:0.04});
+          break;
+        case "fanfareUp":
+          [1047, 1319, 1568, 2093, 1568, 2093, 2637].forEach(function(f, i){ tone({f:f, t:i * 0.08, d:0.28, type:"sine", v:0.16}); });
+          tone({f:523, t:0, d:0.6, type:"sine", v:0.05});
+          break;
+        case "fanfareGrand": // 隠し実績専用：2段の駆け上がり＋和音＋星屑のきらめきで通常より華やかに
+          [784, 1047, 1319, 1568, 2093].forEach(function(f, i){ tone({f:f, t:i * 0.07, d:0.22, type:"sine", v:0.14}); });
+          [1047, 1319, 1568, 2093, 2637].forEach(function(f, i){ tone({f:f, t:0.42 + i * 0.09, d:0.42, type:"sine", v:0.15}); });
+          tone({f:523, t:0.42, d:0.9, type:"sine", v:0.05});
+          [3136, 4186].forEach(function(f, i){ tone({f:f, t:0.9 + i * 0.13, d:0.3, type:"sine", v:0.05}); });
+          break;
+        case "chant":
+          tone({f:1047, d:0.5, type:"sine", v:0.09});
+          tone({f:1319, t:0.08, d:0.5, type:"sine", v:0.09});
+          tone({f:1568, t:0.16, d:0.6, type:"sine", v:0.11});
+          noiseHit({d:0.5, v:0.03, f:7000, type:"highpass"});
+          break;
+        case "charge":
+          tone({f:523, f2:2093, d:0.6, type:"sine", v:0.11});
+          tone({f:1047, f2:3136, d:0.6, type:"sine", v:0.05});
+          noiseHit({d:0.55, v:0.03, f:6000, type:"highpass"});
+          break;
+        case "impact":
+          noiseHit({d:0.3, v:0.38, f:3400, f2:120});
+          tone({f:196, f2:65, d:0.3, type:"sine", v:0.38});
+          noiseHit({d:0.2, v:0.08, f:6000, type:"highpass"});
+          break;
+        case "shoot":
+          tone({f:1047, f2:3136, d:0.24, type:"sine", v:0.11});
+          tone({f:2093, f2:4186, d:0.2, type:"sine", v:0.05});
+          break;
+        case "whoosh":
+          noiseHit({d:0.55, v:0.15, f:800, f2:4200, type:"bandpass"});
+          break;
+        case "tie":
+          tone({f:1047, d:0.16, type:"sine", v:0.12});
+          tone({f:1047, t:0.2, d:0.28, type:"sine", v:0.11});
+          break;
+        case "win":
+          [1047, 1319, 1568, 2093, 2637].forEach(function(f, i){ tone({f:f, t:i * 0.1, d:0.32, type:"sine", v:0.15}); });
+          break;
+        case "lose":
+          [784, 740, 698, 622].forEach(function(f, i){ tone({f:f, t:i * 0.15, d:0.3, type:"sine", v:0.12}); });
+          break;
+        case "click": tone({f:1568, f2:2093, d:0.05, type:"sine", v:0.09}); break;
+        case "count": tone({f:1568, d:0.07, type:"triangle", v:0.06}); break;
+        case "whistle": whistleSound(2950, 0.11); break;
+      }
+    }
+    /* ぽよん：柔らかく丸い、跳ねるような音色。音程がぽよんと曲がる表現を中心に全体に優しく */
+    function playSEPoyon(name){
+      switch (name){
+        case "move":
+          tone({f:300, f2:520, d:0.06, type:"sine", v:0.06});
+          break;
+        case "rotate":
+          tone({f:380, f2:760, d:0.08, type:"sine", v:0.07});
+          break;
+        case "soft":   tone({f:240, f2:140, d:0.05, type:"sine", v:0.08}); break;
+        case "hard":
+          tone({f:420, f2:70, d:0.15, type:"sine", v:0.20});
+          noiseHit({d:0.12, v:0.12, f:1200, f2:200});
+          break;
+        case "land": // 着地で小さく跳ね返る（下がってから少し戻る2段の曲がり）
+          tone({f:300, f2:110, d:0.06, type:"sine", v:0.24});
+          tone({f:110, f2:280, t:0.05, d:0.09, type:"sine", v:0.18});
+          break;
+        case "shape":
+          [392, 523, 659].forEach(function(f, i){ tone({f:f, f2:f * 1.08, t:i * 0.06, d:0.14, type:"sine", v:0.13}); });
+          break;
+        case "garbage":
+          tone({f:170, f2:70, d:0.22, type:"sine", v:0.10});
+          noiseHit({d:0.16, v:0.08, f:700, f2:150});
+          break;
+        case "vanish":
+          tone({f:480, f2:940, d:0.12, type:"sine", v:0.09});
+          break;
+        case "fanfare":
+          [523, 659, 784, 1047].forEach(function(f, i){ tone({f:f, f2:f * 1.07, t:i * 0.1, d:0.24, type:"sine", v:0.15}); });
+          break;
+        case "fanfareUp":
+          [523, 659, 784, 1047, 784, 1047, 1319].forEach(function(f, i){ tone({f:f, f2:f * 1.07, t:i * 0.09, d:0.26, type:"sine", v:0.16}); });
+          tone({f:262, t:0, d:0.6, type:"sine", v:0.05});
+          break;
+        case "fanfareGrand": // 隠し実績専用：2段の駆け上がり＋和音で締める豪華版
+          [392, 523, 659, 784, 1047].forEach(function(f, i){ tone({f:f, f2:f * 1.07, t:i * 0.08, d:0.22, type:"sine", v:0.14}); });
+          [523, 659, 784, 1047, 1319].forEach(function(f, i){ tone({f:f, f2:f * 1.07, t:0.46 + i * 0.1, d:0.44, type:"sine", v:0.15}); });
+          tone({f:262, t:0.46, d:0.95, type:"sine", v:0.05});
+          tone({f:1568, f2:1568 * 1.07, t:1.0, d:0.4, type:"sine", v:0.06});
+          break;
+        case "chant":
+          tone({f:330, f2:392, d:0.5, type:"sine", v:0.10});
+          tone({f:440, f2:523, t:0.08, d:0.5, type:"sine", v:0.10});
+          tone({f:554, f2:659, t:0.16, d:0.6, type:"sine", v:0.11});
+          break;
+        case "charge":
+          tone({f:200, f2:740, d:0.6, type:"sine", v:0.11});
+          tone({f:400, f2:1480, d:0.6, type:"triangle", v:0.05});
+          break;
+        case "impact":
+          noiseHit({d:0.26, v:0.22, f:1600, f2:120});
+          tone({f:110, f2:45, d:0.3, type:"sine", v:0.38});
+          break;
+        case "shoot":
+          tone({f:300, f2:980, d:0.24, type:"sine", v:0.10});
+          break;
+        case "whoosh":
+          noiseHit({d:0.55, v:0.14, f:400, f2:1800, type:"bandpass"});
+          break;
+        case "tie":
+          tone({f:330, f2:392, d:0.18, type:"sine", v:0.13});
+          tone({f:330, f2:392, t:0.2, d:0.3, type:"sine", v:0.11});
+          break;
+        case "win":
+          [523, 659, 784, 1047, 1319].forEach(function(f, i){ tone({f:f, f2:f * 1.07, t:i * 0.11, d:0.3, type:"sine", v:0.15}); });
+          break;
+        case "lose":
+          [330, 311, 294, 262].forEach(function(f, i){ tone({f:f, f2:f * 0.94, t:i * 0.16, d:0.3, type:"sine", v:0.13}); });
+          break;
+        case "click": tone({f:520, f2:780, d:0.05, type:"sine", v:0.09}); break;
+        case "count": tone({f:880, f2:990, d:0.07, type:"sine", v:0.06}); break;
+        case "whistle": whistleSound(1980, 0.10); break;
+      }
+    }
+    /* レトロ：矩形波中心の8bitゲームらしい音色。短いビープと古典的なアルペジオで */
+    function playSERetro(name){
+      switch (name){
+        case "move":   tone({f:196, d:0.04, type:"square", v:0.05}); break;
+        case "rotate": tone({f:262, f2:392, d:0.06, type:"square", v:0.06}); break;
+        case "soft":   tone({f:147, d:0.03, type:"square", v:0.06}); break;
+        case "hard":
+          noiseHit({d:0.14, v:0.22, f:2000, f2:200});
+          tone({f:392, f2:49, d:0.14, type:"square", v:0.18});
+          break;
+        case "land":
+          tone({f:131, f2:65, d:0.08, type:"square", v:0.22});
+          noiseHit({d:0.04, v:0.06, f:600});
+          break;
+        case "shape":
+          [523, 659, 784].forEach(function(f, i){ tone({f:f, t:i * 0.05, d:0.1, type:"square", v:0.11}); });
+          break;
+        case "garbage":
+          tone({f:196, f2:49, d:0.2, type:"square", v:0.10});
+          noiseHit({d:0.16, v:0.09, f:900, f2:150});
+          break;
+        case "vanish": tone({f:784, f2:98, d:0.12, type:"square", v:0.09}); break;
+        case "fanfare":
+          [523, 659, 784, 1047].forEach(function(f, i){ tone({f:f, t:i * 0.09, d:0.2, type:"square", v:0.13}); });
+          break;
+        case "fanfareUp":
+          [523, 659, 784, 1047, 784, 1047, 1319].forEach(function(f, i){ tone({f:f, t:i * 0.08, d:0.22, type:"square", v:0.14}); });
+          tone({f:131, t:0, d:0.55, type:"square", v:0.05});
+          break;
+        case "fanfareGrand": // 隠し実績専用：速い駆け上がり＋和音＋締めのきらめき
+          [523, 659, 784, 1047, 1319, 1568].forEach(function(f, i){ tone({f:f, t:i * 0.055, d:0.14, type:"square", v:0.12}); });
+          [523, 659, 784, 1047].forEach(function(f, i){ tone({f:f, t:0.4 + i * 0.02, d:0.55, type:"square", v:0.10}); });
+          tone({f:1319, t:0.4, d:0.55, type:"square", v:0.12});
+          tone({f:131, t:0.4, d:0.8, type:"square", v:0.05});
+          [1568, 2093].forEach(function(f, i){ tone({f:f, t:1.0 + i * 0.09, d:0.2, type:"square", v:0.08}); });
+          break;
+        case "chant":
+          tone({f:392, d:0.4, type:"square", v:0.07});
+          tone({f:523, t:0.08, d:0.4, type:"square", v:0.07});
+          tone({f:659, t:0.16, d:0.5, type:"square", v:0.08});
+          break;
+        case "charge":
+          tone({f:131, f2:1047, d:0.55, type:"square", v:0.10});
+          noiseHit({d:0.5, v:0.03, f:4000, type:"highpass"});
+          break;
+        case "impact":
+          noiseHit({d:0.28, v:0.36, f:2600, f2:100});
+          tone({f:98, f2:33, d:0.3, type:"square", v:0.34});
+          break;
+        case "shoot":
+          tone({f:523, f2:1568, d:0.22, type:"square", v:0.10});
+          break;
+        case "whoosh":
+          noiseHit({d:0.55, v:0.15, f:600, f2:3000, type:"bandpass"});
+          break;
+        case "tie":
+          tone({f:440, d:0.16, type:"square", v:0.12});
+          tone({f:440, t:0.2, d:0.28, type:"square", v:0.11});
+          break;
+        case "win":
+          [523, 659, 784, 1047, 1319].forEach(function(f, i){ tone({f:f, t:i * 0.1, d:0.26, type:"square", v:0.14}); });
+          break;
+        case "lose":
+          [392, 370, 349, 311].forEach(function(f, i){ tone({f:f, t:i * 0.15, d:0.26, type:"square", v:0.12}); });
+          break;
+        case "click": tone({f:880, d:0.04, type:"square", v:0.08}); break;
+        case "count": tone({f:1047, d:0.07, type:"square", v:0.06}); break;
+        case "whistle":
+          tone({f:1976, d:0.11, type:"square", v:0.10});
+          tone({f:1976, t:0.15, d:0.3, type:"square", v:0.10});
+          break;
+      }
+    }
+    function playSEStandard(name){
       switch (name){
         case "move":   tone({f:220, f2:180, d:0.05, type:"square", v:0.06}); break;
         case "rotate": tone({f:330, f2:520, d:0.07, type:"square", v:0.07}); break;
@@ -4385,6 +5564,12 @@
         case "fanfareUp": // 段階上昇時は少し豪華に
           [523, 659, 784, 1047, 784, 1047, 1319].forEach(function(f, i){ tone({f:f, t:i * 0.085, d:0.26, type:"triangle", v:0.17}); });
           tone({f:262, t:0, d:0.6, type:"triangle", v:0.06});
+          break;
+        case "fanfareGrand": // 隠し実績専用：通常のファンファーレより長く、和音で締める豪華版
+          [392, 523, 659, 784, 1047].forEach(function(f, i){ tone({f:f, t:i * 0.08, d:0.24, type:"triangle", v:0.15}); });
+          [523, 659, 784, 1047, 1319].forEach(function(f, i){ tone({f:f, t:0.46 + i * 0.1, d:0.46, type:"triangle", v:0.16}); });
+          tone({f:262, t:0.46, d:0.95, type:"triangle", v:0.06});
+          tone({f:2093, t:1.02, d:0.4, type:"sine", v:0.05});
           break;
         case "chant":
           tone({f:392, d:0.5, type:"sine", v:0.10});
@@ -4458,6 +5643,10 @@
     });
     G.paused = false; G.pauseMode = "battle";
     loadSettings();
+    loadAch();
+    sanitizeRewardSelections(); // ロック対象を選択中だった場合は自由な既定値へ戻してから画面へ反映する
+    // 実績「プレイヤー名を設定」：この実績ができる前から既定以外の名前を使っていた場合は、読み込み時点で解除する
+    if (SETTINGS.profile.name && SETTINGS.profile.name !== "プレイヤー") unlockAch("set-name");
     applyAudioSettings();
 
     /* ================= フォーカス移動：決定的な移動表方式（座標ベースの幾何フォーカスは使わない） =================
@@ -4487,22 +5676,21 @@
       return table;
     }
     function buildSettingsTable(){
-      var KB = [], PAD = [], PAL = [], BG = ["set-bgm-toggle","set-bgm-vol"], SG = ["set-se-toggle","set-se-vol"];
+      var KB = [], PAD = [], BG = ["set-bgm-toggle","set-bgm-vol"], SG = ["set-se-toggle","set-se-vol"];
       for (var i = 0; i < 7; i++){ KB.push("set-kb-" + i); PAD.push("set-pad-" + i); }
-      for (var j = 0; j < 4; j++) PAL.push("set-pal-" + j);
       var t = {};
       for (var a = 0; a < 7; a++){
-        t[KB[a]]  = { l:PAD[a], r:PAD[a], u:(a > 0 ? KB[a-1] : "set-reset"), d:(a < 6 ? KB[a+1] : PAL[0]) };
-        t[PAD[a]] = { l:KB[a], r:KB[a], u:(a > 0 ? PAD[a-1] : "set-back"), d:(a < 6 ? PAD[a+1] : PAL[1]) };
+        t[KB[a]]  = { l:PAD[a], r:PAD[a], u:(a > 0 ? KB[a-1] : "set-reset"), d:(a < 6 ? KB[a+1] : "set-pal-row") };
+        t[PAD[a]] = { l:KB[a], r:KB[a], u:(a > 0 ? PAD[a-1] : "set-back"), d:(a < 6 ? PAD[a+1] : "set-pal-row") };
       }
-      // パレットは見た目通りの2行×2列：左右＝同じ行の隣、上下＝もう一方の行の同じ列
-      t[PAL[0]] = { l:PAL[1], r:PAL[1], u:KB[6],  d:PAL[2] };
-      t[PAL[1]] = { l:PAL[0], r:PAL[0], u:PAD[6], d:PAL[3] };
-      t[PAL[2]] = { l:PAL[3], r:PAL[3], u:PAL[0], d:BG[0] };
-      t[PAL[3]] = { l:PAL[2], r:PAL[2], u:PAL[1], d:BG[1] };
+      // 選択系は「1項目＝1行」の縦並び：上下で行を移る。左右は値の切り替えに使うので、移動表では自分自身に留める
+      t["set-pal-row"]   = { l:"set-pal-row",   r:"set-pal-row",   u:KB[6],           d:"set-frame-row" };
+      t["set-frame-row"] = { l:"set-frame-row", r:"set-frame-row", u:"set-pal-row",   d:"set-bg-row" };
+      t["set-bg-row"]    = { l:"set-bg-row",    r:"set-bg-row",    u:"set-frame-row", d:"set-seset-row" };
+      t["set-seset-row"] = { l:"set-seset-row", r:"set-seset-row", u:"set-bg-row",    d:BG[0] };
       // 音量行は「ON/OFF ⇔ スライダー」の2要素。スライダーにフォーカスがあるときの左右は音量調整に使う（移動表の左右はトグルとの往復）
-      t[BG[0]] = { l:BG[1], r:BG[1], u:PAL[2], d:SG[0] };
-      t[BG[1]] = { l:BG[0], r:BG[0], u:PAL[3], d:SG[1] };
+      t[BG[0]] = { l:BG[1], r:BG[1], u:"set-seset-row", d:SG[0] };
+      t[BG[1]] = { l:BG[0], r:BG[0], u:"set-seset-row", d:SG[1] };
       t[SG[0]] = { l:SG[1], r:SG[1], u:BG[0], d:"set-reset" };
       t[SG[1]] = { l:SG[0], r:SG[0], u:BG[1], d:"set-back" };
       t["set-reset"] = { l:"set-back", r:"set-back", u:SG[0], d:KB[0] };
@@ -4523,9 +5711,33 @@
         "btn-online-back":   { l:"btn-online-back",   r:"btn-online-back",   u:"btn-online-ready",  d:"btn-online-host" }
       };
     }
+    /* タイトル画面：中央のメニュー（縦並び）と左上の「プロフィール」ボタン（名刺は表示専用で対象外）。
+       メニュー内は上下で巡り、左右はどちらも左上のプロフィールボタンへ抜ける。
+       プロフィールボタンからは上下左右すべてメニューへ戻る（行き止まりを作らない） */
+    function buildTitleTable(){
+      var ids = ["btn-start","btn-online","btn-endless","btn-achieve","btn-howto","btn-settings"];
+      var t = {};
+      ids.forEach(function(id, i){
+        t[id] = { l:"btn-profile", r:"btn-profile",
+          u:ids[(i + ids.length - 1) % ids.length], d:ids[(i + 1) % ids.length] };
+      });
+      t["btn-profile"] = { l:"btn-start", r:"btn-start", u:"btn-settings", d:"btn-start" };
+      return t;
+    }
+    /* プロフィール編集画面：名前入力 → 名前の色 → 名札の色 → 名札の模様 → 称号 → 戻る の縦並び。
+       選択系の行の左右は値の切り替えに使うので、移動表では自分自身に留める */
+    function buildProfileTable(){
+      return {
+        "prof-name-input":     { l:"prof-name-input",     r:"prof-name-input",     u:"prof-back",           d:"prof-namecolor-row" },
+        "prof-namecolor-row":  { l:"prof-namecolor-row",  r:"prof-namecolor-row",  u:"prof-name-input",     d:"prof-platecolor-row" },
+        "prof-platecolor-row": { l:"prof-platecolor-row", r:"prof-platecolor-row", u:"prof-namecolor-row",  d:"prof-pattern-row" },
+        "prof-pattern-row":    { l:"prof-pattern-row",    r:"prof-pattern-row",    u:"prof-platecolor-row", d:"prof-title-row" },
+        "prof-title-row":      { l:"prof-title-row",      r:"prof-title-row",      u:"prof-pattern-row",    d:"prof-back" },
+        "prof-back":           { l:"prof-back",           r:"prof-back",           u:"prof-title-row",      d:"prof-name-input" }
+      };
+    }
     var NAV_TABLES = {
-      title: tableFromGroups([
-        {axis:"v", ids:["btn-start","btn-endless","btn-online","btn-howto","btn-settings"]}]),
+      title: buildTitleTable(),
       diff: tableFromGroups([
         {axis:"v", ids:["diff-0","diff-1","diff-2","diff-3","diff-cancel"]}]),
       battle: tableFromGroups([
@@ -4534,6 +5746,13 @@
         {axis:"h", ids:["btn-e-menu"]}]),
       pause: tableFromGroups([{axis:"v", ids:["pause-resume","pause-options","pause-howto","pause-restart","pause-title"]}]),
       settings: buildSettingsTable(),
+      profile: buildProfileTable(),
+      achieve: tableFromGroups([
+        {axis:"v", ids:["ach-scroll","btn-achieve-close"]}]),
+      achnotify: tableFromGroups([
+        {axis:"v", ids:["ach-notify-list","btn-achnotify-close"]}]),
+      hachnotify: tableFromGroups([
+        {axis:"v", ids:["hach-notify-list","btn-hachnotify-close"]}]),
       howto: tableFromGroups([{axis:"h", ids:["howto-tab-flow","howto-tab-yaku","btn-howto-close"]}]),
       result: tableFromGroups([{axis:"h", ids:["btn-again","btn-totitle"]}]),
       endlessresult: tableFromGroups([{axis:"h", ids:["btn-e-again","btn-e-totitle"]}]),
@@ -4593,7 +5812,7 @@
       if (el && navIsVisible(NAV.id)) el.click();
     }
     function isMenuCtx(){
-      return ["title","diff","pause","settings","howto","result","endlessresult","online","tenkey","netend"].indexOf(NAV.ctx) >= 0;
+      return ["title","diff","pause","settings","profile","achieve","achnotify","hachnotify","howto","result","endlessresult","online","tenkey","netend"].indexOf(NAV.ctx) >= 0;
     }
     // マウスで押したボタンへフォーカスを同期する（現在の文脈の表にある場合だけ）
     document.addEventListener("click", function(e){
@@ -4619,6 +5838,8 @@
     function padLabel(i){ return PAD_LABELS[i] || ("ボタン" + i); }
     function setHint(t){ document.getElementById("set-hint").textContent = t || ""; }
     function updateSettingsUI(){
+      // 値ラベルは現在値で描き直されるので、ロック表示（🔒）の名残のクラスはここで落とす
+      document.querySelectorAll(".choice-row.choice-locked").forEach(function(el){ el.classList.remove("choice-locked"); });
       ACTIONS.forEach(function(a, i){
         var kb = document.getElementById("set-kb-" + i), pd = document.getElementById("set-pad-" + i);
         var capKb = CAPTURE && CAPTURE.kind === "kb" && CAPTURE.action === a;
@@ -4628,10 +5849,13 @@
         kb.classList.toggle("capturing", !!capKb);
         pd.classList.toggle("capturing", !!capPd);
       });
-      ["standard","okabe","contrast","pastel"].forEach(function(name, i){
-        var b = document.getElementById("set-pal-" + i);
-        if (b) b.classList.toggle("active", SETTINGS.palette === name);
-      });
+      // 選択系の行は「現在の値」だけを表示する（パレット＝名前＋4色サンプル、フレーム色＝名前＋見本、背景＝名前）
+      document.getElementById("set-pal-name").textContent = (PALETTES[SETTINGS.palette] || PALETTES.standard).label;
+      renderPalSamples();
+      document.getElementById("set-frame-name").textContent = (FRAMES[SETTINGS.frame] || FRAMES.pink).label;
+      document.getElementById("set-frame-swatch").style.borderColor = (FRAMES[SETTINGS.frame] || FRAMES.pink).p;
+      document.getElementById("set-bg-name").textContent = (BG_THEMES[SETTINGS.bg] || BG_THEMES.gear).label;
+      document.getElementById("set-seset-name").textContent = (SE_SETS[SETTINGS.seSet] || SE_SETS.standard).label;
       document.getElementById("set-bgm-toggle").textContent = SETTINGS.bgmOn ? "ON" : "OFF";
       document.getElementById("set-bgm-val").textContent = SETTINGS.bgmVol;
       document.getElementById("set-bgm-vol").value = SETTINGS.bgmVol;
@@ -4639,6 +5863,164 @@
       document.getElementById("set-se-val").textContent = SETTINGS.seVol;
       document.getElementById("set-se-vol").value = SETTINGS.seVol;
       applyAudioSettings(); // BGM/SEの音量・ON/OFFを設定へ即時連動させる
+    }
+    /* 選択系の設定値の反映：選んだ瞬間に全画面へ効かせ、その場で保存する（従来のボタン選択と同じ挙動） */
+    function setPalette(name){
+      if (!PALETTES[name]) return;
+      if (isItemLocked("palette", name)) return; // 実績報酬は解除するまで選べない
+      SETTINGS.palette = name;
+      applyPalette(name);
+      saveSettings();
+      updateSettingsUI();
+      if (["playing","grace","settle","battle-countdown"].indexOf(G.state) >= 0) render();
+      if (["endless","endless-countdown","endless-wait"].indexOf(G.state) >= 0) renderEndless();
+    }
+    /* フレーム色・背景は CSS変数／bodyクラスだけで全画面に効くので、再描画なしでその場で切り替わる */
+    function setFrame(name){
+      if (!FRAMES[name]) return;
+      if (isItemLocked("frame", name)) return;
+      SETTINGS.frame = name;
+      applyFrame(name);
+      saveSettings();
+      updateSettingsUI();
+    }
+    function setBg(name){
+      if (!BG_THEMES[name]) return;
+      if (isItemLocked("bg", name)) return;
+      SETTINGS.bg = name;
+      applyBg(name);
+      saveSettings();
+      updateSettingsUI();
+    }
+    /* 効果音セットは playSE の分岐が SETTINGS.seSet を直接見るので、保存するだけで即反映される */
+    function setSeSet(name){
+      if (!SE_SETS[name]) return;
+      if (isItemLocked("seSet", name)) return;
+      SETTINGS.seSet = name;
+      saveSettings();
+      updateSettingsUI();
+    }
+    /* プロフィールの選択系セッター（プロフィール編集画面から使う。保存＋全画面の表示へ即反映） */
+    function setProfNameColor(key){
+      if (profNameColorEntry(key).key !== key) return;
+      if (isItemLocked("nameColor", key)) return;
+      SETTINGS.profile.nameColor = key;
+      saveSettings();
+      updateProfileUI();
+    }
+    function setProfPlateColor(key){
+      if (profPlateColorEntry(key).key !== key) return;
+      if (isItemLocked("plateColor", key)) return;
+      SETTINGS.profile.plateColor = key;
+      saveSettings();
+      updateProfileUI();
+    }
+    function setProfPattern(key){
+      if (profPatternEntry(key).key !== key) return;
+      if (isItemLocked("pattern", key)) return;
+      SETTINGS.profile.pattern = key;
+      saveSettings();
+      updateProfileUI();
+    }
+    function setProfTitle(title){
+      if (PROF_TITLES.indexOf(title) < 0) return;
+      if (isItemLocked("title", title)) return;
+      SETTINGS.profile.title = title;
+      saveSettings();
+      updateProfileUI();
+    }
+    /* フォーカス中の選択系の行（なければ null）。その行の左右はフォーカス移動ではなく値の切り替えに使う */
+    function focusedChoice(){
+      if (NAV.ctx === "settings"){
+        if (NAV.id === "set-pal-row") return "palette";
+        if (NAV.id === "set-frame-row") return "frame";
+        if (NAV.id === "set-bg-row") return "bg";
+        if (NAV.id === "set-seset-row") return "seSet";
+      }
+      if (NAV.ctx === "profile"){
+        if (NAV.id === "prof-namecolor-row") return "nameColor";
+        if (NAV.id === "prof-platecolor-row") return "plateColor";
+        if (NAV.id === "prof-pattern-row") return "pattern";
+        if (NAV.id === "prof-title-row") return "profTitle";
+      }
+      return null;
+    }
+    /* 隠し実績の報酬は、対応する隠し実績を解除するまで選択肢の並びから丸ごと外す
+       （通常実績の報酬のような 🔒 表示はせず、存在自体を見せない）。解除後は通常の選択肢として現れる。
+       判定は lockAchUnlocked 経由：隠し実績は ACH.hidden、「全実績制覇」（id:"all"）は ACH.unlocked を見る */
+    function visibleChoiceOrder(kind, order){
+      return order.filter(function(k){
+        var h = hiddenLockAch(kind, k);
+        return !h || lockAchUnlocked(h);
+      });
+    }
+    /* 選択系の項目ごとのメタ情報（並び順／現在値／表示名／値ラベルの要素／行の要素／適用関数）。
+       cycleChoice はこの表だけを使って全カテゴリを同じ手順で切り替える */
+    function choiceMeta(kind){
+      switch (kind){
+        case "palette": return { order:PALETTE_ORDER, cur:SETTINGS.palette, nameEl:"set-pal-name", rowEl:"set-pal-row",
+          label:function(k){ return PALETTES[k].label; }, apply:function(k){ setPalette(k); } };
+        case "frame": return { order:FRAME_ORDER, cur:SETTINGS.frame, nameEl:"set-frame-name", rowEl:"set-frame-row",
+          label:function(k){ return FRAMES[k].label; }, apply:function(k){ setFrame(k); } };
+        case "bg": return { order:BG_ORDER, cur:SETTINGS.bg, nameEl:"set-bg-name", rowEl:"set-bg-row",
+          label:function(k){ return BG_THEMES[k].label; }, apply:function(k){ setBg(k); } };
+        case "seSet": return { order:SE_SET_ORDER, cur:SETTINGS.seSet, nameEl:"set-seset-name", rowEl:"set-seset-row",
+          label:function(k){ return SE_SETS[k].label; }, apply:function(k){ setSeSet(k); } };
+        case "nameColor": return { order:visibleChoiceOrder("nameColor", PROF_NAME_COLORS.map(function(c){ return c.key; })), cur:SETTINGS.profile.nameColor, nameEl:"prof-namecolor-name", rowEl:"prof-namecolor-row",
+          label:function(k){ return profNameColorEntry(k).label; }, apply:function(k){ setProfNameColor(k); } };
+        case "plateColor": return { order:visibleChoiceOrder("plateColor", PROF_PLATE_COLORS.map(function(c){ return c.key; })), cur:SETTINGS.profile.plateColor, nameEl:"prof-platecolor-name", rowEl:"prof-platecolor-row",
+          label:function(k){ return profPlateColorEntry(k).label; }, apply:function(k){ setProfPlateColor(k); } };
+        case "pattern": return { order:visibleChoiceOrder("pattern", PROF_PATTERNS.map(function(c){ return c.key; })), cur:SETTINGS.profile.pattern, nameEl:"prof-pattern-name", rowEl:"prof-pattern-row",
+          label:function(k){ return profPatternEntry(k).label; }, apply:function(k){ setProfPattern(k); } };
+        case "profTitle": return { order:visibleChoiceOrder("profTitle", PROF_TITLES), cur:SETTINGS.profile.title, nameEl:"prof-title-name", rowEl:"prof-title-row",
+          label:function(k){ return k; }, apply:function(k){ setProfTitle(k); } };
+      }
+      return null;
+    }
+    /* ロック中のアイテムを「表示だけ」している位置（kind → キー）。適用はされていないので、
+       次の一押しはこの位置から続けて進む。解除済みアイテムを適用した時点で消える */
+    var CHOICE_BROWSE = {};
+    function showLockedChoice(kind, m, key, achId){
+      var nameEl = document.getElementById(m.nameEl);
+      if (nameEl) nameEl.textContent = "🔒 " + m.label(key);
+      var rowEl = document.getElementById(m.rowEl);
+      if (rowEl) rowEl.classList.add("choice-locked");
+      var def = ACH_DEFS_MAP[achId];
+      var msg = def ? ("実績「" + def.name + "」を解除すると使えます") : "";
+      if (NAV.ctx === "settings") setHint(msg);
+      else if (NAV.ctx === "profile"){
+        var h = document.getElementById("prof-hint");
+        if (h) h.textContent = msg;
+      }
+    }
+    /* 選択系の値を d 方向へ1つ進める（端まで行ったら反対側へ回る循環）。
+       実績報酬でロック中のアイテムは適用せず、行に 🔒 付きで表示だけして足を止める
+       （そのまま同じ方向へ押し続けると、ロック表示を越えて次の項目へ進める） */
+    function cycleChoice(kind, d){
+      var m = choiceMeta(kind);
+      if (!m || !m.order.length) return;
+      var n = m.order.length;
+      var startKey = CHOICE_BROWSE[kind] || m.cur;
+      var i = m.order.indexOf(startKey);
+      if (i < 0) i = 0;
+      var key = m.order[(i + d + n) % n];
+      var lockAch = itemLockAch(kind, key);
+      if (lockAch && !lockAchUnlocked(lockAch)){
+        CHOICE_BROWSE[kind] = key;
+        showLockedChoice(kind, m, key, lockAch);
+        return;
+      }
+      delete CHOICE_BROWSE[kind];
+      if (key !== m.cur) m.apply(key);
+      else if (NAV.ctx === "settings") updateSettingsUI(); // ロック表示から現在値へ戻った場合は表示だけ戻す
+      else if (NAV.ctx === "profile") updateProfileUI();
+    }
+    /* ロック表示の後片付け（画面を開き直したとき等に使う） */
+    function clearChoiceBrowse(){
+      CHOICE_BROWSE = {};
+      document.querySelectorAll(".choice-row.choice-locked").forEach(function(el){ el.classList.remove("choice-locked"); });
+      var h = document.getElementById("prof-hint");
+      if (h) h.textContent = "";
     }
     /* 音量の増減（フォーカス中のスライダーへの左右キー／パッド入力から使う） */
     function adjustVol(which, delta){
@@ -4680,6 +6062,7 @@
     function openSettings(from){
       SETTINGS_RETURN = from;
       CAPTURE = null;
+      clearChoiceBrowse();
       updateSettingsUI();
       setHint("");
       document.getElementById("ov-settings").classList.add("show");
@@ -4690,6 +6073,240 @@
       document.getElementById("ov-settings").classList.remove("show");
       if (SETTINGS_RETURN === "pause") navSetCtx("pause", "pause-options");
       else navSetCtx("title", "btn-settings");
+    }
+    /* ================= プロフィール編集画面／実績画面 =================
+       プロフィールの編集はこの画面に集約する（設定画面にはプロフィール項目を置かない）。
+       変更はその場で保存され、タイトル左上・対戦・エンドレスの表示へ即反映される */
+    function updateProfileUI(syncInput){
+      document.querySelectorAll(".choice-row.choice-locked").forEach(function(el){ el.classList.remove("choice-locked"); });
+      var ph = document.getElementById("prof-hint");
+      if (ph) ph.textContent = "";
+      var p = SETTINGS.profile;
+      var input = document.getElementById("prof-name-input");
+      if (syncInput !== false && input.value !== p.name) input.value = p.name;
+      var nce = profNameColorEntry(p.nameColor);
+      document.getElementById("prof-namecolor-name").textContent = nce.label;
+      var ndot = document.getElementById("prof-namecolor-dot");
+      ndot.style.background = nce.swatch || nce.color;
+      ndot.style.backgroundSize = nce.textFx ? "200% 100%" : "";
+      ndot.classList.toggle("flow6", nce.textFx === "yume" || nce.textFx === "aurora");
+      ndot.classList.toggle("flow3", nce.textFx === "gold");
+      ndot.classList.toggle("flow12", nce.textFx === "cycle");
+      var pce = profPlateColorEntry(p.plateColor);
+      document.getElementById("prof-platecolor-name").textContent = pce.label;
+      var pchip = document.getElementById("prof-platecolor-chip");
+      /* 見本チップも名札本体と同じ付け方（にじの流れ／ほしくずの星の瞬きまで再現する） */
+      pchip.style.background = "";
+      pchip.classList.remove("flow6");
+      applyPlateBg(pchip, pce, "none");
+      document.getElementById("prof-pattern-name").textContent = profPatternEntry(p.pattern).label;
+      applyPlateBg(document.getElementById("prof-pattern-chip"), profPlateColorEntry(p.plateColor), p.pattern);
+      document.getElementById("prof-title-name").textContent = p.title || PROF_DEFAULT_TITLE;
+      applyProfileTo(document.getElementById("prof-preview"), p);
+      updateProfiles();
+    }
+    function openProfile(){
+      clearChoiceBrowse();
+      updateProfileUI();
+      document.getElementById("ov-profile").classList.add("show");
+      navSetCtx("profile", "prof-name-input");
+    }
+    function closeProfile(){
+      document.getElementById("ov-profile").classList.remove("show");
+      navSetCtx("title", "btn-profile");
+    }
+    /* 実績id → その実績で解放される報酬アイテムの一覧（ACH_LOCK の逆引き）。
+       実績ウィンドウの報酬プレビューはこの対応だけから組み立てる */
+    function achRewardItems(id){
+      var out = [];
+      Object.keys(ACH_LOCK).forEach(function(kind){
+        var m = ACH_LOCK[kind];
+        Object.keys(m).forEach(function(key){ if (m[key] === id) out.push({kind:kind, key:key}); });
+      });
+      return out;
+    }
+    /* 報酬1件分の見た目サンプルを作る。効果音セットは見た目が無いので null（文字説明のみ） */
+    function achPreviewEl(item){
+      var kind = item.kind, key = item.key;
+      if (kind === "seSet") return null;
+      var wrap = document.createElement("span");
+      wrap.className = "ach-prev";
+      if (kind === "palette"){
+        var pal = PALETTES[key];
+        if (!pal) return null;
+        wrap.classList.add("ach-prev-dots");
+        for (var i = 0; i < 4; i++){
+          var c = pal.colors[i];
+          var d = document.createElement("span");
+          d.className = "ach-prev-dot";
+          d.style.background = "radial-gradient(circle at 34% 30%, " + c.l + ", " + c.m + " 62%, " + c.d + ")";
+          wrap.appendChild(d);
+        }
+      } else if (kind === "frame"){
+        var f = FRAMES[key];
+        if (!f) return null;
+        var chip = document.createElement("span");
+        chip.className = "ach-prev-frame";
+        chip.style.borderColor = f.p;
+        chip.style.background = "linear-gradient(180deg," + f.light + "," + f.mid + ")";
+        wrap.appendChild(chip);
+      } else if (kind === "bg"){
+        var bgc = document.createElement("span");
+        bgc.className = "ach-prev-bg bgprev-" + key;
+        if (key === "star") bgc.textContent = "✦";
+        wrap.appendChild(bgc);
+      } else if (kind === "nameColor"){
+        var ne = profNameColorEntry(key);
+        var nm = document.createElement("span");
+        nm.className = "ach-prev-name";
+        nm.textContent = "ゆめぐも";
+        if (ne.textFx){
+          nm.classList.add("fx-grad");
+          nm.classList.add("fx-" + ne.textFx);
+        } else nm.style.color = ne.color;
+        wrap.appendChild(nm);
+      } else if (kind === "plateColor"){
+        var pc = document.createElement("span");
+        pc.className = "ach-prev-plate";
+        applyPlateBg(pc, profPlateColorEntry(key), "none");
+        wrap.appendChild(pc);
+      } else if (kind === "pattern"){
+        var pp = document.createElement("span");
+        pp.className = "ach-prev-plate";
+        applyPlateBg(pp, profPlateColorEntry("sakura"), key);
+        wrap.appendChild(pp);
+      } else if (kind === "title"){
+        var tc = document.createElement("span");
+        tc.className = "ach-prev-plate ach-prev-titlechip";
+        applyPlateBg(tc, profPlateColorEntry("yoru"), "none");
+        var ts = document.createElement("span");
+        ts.className = "ach-prev-titletext";
+        ts.textContent = key;
+        tc.appendChild(ts);
+        wrap.appendChild(tc);
+      } else return null;
+      return wrap;
+    }
+    /* 実績ページ：実績をカテゴリ見出し付きの縦リストで並べる（リスト部分だけがスクロールする）。
+       達成度はカード上部に固定表示。解除済みは明るく（金の縁＋✦）、未解除は控えめに表示する。
+       各行は左＝名前と条件／右＝報酬テキストとプレビューの横並び。
+       「全実績制覇」は隠し実績なので一覧にも達成度にも含めない */
+    function renderAchieve(){
+      // 「全実績制覇」（id:"all"）は隠し実績：一覧には出さず、達成度の分母・分子にも入れない。
+      // 一覧の33件をすべて解除して100%になった瞬間に、unlockAch 側で "all" が解除され、
+      // 称号「ゆめいろユラムを買おう」がタイトル復帰時の解除お知らせで付与される
+      var listed = ACH_DEFS.filter(function(d){ return d.id !== "all"; });
+      var n = 0;
+      listed.forEach(function(d){ if (ACH.unlocked[d.id]) n++; });
+      var pct = listed.length ? Math.round(n / listed.length * 100) : 0;
+      document.getElementById("ach-progress").textContent = "解除済み " + n + " / " + listed.length + "（" + pct + "%）";
+      var list = document.getElementById("ach-list");
+      list.innerHTML = "";
+      ACH_CATS.forEach(function(catName, ci){
+        var catDefs = listed.filter(function(d){ return d.cat === ci; });
+        if (!catDefs.length) return; // 隠し実績だけのカテゴリ（特別）は見出しごと出さない
+        var head = document.createElement("div");
+        head.className = "ach-cat-head";
+        head.textContent = catName;
+        list.appendChild(head);
+        catDefs.forEach(function(d){
+          var got = !!ACH.unlocked[d.id];
+          var item = document.createElement("div");
+          item.className = "ach-item " + (got ? "got" : "dim");
+          // 左カラム：実績名＋条件
+          var main = document.createElement("div");
+          main.className = "ach-item-main";
+          var ihead = document.createElement("div");
+          ihead.className = "ach-item-head";
+          var mark = document.createElement("span");
+          mark.className = "ach-mark"; mark.textContent = "✦";
+          var nm = document.createElement("span");
+          nm.className = "ach-name"; nm.textContent = d.name;
+          ihead.appendChild(mark); ihead.appendChild(nm);
+          main.appendChild(ihead);
+          var cond = document.createElement("div");
+          cond.className = "ach-cond"; cond.textContent = d.cond;
+          main.appendChild(cond);
+          item.appendChild(main);
+          // 右カラム：報酬テキスト＋プレビュー（横並びにして1件の高さを抑える）
+          var side = document.createElement("div");
+          side.className = "ach-item-side";
+          var rw = document.createElement("span");
+          rw.className = "ach-reward"; rw.textContent = "報酬：" + d.reward;
+          side.appendChild(rw);
+          var prevs = document.createElement("div");
+          prevs.className = "ach-previews";
+          achRewardItems(d.id).forEach(function(ri){
+            var pv = achPreviewEl(ri);
+            if (pv) prevs.appendChild(pv);
+          });
+          if (prevs.childNodes.length) side.appendChild(prevs);
+          item.appendChild(side);
+          list.appendChild(item);
+        });
+      });
+    }
+    /* 「上下＝リスト内スクロール」になるフォーカスかどうか。
+       実績ウィンドウのリストと、実績解除の通知パネルのリストが対象（操作感を揃える） */
+    function achListFocused(){
+      return (NAV.ctx === "achieve" && NAV.id === "ach-scroll") ||
+             (NAV.ctx === "achnotify" && NAV.id === "ach-notify-list") ||
+             (NAV.ctx === "hachnotify" && NAV.id === "hach-notify-list");
+    }
+    function achScrollTarget(){
+      if (!achListFocused()) return null;
+      return document.getElementById(NAV.ctx === "achieve" ? "ach-scroll" : NAV.ctx === "hachnotify" ? "hach-notify-list" : "ach-notify-list");
+    }
+    /* 実績リストのスクロール（キーボード／ゲームパッドの上下入力から使う）。
+       その方向へもうスクロールできない位置では false を返し、呼び出し側がフォーカス移動へ切り替える
+       （一番下まで辿った次の「下」で「戻る」／「やった！」ボタンへ抜けられるようにするため） */
+    function achScrollBy(dir){
+      var sc = achScrollTarget();
+      if (!sc) return false;
+      var max = sc.scrollHeight - sc.clientHeight;
+      if (max <= 0) return false;
+      if (dir > 0 && sc.scrollTop >= max - 1) return false;
+      if (dir < 0 && sc.scrollTop <= 0) return false;
+      sc.scrollTop += dir * 84;
+      return true;
+    }
+    /* 実績リストの押しっぱなし連続スクロール（音量スライダーの VOL_HOLD と同じ要領）：
+       最初の1押しで1ステップだけ進み（呼び出し側のエッジ処理が担当）、そのまま押し続けると
+       380ms たってから achHoldTick（メインループから毎フレーム呼ばれる）が短い間隔で
+       ステップを繰り返す。離せば（キーアップ／パッドを離す／フォーカスが外れる）止まる。
+       端まで来たら保持をやめて通常のフォーカス移動へ切り替える */
+    var ACH_HOLD = { dir:0, src:null, next:0 };
+    function achHoldStart(dir, src, ts){
+      ACH_HOLD.dir = dir; ACH_HOLD.src = src;
+      ACH_HOLD.next = (typeof ts === "number" ? ts : performance.now()) + 380;
+    }
+    function achHoldClear(src, dir){
+      if (src && ACH_HOLD.src && ACH_HOLD.src !== src) return;
+      if (dir && ACH_HOLD.dir !== dir) return;
+      ACH_HOLD.dir = 0; ACH_HOLD.src = null;
+    }
+    function achHoldTick(ts){
+      if (!ACH_HOLD.dir) return;
+      // 実績リストにフォーカスが無い状態では押しっぱなしは終わり
+      if (!achScrollTarget()){ achHoldClear(); return; }
+      if (ts >= ACH_HOLD.next){
+        var dir = ACH_HOLD.dir;
+        if (!achScrollBy(dir)){ achHoldClear(); navMove(dir > 0 ? "d" : "u"); return; }
+        ACH_HOLD.next = ts + 55;
+      }
+    }
+    function openAchieve(){
+      achHoldClear();
+      renderAchieve();
+      document.getElementById("ov-achieve").classList.add("show");
+      var sc = document.getElementById("ach-scroll");
+      if (sc) sc.scrollTop = 0;
+      navSetCtx("achieve", "ach-scroll");
+    }
+    function closeAchieve(){
+      achHoldClear();
+      document.getElementById("ov-achieve").classList.remove("show");
+      navSetCtx("title", "btn-achieve");
     }
     function startCapture(kind, action, btnId){
       if (CAPTURE && CAPTURE.kind === kind && CAPTURE.action === action){ CAPTURE = null; setHint(""); updateSettingsUI(); return; }
@@ -4771,7 +6388,7 @@
       var gps = (typeof navigator !== "undefined" && navigator.getGamepads) ? navigator.getGamepads() : [];
       var gp = null;
       for (var gi = 0; gi < gps.length; gi++){ if (gps[gi]){ gp = gps[gi]; break; } }
-      if (!gp){ PAD.prev = []; return; }
+      if (!gp){ PAD.prev = []; achHoldClear("pad"); return; }
       var pressed = gp.buttons.map(function(b){ return !!b.pressed; });
       function edge(i){ return !!pressed[i] && !PAD.prev[i]; }
       // パッドのキャプチャ中：最初に押されたボタンを割り当てる
@@ -4784,6 +6401,12 @@
       var stickEdge = sdir && sdir !== PAD.stickDir;
       PAD.stickDir = sdir;
       if (isMenuCtx() || G.paused){
+        // 実績ウィンドウ／解除通知パネルは、スクロール位置・フォーカス位置・長押しスクロールの
+        // 最中でも、キャンセルボタンで即座に閉じる（「戻る」「やった！」まで辿らなくてよい）。
+        // 他の入力処理より先に受けて、どの状態でも確実に効くようにする
+        if (edge(1) && NAV.ctx === "achnotify"){ closeAchNotify(); PAD.prev = pressed; PAD.softHeld = false; return; }
+        if (edge(1) && NAV.ctx === "hachnotify"){ closeHAchNotify(); PAD.prev = pressed; PAD.softHeld = false; return; }
+        if (edge(1) && NAV.ctx === "achieve"){ closeAchieve(); PAD.prev = pressed; PAD.softHeld = false; return; }
         // 音量スライダーにフォーカスがあるときは、パッドの左右（十字キー／スティック）は
         // エッジではなく「押している間ずっと」で扱う：最初のフレームで1ステップ、
         // 以後は volHoldTick が押しっぱなしの間だけ連続で動かす。離したら止める
@@ -4797,16 +6420,35 @@
               volHoldStart(sliderFs, padHeldDir, "pad", ts);
           } else if (VOL_HOLD.src === "pad") volHoldClear("pad");
         } else if (VOL_HOLD.src === "pad") volHoldClear("pad");
+        // 実績ウィンドウ／解除通知パネルでリストにフォーカスがあるときは、十字キー上下／スティック上下も
+        // 音量スライダーと同じく「押している間ずっと」で扱う：最初の1ステップは下のエッジ処理が担当し、
+        // 押し続けている間は achHoldTick が連続スクロールさせる。離したら止める
+        if (achListFocused()){
+          var padAchDir = 0;
+          if (pressed[12] || ay < -0.5) padAchDir = -1;
+          else if (pressed[13] || ay > 0.5) padAchDir = 1;
+          if (padAchDir !== 0){
+            if (ACH_HOLD.src !== "pad" || ACH_HOLD.dir !== padAchDir) achHoldStart(padAchDir, "pad", ts);
+          } else if (ACH_HOLD.src === "pad") achHoldClear("pad");
+        } else if (ACH_HOLD.src === "pad") achHoldClear("pad");
         var d = null;
         if (edge(14)) d = "l"; else if (edge(15)) d = "r"; else if (edge(12)) d = "u"; else if (edge(13)) d = "d";
         else if (stickEdge) d = sdir;
         if (d && sliderFs && (d === "l" || d === "r")) d = null; // スライダーの左右は上の押しっぱなし処理が担当
+        // 選択系の行にフォーカスがあるときは、左右はフォーカス移動ではなく値の切り替えに使う（循環）
+        var chFs = focusedChoice();
+        if (d && chFs && (d === "l" || d === "r")){ cycleChoice(chFs, d === "l" ? -1 : 1); d = null; }
+        // 実績ウィンドウ／解除通知パネルでリストにフォーカスがあるときは、上下はフォーカス移動ではなくリスト自体のスクロールに使う
+        // （端まで来たら通常のフォーカス移動へ切り替わり、「戻る」／「やった！」ボタンへ抜けられる）
+        if (d && achListFocused() && (d === "u" || d === "d")){ if (achScrollBy(d === "d" ? 1 : -1)) d = null; }
         if (d) navMove(d);
         if (edge(0)) navActivate();
         if (edge(1)){
+          // 実績ウィンドウ／解除通知パネルのキャンセルは、この分岐より上で先に処理済み
           if (NAV.ctx === "tenkey") closeTenkey(false);
           else if (NAV.ctx === "diff") closeDiffModal();
           else if (NAV.ctx === "settings") closeSettings();
+          else if (NAV.ctx === "profile") closeProfile();
           else if (NAV.ctx === "howto") closeHowto();
           else if (NAV.ctx === "online") closeOnlineToTitle();
           else if (NAV.ctx === "netend") document.getElementById("btn-netend-title").click();
@@ -4924,8 +6566,12 @@
       // ポーズ開閉（Esc／Pキー）と、開いているオーバーレイを閉じる操作
       if (e.code === "Escape" || e.code === "KeyP"){
         if (NAV.ctx === "tenkey"){ closeTenkey(false); e.preventDefault(); return; }
+        if (NAV.ctx === "achnotify"){ closeAchNotify(); e.preventDefault(); return; }
+        if (NAV.ctx === "hachnotify"){ closeHAchNotify(); e.preventDefault(); return; }
         if (NAV.ctx === "diff"){ closeDiffModal(); e.preventDefault(); return; }
         if (NAV.ctx === "settings"){ closeSettings(); e.preventDefault(); return; }
+        if (NAV.ctx === "profile"){ closeProfile(); e.preventDefault(); return; }
+        if (NAV.ctx === "achieve"){ closeAchieve(); e.preventDefault(); return; }
         if (NAV.ctx === "howto"){ closeHowto(); e.preventDefault(); return; }
         if (NAV.ctx === "online"){ closeOnlineToTitle(); e.preventDefault(); return; }
         if (NAV.ctx === "netend"){ document.getElementById("btn-netend-title").click(); e.preventDefault(); return; }
@@ -4949,15 +6595,34 @@
         var dirMap = {ArrowLeft:"l", ArrowRight:"r", ArrowUp:"u", ArrowDown:"d"};
         var dir = dirMap[e.code];
         if (dir){
+          // 実績ウィンドウ／解除通知パネルでリストにフォーカスがあるときは、上下キーはフォーカス移動ではなくリスト自体のスクロールに使う
+          // （端まで来たら通常のフォーカス移動へ切り替わり、「戻る」／「やった！」ボタンへ抜けられる）。
+          // 最初の1押しで1ステップだけ進み、押しっぱなしの間は achHoldTick が連続で進める
+          // （OSのキーリピート＝e.repeat の keydown では追加で進めない。音量スライダーと同じ要領）
+          if (achListFocused() && (dir === "u" || dir === "d")){
+            var ad = dir === "d" ? 1 : -1;
+            if (!e.repeat){
+              if (!achScrollBy(ad)) navMove(dir);
+              else achHoldStart(ad, "kb", performance.now());
+            } else if (!ACH_HOLD.dir){
+              // リピートなのに保持が始まっていない場合は、ここから保持を開始する
+              if (achScrollBy(ad)) achHoldStart(ad, "kb", performance.now());
+            }
+            e.preventDefault();
+            return;
+          }
           // 音量スライダーにフォーカスがあるときは、左右キーはフォーカス移動ではなく音量の調整に使う。
           // 最初の1押しで1ステップだけ動かし、押しっぱなしの間は volHoldTick が連続で動かす
           // （OSのキーリピート＝e.repeat の keydown では追加で動かさない）
           var fs = (dir === "l" || dir === "r") ? focusedSlider() : null;
+          var ch = (dir === "l" || dir === "r") ? focusedChoice() : null;
           if (fs){
             var vd = dir === "l" ? -1 : 1;
             if (!e.repeat) volHoldStart(fs, vd, "kb", performance.now());
             else if (!VOL_HOLD.which) volHoldStart(fs, vd, "kb", performance.now());
           }
+          // 選択系の行にフォーカスがあるときは、左右キーはフォーカス移動ではなく値の切り替えに使う（循環。押しっぱなしのリピートでは切り替えない）
+          else if (ch){ if (!e.repeat) cycleChoice(ch, dir === "l" ? -1 : 1); }
           else navMove(dir);
           e.preventDefault();
         }
@@ -4974,6 +6639,9 @@
       // 音量スライダーの押しっぱなしは、方向キーを離した時点で止める
       if (e.code === "ArrowLeft") volHoldClear("kb", -1);
       if (e.code === "ArrowRight") volHoldClear("kb", 1);
+      // 実績リストの押しっぱなし連続スクロールも、上下キーを離した時点で止める
+      if (e.code === "ArrowUp") achHoldClear("kb", -1);
+      if (e.code === "ArrowDown") achHoldClear("kb", 1);
       if (e.code === SETTINGS.keys.soft){ KB.soft = false; P.soft = PAD.softHeld; E.soft = PAD.softHeld; }
     });
     document.querySelectorAll(".tbtn").forEach(function(b){
@@ -5020,6 +6688,62 @@
     document.getElementById("howto-tab-yaku").addEventListener("click", function(){ setHowtoTab("yaku"); });
     /* 第8段階のボタン配線 */
     document.getElementById("btn-settings").addEventListener("click", function(){ openSettings("title"); });
+    document.getElementById("btn-profile").addEventListener("click", openProfile);
+    document.getElementById("btn-achieve").addEventListener("click", openAchieve);
+    document.getElementById("btn-achieve-close").addEventListener("click", closeAchieve);
+    document.getElementById("btn-achnotify-close").addEventListener("click", closeAchNotify);
+    // 実績解除のお知らせは、カードの外側（背景）を押しても閉じられる
+    document.getElementById("ach-notify").addEventListener("click", function(e){
+      if (e.target === this) closeAchNotify();
+    });
+    document.getElementById("btn-hachnotify-close").addEventListener("click", closeHAchNotify);
+    // 隠し実績のお知らせも、カードの外側（背景）を押して閉じられる
+    document.getElementById("hach-notify").addEventListener("click", function(e){
+      if (e.target === this) closeHAchNotify();
+    });
+    // 隠し実績：タイトル画面のファンノートにある本家公式リンクを踏む
+    document.getElementById("fan-official-link").addEventListener("click", function(){
+      unlockHidden("h-link");
+      // すでにタイトル画面にいるので、戻る操作を待たずその場でお知らせを出す
+      if (NAV.ctx === "title") showHAchNotify();
+    });
+    document.getElementById("prof-back").addEventListener("click", closeProfile);
+    /* 1行セレクタのマウスクリック：行の左端の ◀ を押したら前の選択肢へ、それ以外（行本体・右端の ▶）は次の選択肢へ進む。
+       キーボード／ゲームパッドの左右操作は従来通り cycleChoice を直接使う */
+    function bindChoiceRow(rowId, kind){
+      var row = document.getElementById(rowId);
+      if (!row) return;
+      row.addEventListener("click", function(e){
+        var dir = 1;
+        var t = e.target;
+        var arrow = (t && t.closest) ? t.closest(".choice-arrow") : null;
+        if (arrow && arrow === row.querySelector(".choice-arrow")) dir = -1; // 行の最初の矢印＝左端の ◀
+        cycleChoice(kind, dir);
+      });
+    }
+    bindChoiceRow("prof-namecolor-row", "nameColor");
+    bindChoiceRow("prof-platecolor-row", "plateColor");
+    bindChoiceRow("prof-pattern-row", "pattern");
+    bindChoiceRow("prof-title-row", "profTitle");
+    /* 名前入力：10文字までに切り詰めて即保存する。入力欄にフォーカスがある間は、
+       方向キーとEsc以外のキーイベントを文書側へ伝播させない（コード入力欄と同じ扱い。
+       特に「P」を打ってもプロフィール画面が閉じてしまわないようにするため） */
+    var profNameInput = document.getElementById("prof-name-input");
+    profNameInput.addEventListener("input", function(){
+      var v = Array.from(profNameInput.value).slice(0, 10).join("");
+      if (profNameInput.value !== v) profNameInput.value = v;
+      SETTINGS.profile.name = v;
+      saveSettings();
+      // 実績「プレイヤー名を設定」：既定の名前（プレイヤー）から変更したら解除する
+      if (v && v !== "プレイヤー") unlockAch("set-name");
+      updateProfileUI(false); // 入力中の欄の値は書き換えない（プレビューと表示だけ更新する）
+    });
+    profNameInput.addEventListener("keydown", function(e){
+      if (["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].indexOf(e.code) < 0 && e.code !== "Escape") e.stopPropagation();
+    });
+    profNameInput.addEventListener("click", function(){
+      if (NAV.ctx === "profile" && NAV.id !== "prof-name-input"){ NAV.id = "prof-name-input"; navApply(); }
+    });
     document.getElementById("btn-menu").addEventListener("click", function(){ openPause(); });
     document.getElementById("btn-e-menu").addEventListener("click", function(){ openPause(); });
     document.getElementById("pause-resume").addEventListener("click", resumeGame);
@@ -5035,17 +6759,11 @@
       document.getElementById("set-kb-" + i).addEventListener("click", function(){ startCapture("kb", a, "set-kb-" + i); });
       document.getElementById("set-pad-" + i).addEventListener("click", function(){ startCapture("pad", a, "set-pad-" + i); });
     });
-    ["standard","okabe","contrast","pastel"].forEach(function(name, i){
-      document.getElementById("set-pal-" + i).addEventListener("click", function(){
-        SETTINGS.palette = name;
-        applyPalette(name);
-        saveSettings();
-        updateSettingsUI();
-        if (["playing","grace","settle","battle-countdown"].indexOf(G.state) >= 0) render();
-        if (["endless","endless-countdown","endless-wait"].indexOf(G.state) >= 0) renderEndless();
-        NAV.id = "set-pal-" + i; navApply();
-      });
-    });
+    /* 選択系の行：クリック／決定でも次の値へ進める（キーボード／パッドの左右切替と同じ反映・保存） */
+    bindChoiceRow("set-pal-row", "palette");
+    bindChoiceRow("set-frame-row", "frame");
+    bindChoiceRow("set-bg-row", "bg");
+    bindChoiceRow("set-seset-row", "seSet");
     document.getElementById("set-bgm-toggle").addEventListener("click", function(){ SETTINGS.bgmOn = !SETTINGS.bgmOn; saveSettings(); updateSettingsUI(); });
     document.getElementById("set-se-toggle").addEventListener("click", function(){ SETTINGS.seOn = !SETTINGS.seOn; saveSettings(); updateSettingsUI(); });
     // 音量スライダー：ドラッグ／タッチで即反映し、そのまま保存する。クリックでフォーカスも同期する
@@ -5095,6 +6813,76 @@
         s.style.zIndex = 0;
         body.appendChild(s);
       });
+      // 背景テーマ「星空」用：対戦／エンドレスのステージ内に瞬く星の層を作る（テーマが星空のときだけ CSS で表示される）
+      var STAR_POS = [[6,12,15],[14,64,11],[22,28,18],[31,82,12],[38,8,10],[45,46,14],[52,70,11],[58,20,16],[64,88,12],[71,36,10],[77,58,15],[83,14,12],[88,76,17],[93,42,11],[10,38,10],[18,90,14],[27,52,11],[35,18,13],[49,30,10],[56,58,13],[68,6,11],[74,84,10],[85,30,13],[95,68,12],[42,64,10],[90,92,14]];
+      ["scr-battle","scr-endless"].forEach(function(secId){
+        var sec = document.getElementById(secId);
+        if (!sec) return;
+        var layer = document.createElement("div");
+        layer.className = "bg-starfield";
+        layer.setAttribute("aria-hidden", "true");
+        STAR_POS.forEach(function(p, i){
+          var s = document.createElement("span");
+          s.textContent = "✦";
+          s.style.left = p[0] + "%"; s.style.top = p[1] + "%";
+          s.style.fontSize = p[2] + "px";
+          s.style.animationDelay = (i * 0.27) + "s";
+          if (i % 3 === 1) s.style.color = "#dfe8ff";
+          if (i % 3 === 2) s.style.color = "#fff";
+          layer.appendChild(s);
+        });
+        sec.insertBefore(layer, sec.firstChild);
+      });
+      // 背景テーマ「雲のゆめ／お菓子／深海」用：ステージ内に専用レイヤーを作る（テーマのときだけ CSS で表示される）
+      var CLOUD_POS = [[3,14,250,30,0],[56,8,320,38,1],[76,30,190,24,0],[14,56,290,34,1],[64,64,220,28,0],[34,32,160,22,0],[86,80,260,32,1],[6,84,200,26,0]];
+      var SWEET_FILL = "rgba(255,205,225,.10)", SWEET_DOT = "rgba(70,25,60,.22)";
+      var SWEET_SHAPES = [
+        '<circle cx="20" cy="20" r="10" fill="' + SWEET_FILL + '"/><path d="M11 20 L2 12 L4 20 L2 28 Z" fill="' + SWEET_FILL + '"/><path d="M29 20 L38 12 L36 20 L38 28 Z" fill="' + SWEET_FILL + '"/>',
+        '<circle cx="20" cy="20" r="12" fill="' + SWEET_FILL + '"/><circle cx="15" cy="16" r="2" fill="' + SWEET_DOT + '"/><circle cx="24" cy="14" r="2" fill="' + SWEET_DOT + '"/><circle cx="17" cy="25" r="2" fill="' + SWEET_DOT + '"/><circle cx="26" cy="23" r="2" fill="' + SWEET_DOT + '"/>',
+        '<circle cx="20" cy="15" r="9" fill="' + SWEET_FILL + '"/><rect x="18.8" y="23" width="2.4" height="13" rx="1.2" fill="' + SWEET_FILL + '"/>',
+        '<path d="M20 3 L24.7 15.2 L37.6 15.6 L27.4 23.6 L30.9 36 L20 28.8 L9.1 36 L12.6 23.6 L2.4 15.6 L15.3 15.2 Z" fill="' + SWEET_FILL + '"/>',
+        '<path d="M20 34 C8 25 4 18 4 12.5 C4 7.5 7.8 4.5 11.8 4.5 C15 4.5 18 6.4 20 9.4 C22 6.4 25 4.5 28.2 4.5 C32.2 4.5 36 7.5 36 12.5 C36 18 32 25 20 34 Z" fill="' + SWEET_FILL + '"/>'
+      ];
+      var SWEET_POS = [[7,12,86,0,8],[22,68,64,1,-10],[38,20,74,2,14],[55,78,92,3,0],[70,14,68,4,-6],[84,56,96,0,18],[12,42,58,3,24],[46,48,62,1,6],[90,86,70,2,-14],[64,36,54,4,10]];
+      var BUBBLE_POS = [[8,72,16,9,0],[18,84,10,7,1.5],[30,66,22,11,0.8],[44,80,12,8,2.4],[57,70,18,10,0.4],[68,86,11,7.5,1.9],[79,64,20,10.5,1.1],[90,78,13,8.5,0.2],[24,90,14,9.5,2.8],[63,92,9,7,3.2],[85,94,17,10,2.0],[50,88,10,8,1.4]];
+      ["scr-battle","scr-endless"].forEach(function(secId){
+        var sec = document.getElementById(secId);
+        if (!sec) return;
+        var cl = document.createElement("div");
+        cl.className = "bg-clouds"; cl.setAttribute("aria-hidden", "true");
+        CLOUD_POS.forEach(function(p){
+          var s = document.createElement("div");
+          s.className = "bgc" + (p[4] ? " light" : "");
+          s.style.left = p[0] + "%"; s.style.top = p[1] + "%";
+          s.style.width = p[2] + "px"; s.style.height = Math.round(p[2] * 0.26) + "px";
+          s.style.animationDuration = p[3] + "s";
+          cl.appendChild(s);
+        });
+        sec.insertBefore(cl, sec.firstChild);
+        var sw = document.createElement("div");
+        sw.className = "bg-sweetsfx"; sw.setAttribute("aria-hidden", "true");
+        SWEET_POS.forEach(function(p){
+          var s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+          s.setAttribute("viewBox", "0 0 40 40");
+          s.innerHTML = SWEET_SHAPES[p[3]];
+          s.style.left = p[0] + "%"; s.style.top = p[1] + "%";
+          s.style.width = p[2] + "px"; s.style.height = p[2] + "px";
+          s.style.transform = "rotate(" + p[4] + "deg)";
+          sw.appendChild(s);
+        });
+        sec.insertBefore(sw, sec.firstChild);
+        var bb = document.createElement("div");
+        bb.className = "bg-bubbles"; bb.setAttribute("aria-hidden", "true");
+        BUBBLE_POS.forEach(function(p){
+          var s = document.createElement("span");
+          s.className = "bgb";
+          s.style.left = p[0] + "%"; s.style.top = p[1] + "%";
+          s.style.width = p[2] + "px"; s.style.height = p[2] + "px";
+          s.style.animationDuration = p[3] + "s"; s.style.animationDelay = p[4] + "s";
+          bb.appendChild(s);
+        });
+        sec.insertBefore(bb, sec.firstChild);
+      });
       document.getElementById("scr-title").style.position = "relative";
       document.getElementById("scr-title").style.zIndex = 1;
       document.getElementById("scr-battle").style.zIndex = 1;
@@ -5137,6 +6925,7 @@
       P.grid = howtoGrid(spec);
       P.piece = key === "stepFall" ? {x:2, y:0, rot:0, ca:0, cb:1} : null;
       C.grid = emptyGrid(); C.piece = null;
+      updateProfiles();
       render();
     }
 
@@ -5186,8 +6975,11 @@
     }
     loadBest();
     applyPalette(SETTINGS.palette);
+    applyFrame(SETTINGS.frame);
+    applyBg(SETTINGS.bg);
     syncDiffUI();
     updateSettingsUI();
+    updateProfiles();
     navSetCtx("title", "btn-start");
     fitStage();
     requestAnimationFrame(loop);
