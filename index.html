@@ -1712,15 +1712,21 @@
       });
     }
     function genInitialGrid(){
-      // 収録パターンから抽選し、図形ごとにランダムな色を付ける。
+      // 収録パターンから抽選し、図形ごとに色を付ける。
+      // 初期図形3つの色は必ずすべて異なる（同じ色は出ない）：4色をシャッフルして先頭3色を使う。
       // 配置後に役判定を回し、役が成立していたら振り直す（初期配置で役が揃うことはない）。
       for (var attempt = 0; attempt < 500; attempt++){
         var pat = INITIAL_PATTERNS[rnd(INITIAL_PATTERNS.length)];
         var shapes = decodePattern(pat);
         if (shapes.length !== 3) continue;
         var g = emptyGrid();
-        shapes.forEach(function(sh){
-          var sid = shapeSeq++, color = rnd(4);
+        var colorPool = [0, 1, 2, 3];
+        for (var ci = colorPool.length - 1; ci > 0; ci--){
+          var cj = rnd(ci + 1), ctmp = colorPool[ci];
+          colorPool[ci] = colorPool[cj]; colorPool[cj] = ctmp;
+        }
+        shapes.forEach(function(sh, idx){
+          var sid = shapeSeq++, color = colorPool[idx];
           sh.cells.forEach(function(c){ g[c[1]][c[0]] = {c:color, sid:sid, st:sh.type}; });
         });
         if (evalYaku(g).list.length === 0) return g;
@@ -3023,6 +3029,11 @@
           S.wiped = true;
           G.round++;
           resetBoard(P); resetBoard(C);
+          // リセットによる魔法力の0化はアニメーションを経由しない：試合開始時と
+          // 同様に、表示値（_disp）も実値へ即スナップする。スナップしないと、
+          // render側のカウントダウン表示が前ラウンドの値から滑らかに減り続けて
+          // 見えてしまう（精算演出中は表示更新が止まるため減り始めも遅れる）
+          snapMagicDisp("p", P.magic); snapMagicDisp("c", C.magic);
           // 最初のツモの出現（キューの消費と補充）も覆われているこの間に済ませる。
           // 雲が開けてから出現させると、その瞬間にNEXTが変わって見えてしまうため、
           // ワイプ終了側ではキューに一切触らない
@@ -3645,6 +3656,10 @@
         if (EN.wipeT >= 550 && !EN.wiped){
           EN.wiped = true;
           resetBoardEndless(E); // キューは引き継ぐ
+          // リセットによる魔法力の0化はアニメーションを経由しない：対戦と同じく、
+          // 表示値（_disp）も実値へ即スナップする
+          var eNumWipe = document.getElementById("e-magic-num");
+          if (eNumWipe){ eNumWipe._disp = E.magic; eNumWipe.textContent = String(E.magic); }
           // 最初のツモの出現（キューの消費）も、雲に覆われているこの間に済ませる
           // （対戦と同じ：開けてから出現させるとNEXTの変化が見えてしまう）
           spawnPiece(E);
@@ -3795,6 +3810,14 @@
         numEl.textContent = numEl._disp;
         convEl.textContent = "+" + (w.seconds * pr).toFixed(1) + " 秒";
         dispTime = w.from + w.seconds * pr; // バーは回復分だけ伸びていく（タイマー自体は停止中）
+      } else if (G.state === "endless-wipe"){
+        // 詠唱で使い切った魔法力は変換演出で既に0まで下がり切っている。
+        // ワイプ前半（リセット前）は、まだ残っているリセット前の E.magic へ
+        // 表示がアニメーションで戻ってしまわないよう0に固定し、リセット後は
+        // 実値へスナップした表示をそのまま保つ（0化にアニメーションを使わない）
+        numEl._disp = EN.wiped ? E.magic : 0;
+        numEl.textContent = String(numEl._disp);
+        convEl.textContent = "";
       } else {
         // 魔法力の数字はカウントアップ／ダウンで増減を見せる
         if (typeof numEl._disp !== "number") numEl._disp = 0;
