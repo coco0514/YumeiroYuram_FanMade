@@ -858,9 +858,17 @@
         background:linear-gradient(180deg,#c3b3ff,#8a6fe8); border:4px solid #ffd94d;
         box-shadow:0 12px 34px rgba(80,50,180,.55), 0 0 22px rgba(255,217,77,.5); text-shadow:0 3px 0 rgba(60,30,140,.4); }
       #opp-chant-banner.show span{ animation:oppchantpop 1.5s ease-out forwards; }
+      /* 自分の詠唱開始を知らせる大バナー：相手用バナーと同じ大きさ・出し方・表示時間だが、
+         色は赤系にして相手の詠唱（紫）と一目で判別できるようにする */
+      #self-chant-banner{ position:absolute; left:0; right:0; top:36%; display:none; justify-content:center; pointer-events:none; z-index:45; }
+      #self-chant-banner.show{ display:flex; }
+      #self-chant-banner span{ display:inline-block; font-size:64px; font-weight:800; letter-spacing:.06em; color:#fff; padding:18px 52px; border-radius:999px; white-space:nowrap;
+        background:linear-gradient(180deg,#ff8a75,#e0244f); border:4px solid #ffe1e8;
+        box-shadow:0 12px 34px rgba(180,20,50,.55), 0 0 22px rgba(255,120,130,.5); text-shadow:0 3px 0 rgba(120,10,30,.4); }
+      #self-chant-banner.show span{ animation:oppchantpop 1.5s ease-out forwards; }
       @keyframes oppchantpop{ 0%{ opacity:0; transform:scale(.6); } 12%{ opacity:1; transform:scale(1.07); } 20%{ transform:scale(1); } 78%{ opacity:1; } 100%{ opacity:0; transform:translateY(-10px); } }
       @media (prefers-reduced-motion: reduce){
-        #opp-chant-banner.show span{ animation:oppchantfade 1.5s linear forwards; }
+        #opp-chant-banner.show span, #self-chant-banner.show span{ animation:oppchantfade 1.5s linear forwards; }
       }
       @keyframes oppchantfade{ 0%{ opacity:0; } 10%{ opacity:1; } 80%{ opacity:1; } 100%{ opacity:0; } }
       /* 詠唱側の盤面と魔法力の円の金色グロー */
@@ -1178,6 +1186,7 @@
       <div id="battle-countdown"><span id="battle-countdown-num">3</span></div>
       <div id="chant-fx"><div class="chant-flash"></div><div class="chant-ripple"></div><div class="chant-banner"><div class="chant-banner-main">詠唱！</div><div class="chant-banner-sub"><span id="chant-banner-sub"></span></div></div></div>
       <div id="opp-chant-banner"><span>相手が詠唱しました！</span></div>
+      <div id="self-chant-banner"><span>詠唱しました！</span></div>
       <div id="settle-fx">
         <div id="settle-flash"></div>
         <div class="settle-orb p" id="settle-orb-p"><span class="so-num" id="settle-orb-num-p">0</span></div>
@@ -2963,6 +2972,19 @@
       if (oppChantBannerTimer) clearTimeout(oppChantBannerTimer);
       oppChantBannerTimer = setTimeout(function(){ el.classList.remove("show"); }, 1550);
     }
+    /* 自分が詠唱を開始した瞬間だけ、画面中央に大きく「詠唱しました！」を出す（相手用バナーと
+       同じ出し方・約1.5秒。色だけ赤系にして相手の詠唱と判別できるようにする）。
+       呼び出しは startChant の自分側（by === "P"）の経路だけに置く（反撃詠唱を含む） */
+    var selfChantBannerTimer = null;
+    function showSelfChantBanner(){
+      var el = document.getElementById("self-chant-banner");
+      if (!el) return;
+      el.classList.remove("show");
+      void el.offsetWidth; // アニメーションを最初から再生し直す
+      el.classList.add("show");
+      if (selfChantBannerTimer) clearTimeout(selfChantBannerTimer);
+      selfChantBannerTimer = setTimeout(function(){ el.classList.remove("show"); }, 1550);
+    }
     // 詠唱できるのはウィンドウが開いている間だけ（役が残っているだけでは不可）。演出中も不可。
     // 判定は左右共通の単一実装にし、プレイヤー／CPUで条件が食い違わないようにする
     function canChantSide(pl, side){
@@ -2984,6 +3006,7 @@
         chanter.windowOpen = false;
         playSE("chant");
         if (by === "C") showOppChantBanner(); // 相手の反撃詠唱も大きく知らせる
+        if (by === "P") showSelfChantBanner(); // 自分の反撃詠唱も大きく知らせる（赤バナー）
         if (by === "P") achOnChant(chanter.stars, chanter.magic); // 実績：詠唱系（反撃詠唱も数える）
         addLog((by === "P" ? "あなた" : "CPU") + "が猶予中に反撃詠唱（確定値 " + chanter.magic + "）→ 精算へ");
         showMsg(by === "P" ? "反撃詠唱！ そのまま精算へ" : oppName() + "が反撃詠唱！ そのまま精算へ");
@@ -3010,7 +3033,8 @@
       if (by === "P" && C.piece){ C.holdAcc = HOLD_MS; C.aiAcc = 0; C.cycleElapsed = 0; cpuScheduleNext(C); }
       // 詠唱開始の演出（手動・CPU・満杯時の自動詠唱すべて同じ演出）
       showChantFx(by, chanter.magic, "相手の猶予 あと5手");
-      if (by === "C") showOppChantBanner(); // 相手の詠唱開始を画面中央に大きく知らせる（自分の詠唱では出さない）
+      if (by === "C") showOppChantBanner(); // 相手の詠唱開始を画面中央に大きく知らせる
+      if (by === "P") showSelfChantBanner(); // 自分の詠唱開始も画面中央に大きく知らせる（赤バナー）
       playSE("chant"); // SE：詠唱（手動・CPU・自動・強制の全経路がここを通る）
       addLog((by === "P" ? "あなた" : "CPU") + "が詠唱" + (opts.halved ? "（半減確定 " + chanter.magic + "）" : "（確定値 " + chanter.magic + "）") + " → 相手に猶予5手");
       showMsg(by === "P" ? "詠唱！ " + oppName() + "に5手の猶予" : oppName() + "が詠唱！ あなたに5手の猶予");
