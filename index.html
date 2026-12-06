@@ -55,6 +55,7 @@
       .btn.sub{ background:linear-gradient(180deg,#bde6ff,#7cc4f5); box-shadow:0 4px 0 #4f97c9, 0 8px 16px rgba(124,196,245,.35); }
       .btn.sub:active{ box-shadow:0 1px 0 #4f97c9; }
       .btn.ghost{ background:#fff; color:var(--ink-soft); box-shadow:0 3px 0 #e3d3e2; font-size:13px; padding:7px 16px; }
+      .btn:disabled{ opacity:.6; cursor:default; }
 
       /* ---------- タイトル画面 ---------- */
       #scr-title{ position:relative; height:100dvh; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:16px; text-align:center; }
@@ -1409,6 +1410,7 @@
       <div class="card" style="max-width:440px;">
         <div class="result-title" id="result-title">勝利！</div>
         <p style="text-align:center;" id="result-detail"></p>
+        <p id="result-rematch-status" style="text-align:center; min-height:1.4em; margin:0 0 4px; font-weight:700;" aria-live="polite"></p>
         <div class="btns">
           <button class="btn" id="btn-again">もう一度対戦</button>
           <button class="btn sub" id="btn-totitle">タイトルに戻る</button>
@@ -3124,9 +3126,12 @@
       // アニメーション（詠唱演出・彗星・ダメージ）に入る前に、確定値を表示へ
       // セットしてからアニメーションを始める。両経路（プレイヤー詠唱／CPU詠唱）とも
       // 必ずこの単一の精算入口を通るため、確定の順序は常に同じになる
-      snapMagicDisp("p", pm); snapMagicDisp("c", cm);
       var winner = pm > cm ? "P" : (cm > pm ? "C" : null);
       var loser = winner === "P" ? C : (winner === "C" ? P : null);
+      // 敗北が確定した側の魔法力は、この時点で表示だけ0にする。攻撃を受ける側に
+      // 数値が残っていると、まだその魔法力でガードできるように見えてしまうため。
+      // 内部の確定値（pm／cm・ダメージ計算）は変えない：変えるのは円の表示だけ
+      snapMagicDisp("p", winner === "C" ? 0 : pm); snapMagicDisp("c", winner === "P" ? 0 : cm);
       // 実績「起死回生」：半減した詠唱でこのラウンドを取った
       if (winner === "P" && P.halved) unlockAch("comeback");
       G.settle = {
@@ -3403,8 +3408,11 @@
     }
     function gameOver(){
       G.state = "over";
-      // オンライン対戦は決着済みなので、以降の相手の切断では切断表示を出さない
-      if (G.mode === "online") NET.inMatch = false;
+      // オンライン対戦は決着済みなので、以降の相手の切断では切断表示（ov-netend）は出さない。
+      // ただし接続自体は結果画面でも生かしたままにし、再戦の合意（NET.atResult）に使う。
+      // 相手が結果画面から退出した場合は NET.onRemoteGone の atResult 分岐で知らせる
+      if (G.mode === "online"){ NET.inMatch = false; NET.atResult = true; NET.myRematch = false; NET.peerRematch = false; NET.peerGone = false; }
+      resetRematchUi();
       var win = C.hp <= 0 && P.hp > 0;
       if (win) achOnMatchWin(); // 実績：初勝利／難易度別勝利（下位への自動解除込み）／累計勝利／オンライン初勝利
       var t = document.getElementById("result-title");
@@ -3445,12 +3453,20 @@
         if (nextEl._h !== nh){ nextEl.innerHTML = nh; nextEl._h = nh; }
       }
       var mEl = document.getElementById("magic-" + suffix);
+      // 表示上の目標値：精算で敗北が確定した側は、攻撃演出の間ずっと魔法力0と表示する
+      // （実値 pl.magic はダメージ計算用に保持し、表示だけを0へ固定する）。
+      // ワイプで新盤面に差し替わった後（wiped）は通常表示へ戻す。試合終了後も、
+      // HPが0になった敗者は0のままにする
+      var magicTarget = pl.magic;
+      if (G.settle && G.settle.winner && !G.settle.wiped){
+        if ((suffix === "p" && G.settle.winner === "C") || (suffix === "c" && G.settle.winner === "P")) magicTarget = 0;
+      } else if (G.state === "over" && pl.hp <= 0) magicTarget = 0;
       // 魔法力の数字はぱっと切り替えず、カウントアップ／ダウンのアニメーションで増減を見せる
       if (typeof mEl._disp !== "number") mEl._disp = 0;
-      if (mEl._disp !== pl.magic){
-        var mdiff = pl.magic - mEl._disp;
+      if (mEl._disp !== magicTarget){
+        var mdiff = magicTarget - mEl._disp;
         var mstep = Math.max(1, Math.ceil(Math.abs(mdiff) / 6));
-        mEl._disp = mdiff > 0 ? Math.min(pl.magic, mEl._disp + mstep) : Math.max(pl.magic, mEl._disp - mstep);
+        mEl._disp = mdiff > 0 ? Math.min(magicTarget, mEl._disp + mstep) : Math.max(magicTarget, mEl._disp - mstep);
       }
       if (mEl.textContent !== String(mEl._disp)) mEl.textContent = mEl._disp;
       if (suffix === "c"){
@@ -4706,10 +4722,19 @@
       if (!halved) C.windowOpen = true;
       startChant("C", {auto:true, halved:!!halved});
     }
+    // 結果画面の再戦まわりの表示を初期状態へ戻す（CPU戦・オンライン共通で呼ぶ）
+    function resetRematchUi(){
+      var b = document.getElementById("btn-again");
+      if (b){ b.disabled = false; b.textContent = "もう一度対戦"; }
+      var s = document.getElementById("result-rematch-status");
+      if (s) s.textContent = "";
+    }
     // オンライン対戦の開始（画面・演出・BGM・初期化はCPU戦と共通の setupBattleScreen を使う）
     function startOnlineMatch(){
       G.mode = "online"; G.settlePending = false;
       NET.inMatch = true;
+      NET.atResult = false; NET.myRematch = false; NET.peerRematch = false; NET.peerGone = false;
+      resetRematchUi();
       setupBattleScreen();
       NET.sendSnap();
     }
@@ -4717,7 +4742,9 @@
     var NET = {
       active:false, connected:false, inMatch:false, isHost:false,
       code:"", peer:null, conn:null, myReady:false, peerReady:false, startTimer:null,
-      peerProfile:null // 接続時に交換した相手のプロフィール（検証済みのものだけを入れる）
+      peerProfile:null, // 接続時に交換した相手のプロフィール（検証済みのものだけを入れる）
+      // 再戦の合意状態：atResult は結果画面にいて接続が生きている間だけ立つ
+      atResult:false, myRematch:false, peerRematch:false, peerGone:false
     };
     // 接続設定：STUNで直接接続を試み、できない環境では公開TURNサーバーへフォールバックする
     NET.peerOpts = function(){
@@ -4740,10 +4767,45 @@
     NET.cleanup = function(){
       NET.active = false; NET.connected = false; NET.inMatch = false;
       NET.myReady = false; NET.peerReady = false; NET.peerProfile = null;
+      NET.atResult = false; NET.myRematch = false; NET.peerRematch = false; NET.peerGone = false;
       if (NET.startTimer){ clearTimeout(NET.startTimer); NET.startTimer = null; }
       try { if (NET.conn) NET.conn.close(); } catch (e) {}
       try { if (NET.peer) NET.peer.destroy(); } catch (e) {}
       NET.conn = null; NET.peer = null;
+    };
+    // 結果画面の再戦ステータス表示（合意の進み具合・相手の退出などをここに出す）
+    NET.setRematchStatus = function(t){
+      var el = document.getElementById("result-rematch-status");
+      if (el) el.textContent = t || "";
+    };
+    // 結果画面で「もう一度対戦」を押した：接続は切らず、相手へ再戦を申し込む。
+    // 両方の申し込みが揃ったらホストが開始を合図して、そのまま次の試合へ入る
+    NET.requestRematch = function(){
+      if (G.state !== "over") return;
+      if (!NET.active || !NET.connected || NET.peerGone){
+        NET.peerGone = true;
+        NET.setRematchStatus("相手との接続が既に切れています。もう一度対戦はできません。");
+        var b0 = document.getElementById("btn-again");
+        if (b0) b0.disabled = true;
+        navSetCtx("result", "btn-totitle");
+        return;
+      }
+      if (NET.myRematch) return;
+      NET.myRematch = true;
+      var b = document.getElementById("btn-again");
+      if (b){ b.disabled = true; b.textContent = "相手の返事を待っています…"; }
+      NET.setRematchStatus(NET.peerRematch ? "" : "再戦を申し込みました。相手の返事を待っています…");
+      NET.send({t:"rematch"});
+      NET.maybeRematch();
+    };
+    // 再戦の合意成立判定：ホストだけが開始合図（start）を送り、両側で次の試合を始める
+    NET.maybeRematch = function(){
+      if (!NET.isHost || !NET.myRematch || !NET.peerRematch || NET.inMatch || !NET.atResult || G.state !== "over") return;
+      NET.atResult = false;
+      NET.send({t:"start"});
+      NET.setRematchStatus("両者の合意が成立！ まもなく次の対戦が始まります");
+      if (NET.startTimer) clearTimeout(NET.startTimer);
+      NET.startTimer = setTimeout(function(){ NET.beginMatch(); }, 600);
     };
     NET.resetLobby = function(){
       document.getElementById("on-menu").style.display = "block";
@@ -4771,8 +4833,17 @@
     NET.onRemoteGone = function(msg){
       if (!NET.active) return;
       var wasMatch = NET.inMatch;
+      var wasResult = NET.atResult;
       NET.cleanup();
-      if (wasMatch){
+      if (wasResult && !wasMatch && G.state === "over"){
+        // 結果画面で相手が退出した：試合は決着済みなので切断表示は出さず、
+        // 再戦ができないことだけを結果画面の中で知らせる（待機中でもそうでなくても）
+        NET.peerGone = true;
+        NET.setRematchStatus("相手がタイトルに戻りました。もう一度対戦はできません。");
+        var ab = document.getElementById("btn-again");
+        if (ab){ ab.disabled = true; ab.textContent = "もう一度対戦"; }
+        navSetCtx("result", "btn-totitle");
+      } else if (wasMatch){
         G.state = "netdown"; G.settlePending = false;
         document.getElementById("settle-fx").classList.remove("show");
         document.getElementById("wipe-fx").classList.remove("show");
@@ -4909,6 +4980,15 @@
         if (sp){ NET.peerProfile = sp; if (NET.inMatch) updateProfiles(); }
       }
       else if (d.t === "start"){ NET.beginMatch(); }
+      else if (d.t === "rematch"){
+        // 相手が再戦を希望した：自分も希望済みならホスト側で合意成立を判定する。
+        // まだ希望していない場合は、結果画面に相手の希望を表示して判断を委ねる
+        NET.peerRematch = true;
+        if (G.state === "over" && G.mode === "online"){
+          if (!NET.myRematch) NET.setRematchStatus("相手がもう一度対戦を希望しています！ 「もう一度対戦」を押すと次の対戦が始まります。");
+          NET.maybeRematch();
+        }
+      }
       else if (d.t === "snap"){
         // 精算演出中・終了後はスナップショットで上書きしない（ホストの確定値が正）
         if (G.state !== "settle" && G.state !== "over" && G.state !== "netdown") applySnapshot(d.snap);
@@ -7905,7 +7985,7 @@
     document.getElementById("emode-cancel").addEventListener("click", closeEndlessModeModal);
     document.getElementById("btn-e-again").addEventListener("click", function(){ startEndless(); });
     document.getElementById("btn-e-totitle").addEventListener("click", toTitle);
-    document.getElementById("btn-again").addEventListener("click", function(){ if (G.mode === "online"){ toTitle(); } else startGame(); });
+    document.getElementById("btn-again").addEventListener("click", function(){ if (G.mode === "online"){ NET.requestRematch(); } else startGame(); });
     document.getElementById("btn-totitle").addEventListener("click", toTitle);
     document.getElementById("btn-howto").addEventListener("click", function(){ openHowto("title"); });
     document.getElementById("btn-howto-close").addEventListener("click", closeHowto);
