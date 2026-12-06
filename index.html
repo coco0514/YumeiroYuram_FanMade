@@ -935,7 +935,7 @@
       #ov-settings{ z-index:30; }
       .settings-card{ max-width:880px; width:100%; max-height:none; overflow:visible; padding:10px 20px 8px; }
       .settings-card h2{ font-size:19px; margin-bottom:4px; }
-      .set-grid{ display:grid; grid-template-columns:104px 1fr 1fr; gap:3px 10px; align-items:center; }
+      .set-grid{ display:grid; grid-template-columns:104px 1fr 1fr 1fr; gap:3px 8px; align-items:center; }
       .set-head{ font-size:12px; font-weight:800; color:var(--ink-soft); letter-spacing:.08em; text-align:center; }
       .set-label{ font-size:13.5px; font-weight:800; color:var(--ink); white-space:nowrap; }
       .set-btn{ border:2px solid #f3d9e8; background:#fff8fb; color:var(--ink); border-radius:10px; padding:4px 10px; font-size:13.5px; font-weight:800; min-height:30px; width:100%; }
@@ -1434,14 +1434,14 @@
         <h2>設定</h2>
         <h3 class="set-sec">キーコンフィグ</h3>
         <div class="set-grid" id="set-grid">
-          <div></div><div class="set-head">キーボード</div><div class="set-head">ゲームパッド</div>
-          <div class="set-label">左移動</div><button class="set-btn" id="set-kb-0"></button><button class="set-btn" id="set-pad-0"></button>
-          <div class="set-label">右移動</div><button class="set-btn" id="set-kb-1"></button><button class="set-btn" id="set-pad-1"></button>
-          <div class="set-label">ソフトドロップ</div><button class="set-btn" id="set-kb-2"></button><button class="set-btn" id="set-pad-2"></button>
-          <div class="set-label">ハードドロップ</div><button class="set-btn" id="set-kb-3"></button><button class="set-btn" id="set-pad-3"></button>
-          <div class="set-label">左回転</div><button class="set-btn" id="set-kb-4"></button><button class="set-btn" id="set-pad-4"></button>
-          <div class="set-label">右回転</div><button class="set-btn" id="set-kb-5"></button><button class="set-btn" id="set-pad-5"></button>
-          <div class="set-label">詠唱</div><button class="set-btn" id="set-kb-6"></button><button class="set-btn" id="set-pad-6"></button>
+          <div></div><div class="set-head">キーボード</div><div class="set-head">ゲームパッド</div><div class="set-head">マウス</div>
+          <div class="set-label">左移動</div><button class="set-btn" id="set-kb-0"></button><button class="set-btn" id="set-pad-0"></button><button class="set-btn" id="set-mouse-0"></button>
+          <div class="set-label">右移動</div><button class="set-btn" id="set-kb-1"></button><button class="set-btn" id="set-pad-1"></button><button class="set-btn" id="set-mouse-1"></button>
+          <div class="set-label">ソフトドロップ</div><button class="set-btn" id="set-kb-2"></button><button class="set-btn" id="set-pad-2"></button><button class="set-btn" id="set-mouse-2"></button>
+          <div class="set-label">ハードドロップ</div><button class="set-btn" id="set-kb-3"></button><button class="set-btn" id="set-pad-3"></button><button class="set-btn" id="set-mouse-3"></button>
+          <div class="set-label">左回転</div><button class="set-btn" id="set-kb-4"></button><button class="set-btn" id="set-pad-4"></button><button class="set-btn" id="set-mouse-4"></button>
+          <div class="set-label">右回転</div><button class="set-btn" id="set-kb-5"></button><button class="set-btn" id="set-pad-5"></button><button class="set-btn" id="set-mouse-5"></button>
+          <div class="set-label">詠唱</div><button class="set-btn" id="set-kb-6"></button><button class="set-btn" id="set-pad-6"></button><button class="set-btn" id="set-mouse-6"></button>
         </div>
         <h3 class="set-sec">カスタマイズ</h3>
         <button type="button" class="choice-row" id="set-color-row"><span class="choice-arrow" aria-hidden="true">◀</span><span class="choice-name">配色</span><span class="choice-value"><span id="set-color-name">標準</span><span class="pal-samples" id="set-color-samples" aria-hidden="true"></span></span><span class="choice-arrow" aria-hidden="true">▶</span></button>
@@ -4891,8 +4891,13 @@
     var DEFAULT_KEYS = {left:"ArrowLeft", right:"ArrowRight", soft:"ArrowDown", hard:"ArrowUp", rotL:"KeyZ", rotR:"KeyX", chant:"KeyC"};
     // パッド既定（標準マッピングのボタン番号）：十字←→移動／↓ソフト／↑ハード／□(2)左回転／○(1)右回転／△(3)詠唱／スタート(9)ポーズ
     var DEFAULT_PAD = {left:14, right:15, soft:13, hard:12, rotL:2, rotR:1, chant:3};
+    // マウス既定（「マウス入力→アクション」の対応表。1アクションに複数のマウス入力を持てる形にする）：
+    // 左クリック＝右回転／右クリック＝左回転／ホイール上＝左回転／ホイール下＝右回転／中クリック＝なし
+    var MOUSE_INPUTS = ["MouseLeft","MouseRight","MouseMiddle","WheelUp","WheelDown"];
+    var MOUSE_LABELS = {MouseLeft:"マウス左クリック", MouseRight:"マウス右クリック", MouseMiddle:"マウス中クリック", WheelUp:"ホイール上", WheelDown:"ホイール下"};
+    var DEFAULT_MOUSE = {MouseLeft:"rotR", MouseRight:"rotL", MouseMiddle:null, WheelUp:"rotL", WheelDown:"rotR"};
     var SETTINGS_KEY = "yumeSettingsV1";
-    var SETTINGS = { keys:Object.assign({}, DEFAULT_KEYS), pad:Object.assign({}, DEFAULT_PAD),
+    var SETTINGS = { keys:Object.assign({}, DEFAULT_KEYS), pad:Object.assign({}, DEFAULT_PAD), mouse:Object.assign({}, DEFAULT_MOUSE),
       colorScheme:"standard", shape:"round", frame:"pink", bg:"gear", bgmOn:true, bgmVol:20, seOn:true, seVol:80, cpuDiff:"normal", seSet:"standard",
       profile:{ name:"プレイヤー", nameColor:"white", plateColor:"sakura", pattern:"none", title:"ゆめぐも見習い" } };
     function loadSettings(){
@@ -4903,6 +4908,7 @@
         // 保存済みのカスタム値は壊さない：既定に保存分を重ねるだけ
         if (s.keys) ACTIONS.forEach(function(a){ if (typeof s.keys[a] === "string" && s.keys[a]) SETTINGS.keys[a] = s.keys[a]; });
         if (s.pad) ACTIONS.forEach(function(a){ if (typeof s.pad[a] === "number") SETTINGS.pad[a] = s.pad[a]; });
+        if (s.mouse) MOUSE_INPUTS.forEach(function(mi){ var v = s.mouse[mi]; if (v === null || ACTIONS.indexOf(v) >= 0) SETTINGS.mouse[mi] = v; });
         // 配色（色だけ）と形状（描き方だけ）は独立した2設定。旧セーブの「カラーパレット」しか
         // 無い場合は、旧パレットに対応する配色＋形状の組へ移行する（PALETTE_MIGRATION）。
         // 削除済みパレット（ミルキー／キャンディ）は標準＋通常へ戻す
@@ -6452,12 +6458,13 @@
       return table;
     }
     function buildSettingsTable(){
-      var KB = [], PAD = [], BG = ["set-bgm-toggle","set-bgm-vol"], SG = ["set-se-toggle","set-se-vol"];
-      for (var i = 0; i < 7; i++){ KB.push("set-kb-" + i); PAD.push("set-pad-" + i); }
+      var KB = [], PAD = [], MS = [], BG = ["set-bgm-toggle","set-bgm-vol"], SG = ["set-se-toggle","set-se-vol"];
+      for (var i = 0; i < 7; i++){ KB.push("set-kb-" + i); PAD.push("set-pad-" + i); MS.push("set-mouse-" + i); }
       var t = {};
       for (var a = 0; a < 7; a++){
-        t[KB[a]]  = { l:PAD[a], r:PAD[a], u:(a > 0 ? KB[a-1] : "set-reset"), d:(a < 6 ? KB[a+1] : "set-color-row") };
-        t[PAD[a]] = { l:KB[a], r:KB[a], u:(a > 0 ? PAD[a-1] : "set-back"), d:(a < 6 ? PAD[a+1] : "set-color-row") };
+        t[KB[a]]  = { l:MS[a], r:PAD[a], u:(a > 0 ? KB[a-1] : "set-reset"), d:(a < 6 ? KB[a+1] : "set-color-row") };
+        t[PAD[a]] = { l:KB[a], r:MS[a], u:(a > 0 ? PAD[a-1] : "set-back"), d:(a < 6 ? PAD[a+1] : "set-color-row") };
+        t[MS[a]]  = { l:PAD[a], r:KB[a], u:(a > 0 ? MS[a-1] : "set-back"), d:(a < 6 ? MS[a+1] : "set-color-row") };
       }
       // 選択系は「1項目＝1行」の縦並び：上下で行を移る。左右は値の切り替えに使うので、移動表では自分自身に留める
       t["set-color-row"] = { l:"set-color-row", r:"set-color-row", u:KB[6],           d:"set-shape-row" };
@@ -6603,7 +6610,7 @@
 
     /* ================= 設定画面 ================= */
     var SETTINGS_RETURN = "title";
-    var CAPTURE = null; // {kind:"kb"|"pad", action:"left"|...}
+    var CAPTURE = null; // {kind:"kb"|"pad"|"mouse", action:"left"|...}（待ち受け中はどの列からでもキー／ボタン／マウス共通で受け付ける）
     function keyLabel(code){
       var m = {ArrowLeft:"←", ArrowRight:"→", ArrowDown:"↓", ArrowUp:"↑", Space:"スペース", Enter:"Enter",
         ShiftLeft:"Shift", ShiftRight:"Shift", ControlLeft:"Ctrl", ControlRight:"Ctrl", AltLeft:"Alt", AltRight:"Alt", Tab:"Tab"};
@@ -6615,16 +6622,24 @@
     var PAD_LABELS = {0:"× / A", 1:"○ / B", 2:"□ / X", 3:"△ / Y", 4:"L1", 5:"R1", 6:"L2", 7:"R2",
       8:"セレクト", 9:"スタート", 10:"L3", 11:"R3", 12:"十字キー ↑", 13:"十字キー ↓", 14:"十字キー ←", 15:"十字キー →"};
     function padLabel(i){ return PAD_LABELS[i] || ("ボタン" + i); }
+    // マウス列の表示名：そのアクションに割り当たっているマウス入力を全部並べる（無ければ「なし」）
+    function mouseLabelForAction(a){
+      var parts = [];
+      MOUSE_INPUTS.forEach(function(mi){ if (SETTINGS.mouse[mi] === a) parts.push(MOUSE_LABELS[mi]); });
+      return parts.length ? parts.join("／") : "なし";
+    }
     function setHint(t){ document.getElementById("set-hint").textContent = t || ""; }
     function updateSettingsUI(){
       // 値ラベルは現在値で描き直されるので、ロック表示（🔒）の名残のクラスはここで落とす
       document.querySelectorAll(".choice-row.choice-locked").forEach(function(el){ el.classList.remove("choice-locked"); });
       ACTIONS.forEach(function(a, i){
-        var kb = document.getElementById("set-kb-" + i), pd = document.getElementById("set-pad-" + i);
+        var kb = document.getElementById("set-kb-" + i), pd = document.getElementById("set-pad-" + i), ms = document.getElementById("set-mouse-" + i);
         var capKb = CAPTURE && CAPTURE.kind === "kb" && CAPTURE.action === a;
         var capPd = CAPTURE && CAPTURE.kind === "pad" && CAPTURE.action === a;
+        var capMs = CAPTURE && CAPTURE.kind === "mouse" && CAPTURE.action === a;
         kb.textContent = capKb ? "キーを押してください…" : keyLabel(SETTINGS.keys[a]);
         pd.textContent = capPd ? "ボタンを押してください…" : padLabel(SETTINGS.pad[a]);
+        if (ms){ ms.textContent = capMs ? "マウスを操作してください…" : mouseLabelForAction(a); ms.classList.toggle("capturing", !!capMs); }
         kb.classList.toggle("capturing", !!capKb);
         pd.classList.toggle("capturing", !!capPd);
       });
@@ -7244,9 +7259,16 @@
     function startCapture(kind, action, btnId){
       if (CAPTURE && CAPTURE.kind === kind && CAPTURE.action === action){ CAPTURE = null; setHint(""); updateSettingsUI(); return; }
       CAPTURE = {kind:kind, action:action};
-      setHint(ACTION_LABELS[action] + "：" + (kind === "kb" ? "割り当てたいキーを押してください（Escでキャンセル）" : "割り当てたいボタンを押してください（Escでキャンセル）"));
+      // 待ち受け中は、どの列から始めてもキー／パッドボタン／マウス操作のどれでも割り当てられる
+      setHint(ACTION_LABELS[action] + "：" + (kind === "mouse" ? "割り当てたいマウス操作（クリック／ホイール）をしてください（キー／ボタンでも可・Escでキャンセル）" : "割り当てたいキー／ボタン／マウス操作を押してください（Escでキャンセル）"));
       updateSettingsUI();
       NAV.id = btnId; navApply();
+    }
+    // 待ち受けを開始した列のボタンID（割り当て完了／キャンセル後のフォーカス戻し先）
+    function captureBtnId(){
+      if (!CAPTURE) return null;
+      var pre = CAPTURE.kind === "kb" ? "set-kb-" : CAPTURE.kind === "pad" ? "set-pad-" : "set-mouse-";
+      return pre + ACTIONS.indexOf(CAPTURE.action);
     }
     function endCapture(btnId){
       CAPTURE = null;
@@ -7261,18 +7283,24 @@
         if (a !== action && SETTINGS.keys[a] === code) SETTINGS.keys[a] = SETTINGS.keys[action]; // 重複は入れ替える
       });
       SETTINGS.keys[action] = code;
-      endCapture("set-kb-" + ACTIONS.indexOf(action));
+      endCapture(captureBtnId());
     }
     function assignPad(action, idx){
       ACTIONS.forEach(function(a){
         if (a !== action && SETTINGS.pad[a] === idx) SETTINGS.pad[a] = SETTINGS.pad[action];
       });
       SETTINGS.pad[action] = idx;
-      endCapture("set-pad-" + ACTIONS.indexOf(action));
+      endCapture(captureBtnId());
+    }
+    function assignMouse(action, code){
+      // マウスは「入力→アクション」の対応表なので、その入力は前のアクションから移る。
+      // 1つのアクションには複数のマウス入力を同時に持てる（例：右回転＝左クリック＋ホイール下）
+      SETTINGS.mouse[code] = action;
+      endCapture(captureBtnId());
     }
     function cancelCapture(){
       if (!CAPTURE) return;
-      var btnId = (CAPTURE.kind === "kb" ? "set-kb-" : "set-pad-") + ACTIONS.indexOf(CAPTURE.action);
+      var btnId = captureBtnId();
       CAPTURE = null;
       setHint("キャンセルしました");
       updateSettingsUI();
@@ -7324,8 +7352,8 @@
       if (!gp){ PAD.prev = []; achHoldClear("pad"); return; }
       var pressed = gp.buttons.map(function(b){ return !!b.pressed; });
       function edge(i){ return !!pressed[i] && !PAD.prev[i]; }
-      // パッドのキャプチャ中：最初に押されたボタンを割り当てる
-      if (CAPTURE && CAPTURE.kind === "pad"){
+      // キャプチャ中（どの列から開始しても共通）：最初に押されたボタンを割り当てる
+      if (CAPTURE){
         for (var ci = 0; ci < pressed.length; ci++){ if (edge(ci)){ assignPad(CAPTURE.action, ci); break; } }
         PAD.prev = pressed; return;
       }
@@ -7500,13 +7528,12 @@
 
     /* ================= 入力 ================= */
     document.addEventListener("keydown", function(e){
-      // キーキャプチャ中：押されたキーそのものを割り当てる（Escでキャンセル）
-      if (CAPTURE && CAPTURE.kind === "kb"){
+      // キャプチャ中（どの列から開始しても共通）：押されたキーそのものを割り当てる（Escでキャンセル）
+      if (CAPTURE){
         if (e.code === "Escape") cancelCapture(); else assignKey(CAPTURE.action, e.code);
         e.preventDefault();
         return;
       }
-      if (CAPTURE && CAPTURE.kind === "pad" && e.code === "Escape"){ cancelCapture(); e.preventDefault(); return; }
       // ポーズ開閉（Esc／Pキー）と、開いているオーバーレイを閉じる操作
       if (e.code === "Escape" || e.code === "KeyP"){
         if (NAV.ctx === "tenkey"){ closeTenkey(false); e.preventDefault(); return; }
@@ -7633,6 +7660,98 @@
         renderEndless();
       });
     });
+    /* ================= マウス操作（対戦／エンドレス共通） =================
+       対戦中（エンドレス含む）だけ有効。割り当てはキーコンフィグの SETTINGS.mouse
+       （入力→アクションの対応表。既定は左クリック＝右回転／右クリック＝左回転／
+       ホイール上＝左回転／ホイール下＝右回転／中クリック＝なし）に従い、
+       ユーザーがキーコンフィグで変更したらそちらが有効になる。
+       実際の動作はキーボードと同じ battleKeyAct／endlessKeyAct へ流すため、
+       キーボード／ゲームパッドと併用でき、状態チェック（対戦中・猶予の対象側か等）も
+       既存仕様と揃う。特に役演出中は battleKeyAct／endlessKeyAct が bufferInput へ回し、
+       bufferInput が演出中の入力をバッファにも入れず捨てるので、マウス入力も
+       演出中は受け付けない（既存仕様をそのまま適用）。
+       ポーズボタン等の UI の上では動作させない：ボタン／リンク／入力欄／
+       オーバーレイ内を指しているイベントは対象外にし、そちらの本来のクリックを優先する。
+       （ポーズ中は NAV.ctx が "pause" 等のメニュー文脈になり、かつ G.paused でも弾く）
+       キーコンフィグの割り当て待ち受け中（CAPTURE）は、対戦側の動作より先に受けて
+       割り当てに回し、その mousedown に続く click が UI を誤って押さないよう1回だけ止める */
+    function mouseStageVisible(){
+      var s = document.getElementById("stage"), se = document.getElementById("stage-e");
+      return !!((s && s.style.display === "block") || (se && se.style.display === "block"));
+    }
+    function mouseUiTarget(e){
+      var t = e && e.target;
+      if (!t || !t.closest) return false;
+      return !!t.closest("button, a, input, select, textarea, label, .overlay");
+    }
+    function mouseInBattle(){
+      return !G.paused && !CAPTURE && !isMenuCtx() && (NAV.ctx === "battle" || NAV.ctx === "endless");
+    }
+    function doMouseAct(act){
+      if (!act) return;
+      if (NAV.ctx === "endless") endlessKeyAct(act);
+      else if (NAV.ctx === "battle") battleKeyAct(act);
+    }
+    // ソフトドロップをマウスに割り当てた場合の「離したら止める」管理
+    var mouseSoftHeld = false, mouseSoftTimer = null;
+    function releaseMouseSoft(){
+      if (mouseSoftTimer){ clearTimeout(mouseSoftTimer); mouseSoftTimer = null; }
+      if (!mouseSoftHeld) return;
+      mouseSoftHeld = false;
+      KB.soft = false; P.soft = PAD.softHeld; E.soft = PAD.softHeld;
+    }
+    function mouseCodeForButton(b){
+      return b === 0 ? "MouseLeft" : b === 1 ? "MouseMiddle" : b === 2 ? "MouseRight" : null;
+    }
+    var mouseClickGuard = false;
+    document.addEventListener("click", function(e){
+      if (mouseClickGuard){ mouseClickGuard = false; e.stopPropagation(); e.preventDefault(); }
+    }, true);
+    document.addEventListener("mousedown", function(e){
+      if (CAPTURE){
+        var cc = mouseCodeForButton(e.button);
+        // 左クリックの割り当てだけ、続く click が UI を誤って押さないよう止める
+        // （右／中クリックでは click イベント自体が発生しないのでガードは不要）
+        if (cc){ if (e.button === 0) mouseClickGuard = true; assignMouse(CAPTURE.action, cc); e.preventDefault(); }
+        return;
+      }
+      if (!mouseInBattle() || mouseUiTarget(e)) return;
+      var code = mouseCodeForButton(e.button);
+      if (!code) return;
+      var act = SETTINGS.mouse[code];
+      if (!act) return;
+      if (act === "soft") mouseSoftHeld = true;
+      doMouseAct(act);
+      e.preventDefault();
+    });
+    document.addEventListener("mouseup", function(){ releaseMouseSoft(); });
+    // 右クリックのコンテキストメニューは、対戦／エンドレス画面が表示されている間
+    // （ポーズのオーバーレイが出ている間も含め）と、キーコンフィグの割り当て待ち受け中は出さない
+    document.addEventListener("contextmenu", function(e){
+      if (CAPTURE || mouseStageVisible()) e.preventDefault();
+    });
+    // ホイール：1ノッチで何度も発火する高解像度ホイール／トラックパッドでは、
+    // 前回の動作から少し間を空けた分だけを1回として数える（暴走防止）
+    var lastWheelAt = 0;
+    document.addEventListener("wheel", function(e){
+      if (CAPTURE){
+        if (e.deltaY){ assignMouse(CAPTURE.action, e.deltaY < 0 ? "WheelUp" : "WheelDown"); e.preventDefault(); }
+        return;
+      }
+      if (!mouseInBattle() || mouseUiTarget(e)) return;
+      if (!e.deltaY) return;
+      var now = performance.now();
+      if (now - lastWheelAt < 140) { e.preventDefault(); return; }
+      lastWheelAt = now;
+      var act = SETTINGS.mouse[e.deltaY < 0 ? "WheelUp" : "WheelDown"];
+      if (act === "soft"){
+        mouseSoftHeld = true;
+        doMouseAct(act);
+        if (mouseSoftTimer) clearTimeout(mouseSoftTimer);
+        mouseSoftTimer = setTimeout(releaseMouseSoft, 250); // ホイールには「離す」がないので短時間だけ効かせる
+      } else doMouseAct(act);
+      e.preventDefault();
+    }, {passive:false});
     document.getElementById("btn-start").addEventListener("click", openDiffModal);
     document.getElementById("diff-cancel").addEventListener("click", closeDiffModal);
     document.getElementById("btn-endless").addEventListener("click", startEndless);
@@ -7718,6 +7837,7 @@
     ACTIONS.forEach(function(a, i){
       document.getElementById("set-kb-" + i).addEventListener("click", function(){ startCapture("kb", a, "set-kb-" + i); });
       document.getElementById("set-pad-" + i).addEventListener("click", function(){ startCapture("pad", a, "set-pad-" + i); });
+      document.getElementById("set-mouse-" + i).addEventListener("click", function(){ startCapture("mouse", a, "set-mouse-" + i); });
     });
     /* 選択系の行：クリック／決定でも次の値へ進める（キーボード／パッドの左右切替と同じ反映・保存） */
     bindChoiceRow("set-color-row", "colorScheme");
@@ -7742,10 +7862,11 @@
     document.getElementById("set-reset").addEventListener("click", function(){
       SETTINGS.keys = Object.assign({}, DEFAULT_KEYS);
       SETTINGS.pad = Object.assign({}, DEFAULT_PAD);
+      SETTINGS.mouse = Object.assign({}, DEFAULT_MOUSE);
       CAPTURE = null;
       saveSettings();
       updateSettingsUI();
-      setHint("キーとパッドの割り当てをデフォルトに戻しました");
+      setHint("キー・パッド・マウスの割り当てをデフォルトに戻しました");
       NAV.id = "set-reset"; navApply();
     });
     document.getElementById("set-back").addEventListener("click", closeSettings);
