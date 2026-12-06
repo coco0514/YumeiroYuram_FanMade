@@ -15,9 +15,14 @@
         --pink:#ff8fb5; --pink-deep:#f76d9b; --pink-soft:#ffe3ee;
         --sky:#aee3ff; --lav:#cfc2ff; --mint:#b9ecd2; --cream:#fffafc;
         --ink:#5a4763; --ink-soft:#8a7595;
-        --c0:#ff5d78; --c1:#ffc61a; --c2:#078a4e; --c3:#3d8bff; --c4:#a7adba;
-        --c0l:#ffc2cd; --c1l:#fff2a8; --c2l:#7fd6a4; --c3l:#bfe0ff; --c4l:#e6e9ef;
-        --c0d:#d63a55; --c1d:#d99a00; --c2d:#055c33; --c3d:#1f63c9; --c4d:#7d8494;
+        --c0:#ff5d78; --c1:#ffc61a; --c2:#078a4e; --c3:#3d8bff; --c4:#30343a;
+        --c0l:#ffc2cd; --c1l:#fff2a8; --c2l:#7fd6a4; --c3l:#bfe0ff; --c4l:#767c86;
+        --c0d:#d63a55; --c1d:#d99a00; --c2d:#055c33; --c3d:#1f63c9; --c4d:#14161a;
+        /* ネオン形状専用の色補正済み変数（applyColorScheme が配色から色相ベースで算出して差し替える。
+           起動直後の初期値は標準配色の補正値） */
+        --n0:#ff487b; --n1:#ffb312; --n2:#04a250; --n3:#3d8bff;
+        --n0l:#ffb8cb; --n1l:#ffe55c; --n2l:#40de8d; --n3l:#bfe0ff;
+        --n0d:#d12657; --n1d:#d58c00; --n2d:#046436; --n3d:#1f63c9;
         --frame-p:#f76d9b; --frame-c:#9a7fe8; --frame-light:#ff9ec4; --frame-mid:#c2497c; --frame-deep:#a83a63;
         --cell:min(38px, 5.4vh, calc((100vw - 190px)/12));
       }
@@ -215,6 +220,131 @@
       .dot.c2{ background:radial-gradient(circle at 34% 30%, var(--c2l), var(--c2) 62%, var(--c2d)); }
       .dot.c3{ background:radial-gradient(circle at 34% 30%, var(--c3l), var(--c3) 62%, var(--c3d)); }
       .dot.c4{ background:radial-gradient(circle at 34% 30%, var(--c4l), var(--c4) 62%, var(--c4d)); }
+      /* 形状の描画用：各色の l／m／d を要素ごとの変数として持たせ、スタイル側は色に依存せず書けるようにする */
+      .gem.c0,.dot.c0{ --pl:var(--c0l); --pm:var(--c0); --pd:var(--c0d); }
+      .gem.c1,.dot.c1{ --pl:var(--c1l); --pm:var(--c1); --pd:var(--c1d); }
+      .gem.c2,.dot.c2{ --pl:var(--c2l); --pm:var(--c2); --pd:var(--c2d); }
+      .gem.c3,.dot.c3{ --pl:var(--c3l); --pm:var(--c3); --pd:var(--c3d); }
+      .gem.c4,.dot.c4{ --pl:var(--c4l); --pm:var(--c4); --pd:var(--c4d); }
+      /* ===== 形状（描き方）：配色とは独立した設定。ここでは形と質感だけを決め、
+         色は常に選択中の配色の CSS変数（--pl／--pm／--pd）から取る ===== */
+      /* ===== 宝石：正八角形の本格カット。大きなカット面のベタ段差＋中央のテーブル面で描き、
+         白い点のグリントには頼らない（静止したカット面そのもので宝石らしく見せる） ===== */
+      body[data-shape="jewel"] .gem:not(.shape), body[data-shape="jewel"] .dot{
+        border-radius:0;
+        clip-path:polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%);
+        background-image:
+          linear-gradient(115deg, rgba(255,255,255,0) 52%, rgba(255,255,255,.30) 52%, rgba(255,255,255,.30) 63%, rgba(0,0,0,.14) 63%, rgba(0,0,0,.14) 76%, rgba(0,0,0,0) 76%),
+          linear-gradient(155deg, var(--pl) 0, var(--pl) 27%, var(--pm) 27%, var(--pm) 58%, var(--pd) 58%, var(--pd) 100%),
+          linear-gradient(35deg, rgba(0,0,0,.20) 0, rgba(0,0,0,0) 30%, rgba(0,0,0,0) 72%, rgba(255,255,255,.20) 100%);
+      }
+      /* テーブル面（上面の平らなカット面）：中央に大きめの八角形を明るく置き、輪郭で面の境目をはっきりさせる */
+      body[data-shape="jewel"] .gem:not(.shape)::after{
+        width:46%; height:46%; left:27%; top:24%; border-radius:0; transform:none;
+        background:linear-gradient(140deg, rgba(255,255,255,.62), rgba(255,255,255,.20) 70%);
+        box-shadow:inset 0 0 0 2px rgba(255,255,255,.45), inset 0 0 0 3px rgba(20,8,40,.18);
+        clip-path:polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%);
+      }
+      body[data-shape="jewel"] .gem.c4::after{ display:none; }
+      /* ===== ネオン：玉は「輪だけのネオン管」。中は暗く空け、中央の光（点）は置かない。
+         管は太くし、色は淡い L ではなく彩度の高い本体色（--pm）を主役にする（淡色同士だと緑と黄が寄って見えるため）。
+         色の補正は「何番目の色か」ではなく色相で決める（applyColorScheme が neonAdjustColor で算出し、
+         --n0〜--n3 の変数として置く）。番号決め打ちの補正は、夕焼けのローズ（色2）に緑を混ぜて
+         灰色に濁らせる事故があったため廃止した。ピンク系は鮮やかなピンクへ彩度を上げ、
+         黄はアンバー寄り、緑はエメラルド寄り、暗い色は鋼色へ持ち上げる。
+         ゴミ（c4）は補正せず、どの形状でも黒に近い灰色のままにする ===== */
+      body[data-shape="neon"] .gem.c0, body[data-shape="neon"] .dot.c0{ --pl:var(--n0l); --pm:var(--n0); --pd:var(--n0d); }
+      body[data-shape="neon"] .gem.c1, body[data-shape="neon"] .dot.c1{ --pl:var(--n1l); --pm:var(--n1); --pd:var(--n1d); }
+      body[data-shape="neon"] .gem.c2, body[data-shape="neon"] .dot.c2{ --pl:var(--n2l); --pm:var(--n2); --pd:var(--n2d); }
+      body[data-shape="neon"] .gem.c3, body[data-shape="neon"] .dot.c3{ --pl:var(--n3l); --pm:var(--n3); --pd:var(--n3d); }
+      body[data-shape="neon"] .gem:not(.shape){
+        background:radial-gradient(circle at 50% 50%, rgba(10,6,26,.96) 0, rgba(10,6,26,.96) 30%, var(--pd) 52%, var(--pl) 66%, var(--pm) 84%, var(--pd) 100%);
+        border:6px solid var(--pm);
+        box-shadow:inset 0 0 12px 3px var(--pm), 0 0 18px 5px var(--pm), 0 2px 4px rgba(20,8,40,.35);
+        animation:neonPulse 4.6s ease-in-out infinite alternate;
+      }
+      /* 中央の光は不要：玉の ::after（ツヤ／中心点）はネオンでは完全に消す */
+      body[data-shape="neon"] .gem:not(.shape)::after{ display:none; }
+      body[data-shape="neon"] .dot{
+        background:radial-gradient(circle at 50% 50%, rgba(10,6,26,.96) 0, rgba(10,6,26,.96) 26%, var(--pd) 50%, var(--pl) 64%, var(--pm) 84%, var(--pd) 100%);
+        border:4.5px solid var(--pm);
+        box-shadow:inset 0 0 7px 2px var(--pm), 0 0 12px 3px var(--pm);
+        animation:neonPulse 4.6s ease-in-out infinite alternate;
+      }
+      body[data-shape="neon"] .b-grid .cell:nth-child(3n) .gem:not(.shape),
+      body[data-shape="neon"] .next-pair:nth-child(2n) .dot{ animation-delay:-1.6s; }
+      body[data-shape="neon"] .b-grid .cell:nth-child(4n+1) .gem:not(.shape),
+      body[data-shape="neon"] .next-pair:nth-child(3n) .dot{ animation-delay:-3.1s; }
+      @keyframes neonPulse{ from{ filter:brightness(.94); } to{ filter:brightness(1.18); } }
+      /* ===== ドット絵：本質は「丸」ではなく解像度の低さ。粗いピクセルグリッドで描いた表現に統一する。
+         玉は低解像度のピクセル円：輪郭は滑らかな円ではなく、グリッドの段差がそのまま出る
+         階段状の多角形（clip-path）で切り抜く。陰影も滑らかなグラデーションにはせず、
+         上＝明／中＝本体／下＝暗のベタ段差の帯で付け、ツヤは丸ではなく四角いピクセル1個で置く。
+         輪郭はピクセル絵の輪郭線として黒で縁取る：本体を黒で塗り、内側の色面（::before）を
+         輪郭の太さ分だけ小さく同じ階段状多角形で重ねることで、黒い縁が一周残る。
+         影は輪郭（段差）に沿う drop-shadow で落とす（box-shadow は clip-path で切れるため） ===== */
+      body[data-shape="pixel"] .gem:not(.shape), body[data-shape="pixel"] .dot{
+        border-radius:0;
+        clip-path:polygon(36% 0, 64% 0, 64% 9%, 82% 9%, 82% 18%, 91% 18%, 91% 27%, 100% 27%, 100% 73%, 91% 73%, 91% 82%, 82% 82%, 82% 91%, 64% 91%, 64% 100%, 36% 100%, 36% 91%, 18% 91%, 18% 82%, 9% 82%, 9% 73%, 0 73%, 0 27%, 9% 27%, 9% 18%, 18% 18%, 18% 9%, 36% 9%);
+        background-color:#000;
+        background-image:none;
+        box-shadow:none;
+        filter:drop-shadow(0 2px 2px rgba(20,8,40,.3));
+      }
+      body[data-shape="pixel"] .dot{ position:relative; }
+      body[data-shape="pixel"] .bd-screen .dot, body[data-shape="pixel"] .ed-screen .dot{ position:absolute; }
+      body[data-shape="pixel"] .gem:not(.shape)::before, body[data-shape="pixel"] .dot::before{
+        content:""; position:absolute;
+        clip-path:polygon(36% 0, 64% 0, 64% 9%, 82% 9%, 82% 18%, 91% 18%, 91% 27%, 100% 27%, 100% 73%, 91% 73%, 91% 82%, 82% 82%, 82% 91%, 64% 91%, 64% 100%, 36% 100%, 36% 91%, 18% 91%, 18% 82%, 9% 82%, 9% 73%, 0 73%, 0 27%, 9% 27%, 9% 18%, 18% 18%, 18% 9%, 36% 9%);
+        background-color:var(--pm);
+        background-image:linear-gradient(180deg, var(--pl) 0, var(--pl) 18%, var(--pm) 18%, var(--pm) 73%, var(--pd) 73%, var(--pd) 100%);
+      }
+      body[data-shape="pixel"] .gem:not(.shape)::before{ inset:3px; }
+      body[data-shape="pixel"] .dot::before{ inset:2px; }
+      body[data-shape="pixel"] .gem:not(.shape)::after{ width:16%; height:16%; left:28%; top:19%; border-radius:0; background:rgba(255,255,255,.6); transform:none; }
+      body[data-shape="pixel"] .gem.c4::after{ display:block; }
+      /* ===== もこもこ：玉は球体（円・卵形）から離れ、「雲の輪郭」で描く。
+         シルエットは、同じ大きさの丸4つを2×2に並べた合体の外側の輪郭だけを残した形
+         （綿花の房のような輪郭）：4つの円の外周の弧が連なり、円同士が交わる所に
+         浅いくぼみが4つできる。内側に円同士の縁や分かれ目の線は描かず、
+         外周は一本の輪郭（clip-path の多角形は各円の弧を等分して計算した点列）として描く。
+         中は柔らかい明暗のむら（綿の凹凸）だけを重ねる。発光／ハローは付けない。
+         影は輪郭に沿う drop-shadow で落とす（box-shadow は clip-path で切り取られるため）。
+         輪郭自体がゆっくり形を変えて呼吸する（2つの輪郭は頂点数を揃えて補間できるようにしてある。
+         呼吸側は円の重なりを少し浅くした同じ作りの輪郭） ===== */
+      body[data-shape="moko"] .gem:not(.shape), body[data-shape="moko"] .dot{
+        border-radius:0;
+        clip-path:polygon(50% 7.5%, 59.4% 4.4%, 69.3% 4.4%, 78.7% 7.4%, 86.8% 13.2%, 92.6% 21.3%, 95.6% 30.7%, 95.6% 40.6%, 92.5% 50%, 95.6% 59.4%, 95.6% 69.3%, 92.6% 78.7%, 86.8% 86.8%, 78.7% 92.6%, 69.3% 95.6%, 59.4% 95.6%, 50% 92.5%, 40.6% 95.6%, 30.7% 95.6%, 21.3% 92.6%, 13.2% 86.8%, 7.4% 78.7%, 4.4% 69.3%, 4.4% 59.4%, 7.5% 50%, 4.4% 40.6%, 4.4% 30.7%, 7.4% 21.3%, 13.2% 13.2%, 21.3% 7.4%, 30.7% 4.4%, 40.6% 4.4%);
+        background-image:
+          radial-gradient(circle at 34% 22%, rgba(255,255,255,.72) 0, rgba(255,255,255,0) 52%),
+          radial-gradient(circle at 72% 30%, rgba(255,255,255,.30) 0, rgba(255,255,255,0) 42%),
+          radial-gradient(circle at 24% 74%, rgba(255,255,255,.16) 0, rgba(255,255,255,0) 40%),
+          radial-gradient(circle at 68% 82%, rgba(70,25,60,.16) 0, rgba(70,25,60,0) 52%),
+          radial-gradient(circle at 50% 44%, var(--pl), var(--pm) 58%, var(--pd));
+        box-shadow:none;
+        filter:drop-shadow(0 2px 3px rgba(20,8,40,.28));
+        animation:mokoMorph 7.4s ease-in-out infinite alternate;
+      }
+      body[data-shape="moko"] .gem:not(.shape)::before,
+      body[data-shape="moko"] .gem:not(.shape)::after{ display:none; }
+      body[data-shape="moko"] .b-grid .cell:nth-child(3n) .gem:not(.shape),
+      body[data-shape="moko"] .next-pair:nth-child(2n) .dot{ animation-delay:-2.4s; }
+      body[data-shape="moko"] .b-grid .cell:nth-child(4n+1) .gem:not(.shape),
+      body[data-shape="moko"] .next-pair:nth-child(3n) .dot{ animation-delay:-4.9s; }
+      @keyframes mokoMorph{
+        from{ clip-path:polygon(50% 7.5%, 59.4% 4.4%, 69.3% 4.4%, 78.7% 7.4%, 86.8% 13.2%, 92.6% 21.3%, 95.6% 30.7%, 95.6% 40.6%, 92.5% 50%, 95.6% 59.4%, 95.6% 69.3%, 92.6% 78.7%, 86.8% 86.8%, 78.7% 92.6%, 69.3% 95.6%, 59.4% 95.6%, 50% 92.5%, 40.6% 95.6%, 30.7% 95.6%, 21.3% 92.6%, 13.2% 86.8%, 7.4% 78.7%, 4.4% 69.3%, 4.4% 59.4%, 7.5% 50%, 4.4% 40.6%, 4.4% 30.7%, 7.4% 21.3%, 13.2% 13.2%, 21.3% 7.4%, 30.7% 4.4%, 40.6% 4.4%); transform:scale(1); }
+        to{ clip-path:polygon(50% 7%, 59.4% 4.3%, 69.3% 4.5%, 78.6% 7.7%, 86.5% 13.5%, 92.3% 21.4%, 95.5% 30.7%, 95.7% 40.6%, 93% 50%, 95.7% 59.4%, 95.5% 69.3%, 92.3% 78.6%, 86.5% 86.5%, 78.6% 92.3%, 69.3% 95.5%, 59.4% 95.7%, 50% 93%, 40.6% 95.7%, 30.7% 95.5%, 21.4% 92.3%, 13.5% 86.5%, 7.7% 78.6%, 4.5% 69.3%, 4.3% 59.4%, 7% 50%, 4.3% 40.6%, 4.5% 30.7%, 7.7% 21.4%, 13.5% 13.5%, 21.4% 7.7%, 30.7% 4.5%, 40.6% 4.3%); transform:scale(1.03); }
+      }
+      /* 設定サンプル／実績プレビュー用の形クラス（色は JS が付ける） */
+      .psh-jewel{ border-radius:0 !important; clip-path:polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%); }
+      .psh-pixel{ border-radius:0 !important; position:relative; clip-path:polygon(36% 0, 64% 0, 64% 9%, 82% 9%, 82% 18%, 91% 18%, 91% 27%, 100% 27%, 100% 73%, 91% 73%, 91% 82%, 82% 82%, 82% 91%, 64% 91%, 64% 100%, 36% 100%, 36% 91%, 18% 91%, 18% 82%, 9% 82%, 9% 73%, 0 73%, 0 27%, 9% 27%, 9% 18%, 18% 18%, 18% 9%, 36% 9%); }
+      .psh-pixel::before{ content:""; position:absolute; inset:2px; clip-path:polygon(36% 0, 64% 0, 64% 9%, 82% 9%, 82% 18%, 91% 18%, 91% 27%, 100% 27%, 100% 73%, 91% 73%, 91% 82%, 82% 82%, 82% 91%, 64% 91%, 64% 100%, 36% 100%, 36% 91%, 18% 91%, 18% 82%, 9% 82%, 9% 73%, 0 73%, 0 27%, 9% 27%, 9% 18%, 18% 18%, 18% 9%, 36% 9%); background-image:var(--pfill, none); }
+      .psh-pixel::after{ border-radius:0 !important; background:rgba(255,255,255,.6) !important; width:16% !important; height:16% !important; left:28% !important; top:19% !important; transform:none !important; }
+      .psh-moko{ border-radius:0 !important; clip-path:polygon(50% 7.5%, 59.4% 4.4%, 69.3% 4.4%, 78.7% 7.4%, 86.8% 13.2%, 92.6% 21.3%, 95.6% 30.7%, 95.6% 40.6%, 92.5% 50%, 95.6% 59.4%, 95.6% 69.3%, 92.6% 78.7%, 86.8% 86.8%, 78.7% 92.6%, 69.3% 95.6%, 59.4% 95.6%, 50% 92.5%, 40.6% 95.6%, 30.7% 95.6%, 21.3% 92.6%, 13.2% 86.8%, 7.4% 78.7%, 4.4% 69.3%, 4.4% 59.4%, 7.5% 50%, 4.4% 40.6%, 4.4% 30.7%, 7.4% 21.3%, 13.2% 13.2%, 21.3% 7.4%, 30.7% 4.4%, 40.6% 4.4%); }
+      @media (prefers-reduced-motion: reduce){
+        body[data-shape="neon"] .gem:not(.shape), body[data-shape="neon"] .dot,
+        body[data-shape="moko"] .gem:not(.shape), body[data-shape="moko"] .dot{ animation:none; }
+      }
       .cell .gem.shape{ box-shadow:inset -2px -3px 5px rgba(0,0,0,.16), inset 2px 3px 5px rgba(255,255,255,.24), 0 0 0 2px #fff, 0 0 9px 2px rgba(255,205,80,.85); }
       /* 対戦／エンドレス盤面（.b-grid）の図形には上記の金色グローは付けない（図形側を光らせる演出はしない） */
       .b-grid .gem.shape{ box-shadow:none; }
@@ -366,11 +496,36 @@
       .ach-name{ font-weight:800; font-size:14.5px; }
       .ach-reward{ font-size:11.5px; font-weight:700; color:#b03a68; text-align:right; }
       .ach-cond{ font-size:11.5px; color:var(--ink-soft); margin-top:1px; line-height:1.45; }
+      /* 進捗表示：未解除の積み上げ系実績だけに、条件文のすぐ下へ控えめに出す */
+      .ach-prog{ font-size:11.5px; font-weight:700; color:#7a5f9e; margin-top:2px; line-height:1.45; font-variant-numeric:tabular-nums; }
+      /* 隠し実績ウィンドウへのボタン（全実績解除時のみ実績ウィンドウ内に出す） */
+      .ach-hidden-open-row{ display:none; justify-content:center; margin-top:12px; flex:none; }
+      .ach-hidden-open-row.show{ display:flex; }
+      #btn-hachieve-open{ background:linear-gradient(180deg,#ffd968,#f0a500); box-shadow:0 4px 0 #b97f06, 0 8px 18px rgba(160,100,0,.30); font-size:15.5px; padding:9px 26px; }
+      /* 隠し実績ウィンドウ：名前と「？？？」だけを並べる専用シート（実績ウィンドウの上に重ねる） */
+      #ov-hachieve{ z-index:26; }
+      .card.hachieve-card{ display:flex; flex-direction:column; width:min(94vw, 680px); max-width:680px; max-height:92vh; max-height:92dvh; background:linear-gradient(180deg,#fffdf5,#fff6da); border:3px solid #e8b93c; }
+      .hachieve-note{ text-align:center; font-size:12.5px; font-weight:700; color:#a86e00; margin:0 0 10px; flex:none; }
+      .hachieve-card .ach-scroll{ background:#fffdf8; border-color:#ecd28a; }
+      .hach-item{ display:flex; align-items:center; gap:14px; border:2px solid #e9d9a8; border-radius:12px; padding:9px 12px; background:#fff; }
+      .hach-item.got{ border-color:#f0b429; background:#fffbe9; }
+      .hach-item.dim{ opacity:.66; }
+      .hach-item .ach-mark{ color:#d8c6d4; }
+      .hach-item.got .ach-mark{ color:#f0a500; }
+      .hach-reward{ flex:none; font-size:12.5px; font-weight:800; color:#a86e00; letter-spacing:.08em; }
+      /* 隠しコマンド発動時の小さな確認表示（コマンド自体の案内は画面に出さない） */
+      #kaihou-toast{ position:fixed; left:50%; bottom:28px; transform:translate(-50%,8px); z-index:60; background:rgba(43,23,84,.92); color:#fff; font-size:13.5px; font-weight:800; letter-spacing:.04em; padding:8px 18px; border-radius:999px; box-shadow:0 6px 18px rgba(20,8,40,.35); opacity:0; pointer-events:none; transition:opacity .25s ease, transform .25s ease; white-space:nowrap; }
+      #kaihou-toast.show{ opacity:1; transform:translate(-50%,0); }
+      @media (prefers-reduced-motion: reduce){ #kaihou-toast{ transition:none; } }
       /* 報酬プレビュー：見た目のある報酬は実物の小さなサンプルを並べる（効果音セットだけは見た目が無いので出さない） */
       .ach-previews{ display:flex; align-items:center; gap:9px; flex-wrap:wrap; justify-content:flex-end; }
       .ach-prev{ display:inline-flex; align-items:center; }
       .ach-prev-dots{ gap:3px; }
       .ach-prev-dot{ width:15px; height:15px; border-radius:50%; flex:none; box-shadow:inset -2px -3px 4px rgba(0,0,0,.16), inset 2px 3px 4px rgba(255,255,255,.15), 0 1px 2px rgba(20,8,40,.25); }
+      /* 形状の報酬プレビュー：図形（ブロック）1マス分の見本タイル。塗り方は JS が形状ごとに付ける */
+      .ach-prev-tile{ width:24px; height:24px; flex:none; display:inline-block; box-shadow:0 1px 3px rgba(20,8,40,.3); }
+      /* 隠し実績ウィンドウの右カラム（報酬テキスト＋プレビュー。通常実績ウィンドウと同じ並べ方） */
+      .hach-side{ flex:none; max-width:52%; display:flex; flex-direction:column; align-items:flex-end; gap:3px; }
       .ach-prev-frame{ width:32px; height:23px; border-radius:5px; border:4px solid #ccc; display:inline-block; box-shadow:0 1px 3px rgba(20,8,40,.3); }
       .ach-prev-bg{ width:40px; height:25px; border-radius:6px; display:inline-flex; align-items:center; justify-content:center; color:#ffe9a8; font-size:12px; box-shadow:inset 0 0 0 2px rgba(255,255,255,.35), 0 1px 3px rgba(20,8,40,.3); }
       .bgprev-gear{ background:linear-gradient(180deg,#2b1754,#150a2e); }
@@ -401,7 +556,8 @@
       /* 通知の行も実績ウィンドウと同じ考え方で横並びにし、1件あたりの高さを抑える */
       .ach-notify-item{ display:flex; align-items:center; justify-content:space-between; gap:10px; text-align:left; background:rgba(255,255,255,.78); border:2px solid #f6d789; border-radius:12px; padding:8px 14px; margin-bottom:8px; }
       .ach-notify-name{ flex:1 1 auto; min-width:0; font-size:17.5px; font-weight:800; color:var(--ink); }
-      .ach-notify-reward{ flex:none; max-width:52%; text-align:right; font-size:12.5px; font-weight:700; color:#b03a68; }
+      .ach-notify-side{ flex:none; max-width:52%; display:flex; flex-direction:column; align-items:flex-end; gap:3px; }
+      .ach-notify-reward{ text-align:right; font-size:12.5px; font-weight:700; color:#b03a68; }
       /* 隠し実績の解除お知らせ：通常のお知らせとは混ぜず、その後に別枠で出す。
          通常より大きく、金色基調＋光の帯の演出で豪華にする */
       #hach-notify{ position:fixed; inset:0; z-index:61; display:none; align-items:center; justify-content:center; background:rgba(26,14,2,.55); padding:16px; }
@@ -529,28 +685,77 @@
       .bg-clouds,.bg-sweetsfx,.bg-bubbles{ display:none; position:absolute; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
       body.bg-cloud .bg-clouds, body.bg-sweets .bg-sweetsfx, body.bg-deepsea .bg-bubbles{ display:block; }
       body.bg-cloud .bg-gear2, body.bg-sweets .bg-gear2, body.bg-deepsea .bg-gear2{ display:none; }
-      /* 雲のゆめ：夕方〜夜のグラデーション＋柔らかい雲のシルエットがゆっくり漂う */
+      /* 雲のゆめ：夕方〜夜のグラデーションの上に、遠景の薄い雲・手前の大きな白い雲・足元の雲海を重ね、
+         「雲の中にいる」量感にする。雲はゆっくり横へ漂いながら上下にも揺れる */
       body.bg-cloud{ background:linear-gradient(180deg,#ffd9ae 0%,#f7a58b 34%,#b76d9a 68%,#5d4480 100%); }
       body.bg-cloud.in-game{ background:linear-gradient(180deg,#241845 0%,#4b2c5c 42%,#7c4460 72%,#2c1a44 100%); }
       body.bg-cloud #stage, body.bg-cloud #stage-e{ background:radial-gradient(900px 420px at 50% 0%, rgba(255,170,140,.14), rgba(255,170,140,0) 70%); }
-      .bgc{ position:absolute; border-radius:999px; background:rgba(26,14,50,.38); filter:blur(2px); animation:clouddrift 26s ease-in-out infinite alternate; }
+      /* 上部の霞（雲の層に入っていく柔らかさ）と、下部の雲海の地（画面の下を雲で埋める） */
+      .bg-clouds::before{ content:""; position:absolute; left:0; right:0; top:0; height:200px; z-index:0;
+        background:linear-gradient(180deg, rgba(255,246,235,.42), rgba(255,246,235,0)); }
+      .bg-clouds::after{ content:""; position:absolute; left:0; right:0; bottom:-30px; height:230px; z-index:0;
+        background:
+          radial-gradient(ellipse 420px 130px at 8% 100%, rgba(255,244,238,.85), rgba(255,244,238,0) 70%),
+          radial-gradient(ellipse 520px 150px at 38% 100%, rgba(255,226,238,.8), rgba(255,226,238,0) 70%),
+          radial-gradient(ellipse 460px 140px at 68% 100%, rgba(255,244,238,.85), rgba(255,244,238,0) 70%),
+          radial-gradient(ellipse 420px 130px at 95% 100%, rgba(255,226,238,.8), rgba(255,226,238,0) 70%),
+          linear-gradient(0deg, rgba(255,238,244,.55), rgba(255,238,244,0)); }
+      .bgc{ position:absolute; z-index:1; border-radius:999px; opacity:.88;
+        background:linear-gradient(180deg, rgba(255,253,248,.97), rgba(255,205,228,.85));
+        filter:blur(2.5px); animation:cloudDrift2 30s ease-in-out infinite alternate; }
       .bgc::before,.bgc::after{ content:""; position:absolute; border-radius:50%; background:inherit; }
       .bgc::before{ width:46%; height:150%; left:14%; top:-62%; }
       .bgc::after{ width:30%; height:112%; right:13%; top:-42%; }
-      .bgc.light{ background:rgba(255,176,150,.20); }
-      @keyframes clouddrift{ from{ margin-left:-26px; } to{ margin-left:38px; } }
-      /* お菓子：パステル調の地に、キャンディやクッキーなどのモチーフのシルエットを散らす */
-      body.bg-sweets{ background:linear-gradient(180deg,#fff0f6 0%,#ffe0ec 45%,#e2f2ff 100%); }
-      body.bg-sweets.in-game{ background:linear-gradient(180deg,#46204a 0%,#5a2750 55%,#33173a 100%); }
-      body.bg-sweets #stage, body.bg-sweets #stage-e{ background:radial-gradient(900px 420px at 50% 0%, rgba(255,170,205,.13), rgba(255,170,205,0) 70%); }
-      .bg-sweetsfx svg{ position:absolute; opacity:.9; }
-      /* 深海：深い青緑に、泡がゆっくり上がっていく */
+      .bgc.light{ opacity:.5; }
+      .bgc.far{ opacity:.42; filter:blur(5px); }
+      .bgc.sea{ opacity:.96; filter:blur(5px); }
+      body.bg-cloud.in-game .bgc{ opacity:.6; }
+      body.bg-cloud.in-game .bgc.sea{ opacity:.8; }
+      body.bg-cloud.in-game .bgc.far{ opacity:.34; }
+      @keyframes cloudDrift2{ from{ transform:translate(-24px, 0); } to{ transform:translate(34px, -10px); } }
+      /* タイトル画面では雲レイヤーをコンテンツの後ろに置く（プロフィール表示の絶対配置はそのまま） */
+      #scr-title .bg-clouds{ z-index:0; }
+      #scr-title > *:not(.bg-clouds):not(.bg-sweetsfx):not(.bg-bubbles):not(.title-prof-wrap){ position:relative; z-index:1; }
+      /* お菓子：明るいクリーム色の地に、渦巻きキャンディ／クッキー／包みキャンディなどを散らし、
+         上の縁からはクリームが垂れる。「お菓子」と一目で分かる明るい背景にする（ゲーム中も明るいまま） */
+      body.bg-sweets{ background:linear-gradient(180deg,#fff8ec 0%,#ffe9f1 48%,#ffeef7 100%); }
+      body.bg-sweets.in-game{ background:linear-gradient(180deg,#fff6e8 0%,#ffe3ee 52%,#ffdfee 100%); }
+      body.bg-sweets #stage, body.bg-sweets #stage-e{ background:radial-gradient(900px 420px at 50% 0%, rgba(255,190,120,.20), rgba(255,190,120,0) 70%); }
+      .bg-sweetsfx svg{ position:absolute; }
+      /* 縁から垂れるクリーム（ステージ上端いっぱいに広がる帯。奥＝ピンク／手前＝白の2層） */
+      .bg-cream{ position:absolute; left:0; right:0; top:0; height:96px; pointer-events:none; }
+      .bg-cream svg{ display:block; width:100%; height:100%; }
+      .bg-cream.back{ height:118px; opacity:.75; }
+      /* 明るい背景（お菓子）のときは盤面の内側も明るい版：薄いラベンダー×白基調のチェックにする。
+         暗い背景では従来の暗い盤面に戻る。枠（フレーム色）や配置不可ゾーンの赤はそのまま */
+      body.bg-sweets .b-wrap{ background:#f6efff; }
+      body.bg-sweets .b-visual{ background:#efe8fc; }
+      body.bg-sweets .b-plain{ background-color:#e9defc;
+        background-image:linear-gradient(45deg,#ffffff 25%,transparent 25%,transparent 75%,#ffffff 75%),linear-gradient(45deg,#ffffff 25%,transparent 25%,transparent 75%,#ffffff 75%); }
+      /* 明るい盤面でも玉が沈まないよう、玉に細い輪郭と少し強めの影を足す（スタイル側で影を持つパレットはそちらが優先される） */
+      body.bg-sweets .gem{ box-shadow:inset -2px -3px 5px rgba(0,0,0,.16), inset 2px 3px 5px rgba(255,255,255,.13), 0 0 0 1.5px rgba(90,50,110,.30), 0 2px 5px rgba(80,40,90,.35); }
+      body.bg-sweets .b-grid .gem.shape{ box-shadow:none; }
+      /* 明るい地の上では、ステージ上の薄色文字を濃い色へ寄せて読みやすくする */
+      body.bg-sweets .pie-corner .pie-cap{ color:#8a4a72; text-shadow:0 1px 2px rgba(255,255,255,.8); }
+      body.bg-sweets #msg-line, body.bg-sweets #e-msg{ color:#9a5a80; }
+      body.bg-sweets .belt-label{ text-shadow:0 1px 3px rgba(13,60,110,.75); }
+      /* 深海：深い青緑に、泡がゆっくり上がっていく。揺れる海藻の層と、差し込む光の筋も重ねる */
       body.bg-deepsea{ background:linear-gradient(180deg,#0d4a5e 0%,#08384e 55%,#052635 100%); }
       body.bg-deepsea.in-game{ background:linear-gradient(180deg,#07303f 0%,#052a3a 58%,#031a26 100%); }
       body.bg-deepsea #stage, body.bg-deepsea #stage-e{ background:radial-gradient(900px 420px at 50% 0%, rgba(120,220,255,.12), rgba(120,220,255,0) 70%); }
       body.bg-deepsea .cloud{ display:none; }
       .bgb{ position:absolute; border-radius:50%; border:2px solid rgba(170,235,255,.30); background:radial-gradient(circle at 34% 30%, rgba(255,255,255,.35), rgba(255,255,255,.04) 60%); animation:bubblerise 9s linear infinite; }
       @keyframes bubblerise{ 0%{ transform:translateY(70px); opacity:0; } 14%{ opacity:.85; } 84%{ opacity:.7; } 100%{ transform:translateY(-190px); opacity:0; } }
+      /* 差し込む光の筋：上から斜めに落ちる淡い帯が、ゆっくり透けたり寄ったりする */
+      .bgray{ position:absolute; top:-12%; height:78%; pointer-events:none;
+        background:linear-gradient(180deg, rgba(170,235,255,.17), rgba(170,235,255,.05) 55%, rgba(170,235,255,0));
+        transform:skewX(-14deg); animation:raySway 9.5s ease-in-out infinite alternate; }
+      @keyframes raySway{ from{ opacity:.45; margin-left:0; } to{ opacity:1; margin-left:16px; } }
+      /* 揺れる海藻：底から生える層。根元を軸にゆっくり左右へ揺れる */
+      .bgweed{ position:absolute; bottom:-6px; pointer-events:none; transform-origin:50% 100%; animation:weedSway 8.5s ease-in-out infinite alternate; }
+      .bgweed svg{ display:block; width:100%; height:100%; }
+      @keyframes weedSway{ from{ transform:rotate(-2.3deg); } to{ transform:rotate(2.5deg); } }
+      @media (prefers-reduced-motion: reduce){ .bgray, .bgweed{ animation:none; } }
       /* 暗めのテーマではタイトル画面の文字色も合わせる */
       body.bg-cloud .logo-sub, body.bg-deepsea .logo-sub{ color:#e6dcf5; }
       body.bg-cloud .fan-note, body.bg-deepsea .fan-note{ background:rgba(20,14,44,.75); color:#ddd2f2; }
@@ -740,7 +945,7 @@
       .settings-card h3.set-sec{ display:flex; align-items:center; gap:10px; margin:10px 0 4px; font-size:13.5px; font-weight:800; color:#c2497c; letter-spacing:.07em; line-height:1.3; }
       .settings-card h3.set-sec::after{ content:""; flex:1; height:2px; border-radius:999px; background:linear-gradient(90deg,#f2b9d2,#f3d9e8 55%,rgba(243,217,232,0)); }
       .settings-card h3.set-sec:first-of-type{ margin-top:2px; }
-      /* 選択系の項目（カラーパレット／フレーム色／背景）は「1項目＝1行」。
+      /* 選択系の項目（配色／形状／フレーム色／背景）は「1項目＝1行」。
          行には項目名と現在の値だけを出し、フォーカス中に左右キー／十字キーで値を切り替える（循環）。
          行の両端の ◀ ▶ は切替可能の目印で、フォーカス中だけ少し濃くする */
       .choice-row{ display:flex; align-items:center; gap:10px; width:100%; border:2px solid #f3d9e8; background:#fff; color:var(--ink); border-radius:12px; padding:4px 12px; font-family:inherit; font-size:14px; font-weight:800; min-height:35px; margin:0 0 5px; text-align:left; cursor:pointer; }
@@ -1239,7 +1444,8 @@
           <div class="set-label">詠唱</div><button class="set-btn" id="set-kb-6"></button><button class="set-btn" id="set-pad-6"></button>
         </div>
         <h3 class="set-sec">カスタマイズ</h3>
-        <button type="button" class="choice-row" id="set-pal-row"><span class="choice-arrow" aria-hidden="true">◀</span><span class="choice-name">カラーパレット</span><span class="choice-value"><span id="set-pal-name">標準</span><span class="pal-samples" id="set-pal-samples" aria-hidden="true"></span></span><span class="choice-arrow" aria-hidden="true">▶</span></button>
+        <button type="button" class="choice-row" id="set-color-row"><span class="choice-arrow" aria-hidden="true">◀</span><span class="choice-name">配色</span><span class="choice-value"><span id="set-color-name">標準</span><span class="pal-samples" id="set-color-samples" aria-hidden="true"></span></span><span class="choice-arrow" aria-hidden="true">▶</span></button>
+        <button type="button" class="choice-row" id="set-shape-row"><span class="choice-arrow" aria-hidden="true">◀</span><span class="choice-name">形状</span><span class="choice-value"><span id="set-shape-name">通常</span><span class="pal-samples" id="set-shape-samples" aria-hidden="true"></span></span><span class="choice-arrow" aria-hidden="true">▶</span></button>
         <button type="button" class="choice-row" id="set-frame-row"><span class="choice-arrow" aria-hidden="true">◀</span><span class="choice-name">フレーム色</span><span class="choice-value"><span id="set-frame-name">ピンク</span><span class="frame-swatch" id="set-frame-swatch" aria-hidden="true"></span></span><span class="choice-arrow" aria-hidden="true">▶</span></button>
         <button type="button" class="choice-row" id="set-bg-row"><span class="choice-arrow" aria-hidden="true">◀</span><span class="choice-name">背景</span><span class="choice-value"><span id="set-bg-name">歯車とパイプ</span></span><span class="choice-arrow" aria-hidden="true">▶</span></button>
         <button type="button" class="choice-row" id="set-seset-row"><span class="choice-arrow" aria-hidden="true">◀</span><span class="choice-name">効果音セット</span><span class="choice-value"><span id="set-seset-name">標準</span></span><span class="choice-arrow" aria-hidden="true">▶</span></button>
@@ -1295,8 +1501,25 @@
         <div class="ach-scroll" id="ach-scroll" tabindex="-1">
           <div class="ach-list" id="ach-list"></div>
         </div>
+        <div class="ach-hidden-open-row" id="ach-hidden-open-row">
+          <button class="btn" id="btn-hachieve-open">✦ 隠し実績 ✦</button>
+        </div>
         <div class="btns">
           <button class="btn" id="btn-achieve-close">戻る</button>
+        </div>
+      </div>
+    </div>
+    <!-- 隠し実績ウィンドウ：通常実績（全実績制覇を除く）をすべて解除した場合のみ、実績ウィンドウから開ける。
+         表示は名前と報酬のみ（達成方法は載せない）。報酬とそのプレビューはクリア済みのものだけ表示し、未クリアは「？？？」にする -->
+    <div class="overlay" id="ov-hachieve">
+      <div class="card hachieve-card">
+        <h2>隠し実績</h2>
+        <p class="hachieve-note">報酬は達成してからのお楽しみ</p>
+        <div class="ach-scroll" id="hach-scroll" tabindex="-1">
+          <div class="ach-list" id="hach-list"></div>
+        </div>
+        <div class="btns">
+          <button class="btn" id="btn-hachieve-close">戻る</button>
         </div>
       </div>
     </div>
@@ -1392,6 +1615,9 @@
         <p class="tenkey-hint">4桁入れるか「決定」で確定します。戻る／Escでキャンセルします。</p>
       </div>
     </div>
+
+    <!-- 隠しコマンド発動時の小さな確認表示（通常は透明で見えない） -->
+    <div id="kaihou-toast" aria-live="polite"></div>
 
     <!-- オンラインマッチ：切断・エラー表示（第11段階） -->
     <div class="overlay" id="ov-netend">
@@ -3225,16 +3451,30 @@
        ・面の境界には濃色の細い線を入れ、面同士の境目をくっきり読めるようにする */
     function shapeGemStyle(g, x, y, geo){
       var cell = g[y][x], sid = cell.sid;
+      // 形状に合わせて図形の質感も変える（融合した一つの塊・内側にセル単位の線は入れない、は全形状共通）
+      var style = (typeof PAL_STYLE !== "undefined" && PAL_STYLE) ? PAL_STYLE : "round";
+      var corner = style === "moko" ? "20px" : style === "pixel" ? "0" : "2px";
       function same(nx, ny){ return nx >= 0 && nx < COLS && ny >= 0 && ny < TROWS && g[ny][nx] && g[ny][nx].sid === sid; }
       var u = same(x, y-1), dn = same(x, y+1), lf = same(x-1, y), rt = same(x+1, y);
-      var edge = "3px solid #1a0b33";
+      // 外周の輪郭は従来通り深い紺で引く（ネオンはこの後の専用分岐でボーダーごと上書きされる）。
+      // ドット絵だけは輪郭を黒にする（玉の黒縁と合わせ、ピクセル絵の輪郭線として読ませる）
+      var edge = style === "pixel" ? "3px solid #000" : "3px solid #1a0b33";
       var s = "border-top:" + (u ? "none" : edge) + ";border-bottom:" + (dn ? "none" : edge) +
               ";border-left:" + (lf ? "none" : edge) + ";border-right:" + (rt ? "none" : edge) + ";";
-      s += "border-radius:" + ((!u && !lf) ? "2px" : "0") + " " + ((!u && !rt) ? "2px" : "0") + " " +
-           ((!dn && !rt) ? "2px" : "0") + " " + ((!dn && !lf) ? "2px" : "0") + ";";
+      s += "border-radius:" + ((!u && !lf) ? corner : "0") + " " + ((!u && !rt) ? corner : "0") + " " +
+           ((!dn && !rt) ? corner : "0") + " " + ((!dn && !lf) ? corner : "0") + ";";
       // 隣のセルとの隙間を埋めて密着させる（マス目全体を1マス分ぴったりの大きさにする）
       var gap = geo.pitch - geo.cell;
       s += "left:" + (-gap / 2) + "px;top:" + (-gap / 2) + "px;width:" + geo.pitch + "px;height:" + geo.pitch + "px;";
+      if (style === "neon"){
+        /* ネオンの図形（白紙からの一設計）：管と発光はセル単位では描かない。
+           セル側は「内側の暗い塗り」だけを担い、管は fx層の SVG で図形ごとに
+           輪郭を一続きのパスとして描く（neonShapeParts）。セルに分けると角や継ぎ目で
+           管の太さ・芯の位置がずれて「直した箇所だけ浮く」ため、輪郭は必ず図形単位で引く。
+           塗りは全セル同色のベタにし、隣のセルとの境目が一切見えないようにする */
+        s += "border:none;border-radius:0;background-color:#07030f;background-image:none;box-shadow:none;";
+        return s;
+      }
       // 図形の外接範囲（縦グラデーションを図形全体で連続させるために使う）
       var minX = 99, maxX = -1, minY = 99, maxY = -1;
       for (var yy = 0; yy < TROWS; yy++) for (var xx = 0; xx < COLS; xx++){
@@ -3251,23 +3491,68 @@
       var a2 = 24 + (sid * 53) % 42;          // 交差カットの角度（24〜65°）
       var q1 = 22 + (sid * 17) % 20;          // 交差カット1本目の位置（22〜41%）
       var q2 = q1 + 32 + (sid * 11) % 16;     // 交差カット2本目の位置
-      var line = "rgba(26,11,51,.5)", line2 = "rgba(26,11,51,.38)";
       var L = "var(--c" + cell.c + "l)", M = "var(--c" + cell.c + ")", D = "var(--c" + cell.c + "d)";
-      // 主カット：斜めに3つの平らな面（明／基準／暗、すべてベタ）。境界には濃色の線を入れて面をくっきり分ける
-      var gMain = "linear-gradient(" + a1 + "deg," +
-        L + " 0," + L + " calc(" + p1 + "% - 1px)," + line + " calc(" + p1 + "% - 1px)," + line + " calc(" + p1 + "% + 1px)," +
-        M + " calc(" + p1 + "% + 1px)," + M + " calc(" + p2 + "% - 1px)," + line + " calc(" + p2 + "% - 1px)," + line + " calc(" + p2 + "% + 1px)," +
-        D + " calc(" + p2 + "% + 1px)," + D + " 100%)";
-      // 交差カット：別の角度でもう2本割り、面ごとの明るさの段差を増やす（ベタの面の重なりだけ。ツヤではない）
-      var gCross = "linear-gradient(" + a2 + "deg," +
-        "rgba(255,255,255,.13) 0,rgba(255,255,255,.13) calc(" + q1 + "% - 1px)," + line2 + " calc(" + q1 + "% - 1px)," + line2 + " calc(" + q1 + "% + 1px)," +
-        "rgba(255,255,255,0) calc(" + q1 + "% + 1px),rgba(255,255,255,0) calc(" + q2 + "% - 1px)," + line2 + " calc(" + q2 + "% - 1px)," + line2 + " calc(" + q2 + "% + 1px)," +
-        "rgba(0,0,0,.18) calc(" + q2 + "% + 1px),rgba(0,0,0,.18) 100%)";
-      s += "background-color:" + GEM_COLORS[cell.c] + ";";
-      s += "background-image:" + gCross + "," + gMain + ";";
-      s += "background-size:" + bw + "px " + bh + "px," + bw + "px " + bh + "px;";
       var pos = (-(x - minX) * geo.pitch) + "px " + (-(y - minY) * geo.pitch) + "px";
-      s += "background-position:" + pos + "," + pos + ";";
+      s += "background-color:" + GEM_COLORS[cell.c] + ";";
+      if (style === "pixel"){
+        /* ドット絵の図形：低解像度の四角で描く（丸にはしない）。各マスは角のない四角のまま
+           隣と密着して一つの塊になり、セルの格子そのものが粗い解像度として読める。
+           陰影は滑らかなグラデーションにはせず、図形全体の座標で上＝明／下＝暗の
+           ベタ段差の帯を1本ずつ引く（面の割り線・セル単位の区切りは入れない）。
+           外周の輪郭は黒の四角い縁で引く（上の edge のドット絵分岐） */
+        s += "background-color:" + M + ";" +
+             "background-image:linear-gradient(180deg," + L + " 0," + L + " 14%," + M + " 14%," + M + " 84%," + D + " 84%," + D + " 100%);" +
+             "background-size:" + bw + "px " + bh + "px;background-position:" + pos + ";" +
+             "box-shadow:none;";
+        return s;
+      }
+      var layers;
+      if (style === "jewel"){
+        // 宝石の図形：通常図形への飾り足しはやめ、宝石カットそのもので描く。
+        // 3方向から平らなファセット面を割り、面の境目にはっきりした線を入れる。
+        // 中央の白い丸（ツヤ／テーブル面の楕円）は完全に入れない：面の段差だけで宝石らしく見せる
+        var jLine = "rgba(26,11,51,.62)", jLine2 = "rgba(26,11,51,.45)";
+        var jMain = "linear-gradient(" + a1 + "deg," +
+          L + " 0," + L + " calc(" + p1 + "% - 1px)," + jLine + " calc(" + p1 + "% - 1px)," + jLine + " calc(" + p1 + "% + 1px)," +
+          M + " calc(" + p1 + "% + 1px)," + M + " calc(" + p2 + "% - 1px)," + jLine + " calc(" + p2 + "% - 1px)," + jLine + " calc(" + p2 + "% + 1px)," +
+          D + " calc(" + p2 + "% + 1px)," + D + " 100%)";
+        var jCross = "linear-gradient(" + a2 + "deg," +
+          "rgba(255,255,255,.26) 0,rgba(255,255,255,.26) calc(" + q1 + "% - 1px)," + jLine2 + " calc(" + q1 + "% - 1px)," + jLine2 + " calc(" + q1 + "% + 1px)," +
+          "rgba(255,255,255,0) calc(" + q1 + "% + 1px),rgba(255,255,255,0) calc(" + q2 + "% - 1px)," + jLine2 + " calc(" + q2 + "% - 1px)," + jLine2 + " calc(" + q2 + "% + 1px)," +
+          "rgba(0,0,0,.30) calc(" + q2 + "% + 1px),rgba(0,0,0,.30) 100%)";
+        // 第3の方向：細いファセットの稜線（明るい線と暗い線）だけを薄く重ね、カット面の数を増やす
+        var a3 = 62 + (sid * 29) % 48;
+        var jFacet = "linear-gradient(" + a3 + "deg," +
+          "rgba(255,255,255,0) 0,rgba(255,255,255,0) 17%,rgba(255,255,255,.30) 17%,rgba(255,255,255,.30) 19%,rgba(255,255,255,0) 19%,rgba(255,255,255,0) 45%," +
+          "rgba(0,0,0,.20) 45%,rgba(0,0,0,.20) 47%,rgba(0,0,0,0) 47%,rgba(0,0,0,0) 72%,rgba(255,255,255,.20) 72%,rgba(255,255,255,.20) 74%,rgba(255,255,255,0) 74%)";
+        layers = [jFacet, jCross, jMain];
+      } else if (style === "moko"){
+        // もこもこの図形：玉と同じ質感で統一する。面の割り線・発光は一切なし。
+        // 雲・綿の凹凸のような柔らかい明暗のむら（複数のぼんやりした丸い陰影）を図形全体の座標で重ね、
+        // 下側へ落ちる影で厚みを出す。輪郭は外周の角を大きく丸め、一つの柔らかい塊として読めるようにする
+        layers = [
+          "radial-gradient(circle at 30% 14%, rgba(255,255,255,.55) 0, rgba(255,255,255,0) 46%)",
+          "radial-gradient(circle at 74% 30%, rgba(255,255,255,.22) 0, rgba(255,255,255,0) 42%)",
+          "radial-gradient(circle at 22% 76%, rgba(255,255,255,.14) 0, rgba(255,255,255,0) 40%)",
+          "radial-gradient(circle at 62% 92%, rgba(70,25,60,.20) 0, rgba(70,25,60,0) 55%)",
+          "linear-gradient(180deg," + L + " 0," + M + " 55%," + D + " 100%)"
+        ];
+      } else {
+        // 通常：従来のファセット構成（主カット＋交差カット）そのまま
+        var line = "rgba(26,11,51,.5)", line2 = "rgba(26,11,51,.38)", crossHi = .13, crossLo = .18;
+        var gMain = "linear-gradient(" + a1 + "deg," +
+          L + " 0," + L + " calc(" + p1 + "% - 1px)," + line + " calc(" + p1 + "% - 1px)," + line + " calc(" + p1 + "% + 1px)," +
+          M + " calc(" + p1 + "% + 1px)," + M + " calc(" + p2 + "% - 1px)," + line + " calc(" + p2 + "% - 1px)," + line + " calc(" + p2 + "% + 1px)," +
+          D + " calc(" + p2 + "% + 1px)," + D + " 100%)";
+        var gCross = "linear-gradient(" + a2 + "deg," +
+          "rgba(255,255,255," + crossHi + ") 0,rgba(255,255,255," + crossHi + ") calc(" + q1 + "% - 1px)," + line2 + " calc(" + q1 + "% - 1px)," + line2 + " calc(" + q1 + "% + 1px)," +
+          "rgba(255,255,255,0) calc(" + q1 + "% + 1px),rgba(255,255,255,0) calc(" + q2 + "% - 1px)," + line2 + " calc(" + q2 + "% - 1px)," + line2 + " calc(" + q2 + "% + 1px)," +
+          "rgba(0,0,0," + crossLo + ") calc(" + q2 + "% + 1px),rgba(0,0,0," + crossLo + ") 100%)";
+        layers = [gCross, gMain];
+      }
+      s += "background-image:" + layers.join(",") + ";";
+      s += "background-size:" + layers.map(function(){ return bw + "px " + bh + "px"; }).join(",") + ";";
+      s += "background-position:" + layers.map(function(){ return pos; }).join(",") + ";";
       s += "box-shadow:none;";
       return s;
     }
@@ -3303,7 +3588,7 @@
        点滅＝明るさが正弦波状に「暗くなる方向」へ滑らかに往復する（1.0⇔0.45、約1070msで2往復）。
        白い発光・2値切り替え・図形単位の角丸枠は一切使わない。
        追加の線・枠は固定様式（太い白線＋濃色の縁取り）で、対象の色に依存しない。 */
-    var GEM_COLORS = ["#ff5d78","#ffc61a","#078a4e","#3d8bff","#a7adba"];
+    var GEM_COLORS = ["#ff5d78","#ffc61a","#078a4e","#3d8bff","#30343a"];
     function fxBrightness(t){
       var ph = Math.max(0, Math.min(1, t / FX_DUR));
       return 0.725 + 0.275 * Math.cos(ph * Math.PI * 4); // t=0:1.0 → T/4:0.45 → T/2:1.0 → 3T/4:0.45 → T:1.0
@@ -3337,6 +3622,100 @@
       }
       return out;
     }
+    /* ネオンの図形（白紙からの一設計）：図形の輪郭を「ネオン管のパス」として、図形ごとに1本で引く。
+       設計はこの関数だけに統一する（セル単位の描画や継ぎ足しはしない）：
+       ・輪郭はセルの外周をたどる閉じたパスにし、管の中心線が輪郭から一定距離（INSET）だけ内側を
+         通るよう各頂点をオフセットする。角は stroke-linejoin の丸みで管らしく曲がり、
+         凸角も凹角（L字の内側の折れ）も同じ仕組みでなめらかにつながる
+       ・管の断面は、同じパスへの重ね描きだけで作る：外側へのにじみ（太く・薄く2段）→
+         管の本体色→内側の明るい帯→白熱した芯。すべてが1本の中心線を共有するので、
+         直線部でも角でも同じ管として読める
+       ・内側はセル側の暗いベタ塗り（shapeGemStyle のネオン分岐）が担い、ここでは塗らない
+       ・色は玉と同じネオン補正色（neonAdjustColor、色相ベース）を使い、配色変更にも追従する */
+    function neonShapeParts(pl, geo, blinkSet, blinkCellSet, bright){
+      var g = pl.grid, pitch = geo.pitch, plain = geo.plain;
+      var INSET = 7, TUBE = 11;
+      // sid ごとにセルを集める
+      var bySid = {};
+      for (var y = 0; y < TROWS; y++) for (var x = 0; x < COLS; x++){
+        var cell = g[y][x];
+        if (cell && cell.sid){
+          if (!bySid[cell.sid]) bySid[cell.sid] = { c:cell.c, cells:[] };
+          bySid[cell.sid].cells.push([x, y]);
+        }
+      }
+      var scheme = (typeof COLOR_SCHEMES !== "undefined" && typeof SETTINGS !== "undefined") ? COLOR_SCHEMES[SETTINGS.colorScheme] : null;
+      var out = [];
+      Object.keys(bySid).forEach(function(sidKey){
+        var info = bySid[sidKey];
+        var inSet = {};
+        info.cells.forEach(function(c){ inSet[c[0] + "," + c[1]] = 1; });
+        function has(cx, cy){ return !!inSet[cx + "," + cy]; }
+        // 外周の有向辺（図形の内側が常に右手に来る向き）を集め、始点→終点の対応でループへつなぐ
+        var next = {};
+        function edge(x1, y1, x2, y2){ next[x1 + "," + y1] = [x2, y2]; }
+        info.cells.forEach(function(c){
+          var cx = c[0], cy = c[1];
+          if (!has(cx, cy - 1)) edge(cx, cy, cx + 1, cy);           // 上辺：西→東
+          if (!has(cx + 1, cy)) edge(cx + 1, cy, cx + 1, cy + 1);   // 右辺：北→南
+          if (!has(cx, cy + 1)) edge(cx + 1, cy + 1, cx, cy + 1);   // 下辺：東→西
+          if (!has(cx - 1, cy)) edge(cx, cy + 1, cx, cy);           // 左辺：南→北
+        });
+        var seenPt = {};
+        Object.keys(next).forEach(function(sk){
+          if (seenPt[sk]) return;
+          // ループをたどって頂点列を得る
+          var pts = [], cur = sk.split(",").map(Number), guard = 0;
+          while (cur && guard++ < 64){
+            seenPt[cur[0] + "," + cur[1]] = 1;
+            pts.push(cur);
+            cur = next[cur[0] + "," + cur[1]];
+            if (cur && (cur[0] + "," + cur[1]) === sk) cur = null;
+          }
+          if (pts.length < 4) return;
+          // 直線の途中点を間引く（残るのは角の頂点だけ）
+          var corners = [];
+          for (var i = 0; i < pts.length; i++){
+            var p0 = pts[(i + pts.length - 1) % pts.length], p1 = pts[i], p2 = pts[(i + 1) % pts.length];
+            var d1 = Math.sign(p1[0] - p0[0]) + "," + Math.sign(p1[1] - p0[1]);
+            var d2 = Math.sign(p2[0] - p1[0]) + "," + Math.sign(p2[1] - p1[1]);
+            if (d1 !== d2) corners.push(p1);
+          }
+          if (corners.length < 4) return;
+          // 各頂点を内側へオフセットする：入る辺と出る辺の内向き法線の和×INSET
+          // （直角の角では、オフセットした2辺の交点がちょうどこの点になる。凸角・凹角とも同じ式）
+          function nrm(dx, dy){ return [-dy, dx]; } // 進行方向の右手＝図形の内側
+          var d = "";
+          for (var j = 0; j < corners.length; j++){
+            var q0 = corners[(j + corners.length - 1) % corners.length], q1 = corners[j], q2 = corners[(j + 1) % corners.length];
+            var e1 = [Math.sign(q1[0] - q0[0]), Math.sign(q1[1] - q0[1])];
+            var e2 = [Math.sign(q2[0] - q1[0]), Math.sign(q2[1] - q1[1])];
+            var n1 = nrm(e1[0], e1[1]), n2 = nrm(e2[0], e2[1]);
+            var ox = q1[0] * pitch + (n1[0] + n2[0]) * INSET;
+            var oy = plain + q1[1] * pitch + (n1[1] + n2[1]) * INSET;
+            d += (j === 0 ? "M " : " L ") + ox.toFixed(1) + " " + oy.toFixed(1);
+          }
+          d += " Z";
+          var base = (scheme && scheme.colors[info.c]) || { l:"#ffffff", m:"#cccccc", d:"#888888" };
+          var nc = neonAdjustColor(base);
+          var core = neonMixHex(nc.l, "#ffffff", .5);
+          var mid = neonMixHex(nc.l, nc.m, .45);
+          var common = ' d="' + d + '" fill="none" stroke-linejoin="round" stroke-linecap="round"';
+          var body =
+            "<path" + common + ' stroke="' + nc.m + '" stroke-width="26" opacity=".16"/>' +
+            "<path" + common + ' stroke="' + nc.m + '" stroke-width="17" opacity=".30"/>' +
+            "<path" + common + ' stroke="' + nc.m + '" stroke-width="' + TUBE + '"/>' +
+            "<path" + common + ' stroke="' + mid + '" stroke-width="6.5" opacity=".85"/>' +
+            "<path" + common + ' stroke="' + core + '" stroke-width="2.8"/>';
+          // 役演出の点滅は図形単位で SVG 側にかける（セル側の暗い塗りは点滅させない）
+          var blinking = !!((blinkSet && blinkSet[sidKey]) ||
+            (blinkCellSet && info.cells.some(function(c){ return blinkCellSet[c[0] + "," + c[1]]; })));
+          if (blinking) body = '<g style="filter:brightness(' + bright.toFixed(3) + ')">' + body + "</g>";
+          out.push(body);
+        });
+      });
+      return out;
+    }
     function updateFxLayer(pl, store){
       if (!store || !store.fx) return;
       var geo = store.geo || {plain:PLAIN_H, pitch:PITCH, cell:56};
@@ -3355,10 +3734,13 @@
         blinkCellSet = {};
         fx.blinkCells.forEach(function(c){ blinkCellSet[key2(c[0], c[1])] = 1; });
       }
+      var neonShapes = (typeof PAL_STYLE !== "undefined" && PAL_STYLE === "neon");
       for (var r = 0; r < VROWS; r++) for (var x = 0; x < COLS; x++){
         var gem = store.grid[r][x].firstChild;
         if (!gem || !gem.style) continue;
         var cell = pl.grid[r + HIDDEN][x];
+        // ネオンの図形セルは暗い塗り専用なので点滅させない（点滅は SVG の管側で図形単位にかける）
+        if (neonShapes && cell && cell.sid) continue;
         var on = !!((blinkSet && cell && cell.sid && blinkSet[cell.sid]) ||
                     (blinkCellSet && blinkCellSet[key2(x, r + HIDDEN)]));
         var f = on ? "brightness(" + bright.toFixed(3) + ")" : "";
@@ -3379,8 +3761,10 @@
           }
         }
       }
-      // SVG層：落下地点マーカー＋ストレートのライン＋スクエア／スプレッドの枠
+      // SVG層：ネオンの図形（管）＋落下地点マーカー＋ストレートのライン＋スクエア／スプレッドの枠。
+      // ネオンの管は他の演出より下に敷く（マーカーやラインが管の上に来るように先に入れる）
       var parts = [];
+      if (neonShapes) parts = parts.concat(neonShapeParts(pl, geo, blinkSet, blinkCellSet, bright));
       if (pl.piece){
         var cur = {};
         pieceCells(pl.piece).forEach(function(c){ cur[key2(c[0], c[1])] = 1; });
@@ -3394,9 +3778,18 @@
           // グラデーションもツヤも輪（リング）も付けない。
           // 本物の玉との区別は大きさでつける：実物の玉の直径は cell の 0.88 倍
           // （.gem の inset:6% 分）なので、ゴーストはその7割の直径（半径 cell×0.44×0.7）にし、
-          // 「小さい平らな円＝着地マーカー」と一目で分かるようにする
-          parts.push('<circle cx="' + cxp + '" cy="' + cyp + '" r="' + (geo.cell * 0.44 * 0.7).toFixed(1) +
-            '" style="fill:var(--c' + col + ')"/>');
+          // 「小さい平らなマーカー＝着地マーカー」と一目で分かるようにする
+          // ドット絵ではマーカーも同じ粗いピクセルグリッドで描く：滑らかな円ではなく、
+          // 玉のピクセル円と同じ段差の階段状多角形にする（他の形状では従来通りの円）
+          if (typeof PAL_STYLE !== "undefined" && PAL_STYLE === "pixel"){
+            var ph = geo.cell * 0.44 * 0.7;
+            var psteps = [[-.28,-1],[.28,-1],[.28,-.82],[.64,-.82],[.64,-.64],[.82,-.64],[.82,-.46],[1,-.46],[1,.46],[.82,.46],[.82,.64],[.64,.64],[.64,.82],[.28,.82],[.28,1],[-.28,1],[-.28,.82],[-.64,.82],[-.64,.64],[-.82,.64],[-.82,.46],[-1,.46],[-1,-.46],[-.82,-.46],[-.82,-.64],[-.64,-.64],[-.64,-.82],[-.28,-.82]];
+            var ppts = psteps.map(function(p){ return (cxp + p[0] * ph).toFixed(1) + "," + (cyp + p[1] * ph).toFixed(1); }).join(" ");
+            parts.push('<polygon points="' + ppts + '" style="fill:var(--c' + col + ')"/>');
+          } else {
+            parts.push('<circle cx="' + cxp + '" cy="' + cyp + '" r="' + (geo.cell * 0.44 * 0.7).toFixed(1) +
+              '" style="fill:var(--c' + col + ')"/>');
+          }
           if (vanish){
             var rr = geo.cell * 0.20 * 0.7;
             var xd = "M " + (cxp - rr).toFixed(1) + " " + (cyp - rr).toFixed(1) + " L " + (cxp + rr).toFixed(1) + " " + (cyp + rr).toFixed(1) +
@@ -3603,6 +3996,7 @@
       pollPad(ts);
       volHoldTick(ts);
       achHoldTick(ts);
+      navHoldTick(ts);
       bgmTick(ts);
       if (G.paused){ G.lastTs = ts; return; } // ポーズ中は進行・タイマー・演出をすべて止める
       var dt = Math.min(100, ts - G.lastTs); G.lastTs = ts;
@@ -3683,7 +4077,7 @@
       timeLeft:90, elapsed:0, barMax:90,
       shapes:0, yaku:0, connect:0, magicTotal:0,
       wait:null, cdT:0, lowCd:null,
-      best:{time:0, shapes:0, yaku:0, connect:0, magic:0}
+      best:{time:0, shapes:0, yaku:0, connect:0, magic:0, chants:0}
     };
     var BEST_KEY = "yumeEndlessBestV1";
     function loadBest(){
@@ -3691,8 +4085,8 @@
         var raw = localStorage.getItem(BEST_KEY);
         if (raw){
           var b = JSON.parse(raw);
-          ["time","shapes","yaku","connect","magic"].forEach(function(k){
-            if (typeof b[k] === "number" && isFinite(b[k])) EN.best[k] = b[k];
+          ["time","shapes","yaku","connect","magic","chants"].forEach(function(k){
+            if (typeof b[k] === "number" && isFinite(b[k])) EN.best[k] = Math.max(0, Math.floor(b[k]));
           });
         }
       } catch (e) { /* 保存が使えない環境では最高記録なしで続行 */ }
@@ -3739,6 +4133,8 @@
       EN.magicTotal += magicVal;
       // 実績：この挑戦での詠唱回数と、詠唱系（☆／魔法力）の判定
       EN.chants = (EN.chants || 0) + 1;
+      // 詠唱回数の自己ベストはその場で更新・保存しておく（途中でタイトルへ戻っても進捗に残るように）
+      if (EN.chants > (EN.best.chants || 0)){ EN.best.chants = EN.chants; saveBest(); }
       achOnChant(E.stars, magicVal);
       if (EN.chants >= 10) unlockAch("endless-chant10");
       if (EN.chants >= 25) unlockAch("endless-chant25");
@@ -3765,6 +4161,22 @@
       if (w){ w.classList.remove("show"); void w.offsetWidth; w.classList.add("show"); }
       renderEndless();
     }
+    /* エンドレスの挑戦を途中で終えたとき（ポーズ等からタイトルへ戻ったとき）の記録処理：
+       ゲームオーバーまで行かなくても、その時点までの経過時間・詠唱回数などを自己ベストへ
+       反映し、生存時間の実績判定もここで回す（詠唱回数のベストは詠唱のたびに保存済みだが、
+       ここで他の記録と合わせて最終確認する） */
+    function recordEndlessRun(){
+      if (G.mode !== "endless") return;
+      if (G.state === "endless-over") return; // ゲームオーバー済みは endlessGameOver が記録済み
+      if (EN.elapsed <= 0 && (EN.chants || 0) <= 0 && EN.shapes <= 0) return; // まだ何も始まっていない挑戦は記録しない
+      achEndlessSurvival(); // 180秒／300秒／600秒生存と隠し実績1800秒耐久の判定
+      var cur = { time:Math.floor(EN.elapsed), shapes:EN.shapes, yaku:EN.yaku, connect:EN.connect, magic:EN.magicTotal, chants:EN.chants || 0 };
+      var changed = false;
+      ["time","shapes","yaku","connect","magic","chants"].forEach(function(k){
+        if (cur[k] > (EN.best[k] || 0)){ EN.best[k] = cur[k]; changed = true; }
+      });
+      if (changed) saveBest();
+    }
     function endlessGameOver(){
       G.state = "endless-over";
       E.piece = null; E.pendingSpawn = false;
@@ -3774,6 +4186,8 @@
         isNew[k] = cur[k] > EN.best[k];
         if (isNew[k]) EN.best[k] = cur[k];
       });
+      // 詠唱回数の自己ベストは結果表には出さないが、実績ウィンドウの進捗表示用にここで保存する
+      if ((EN.chants || 0) > (EN.best.chants || 0)) EN.best.chants = EN.chants || 0;
       saveBest();
       var labels = { time:"タイム", shapes:"図形作成数", yaku:"役作成数", connect:"合計コネクト数", magic:"合計魔法力" };
       var rows = ["time","shapes","yaku","connect","magic"].map(function(k){
@@ -3974,6 +4388,8 @@
       setupBattleScreen();
     }
     function toTitle(){
+      // エンドレスの挑戦の途中なら、タイトルへ戻る前にその時点までの記録を残す
+      recordEndlessRun();
       // オンライン対戦中なら接続を閉じてからタイトルへ戻る
       if (typeof NET !== "undefined" && NET.active) NET.cleanup();
       G.mode = "title"; G.settlePending = false;
@@ -4477,7 +4893,7 @@
     var DEFAULT_PAD = {left:14, right:15, soft:13, hard:12, rotL:2, rotR:1, chant:3};
     var SETTINGS_KEY = "yumeSettingsV1";
     var SETTINGS = { keys:Object.assign({}, DEFAULT_KEYS), pad:Object.assign({}, DEFAULT_PAD),
-      palette:"standard", frame:"pink", bg:"gear", bgmOn:true, bgmVol:20, seOn:true, seVol:80, cpuDiff:"normal", seSet:"standard",
+      colorScheme:"standard", shape:"round", frame:"pink", bg:"gear", bgmOn:true, bgmVol:20, seOn:true, seVol:80, cpuDiff:"normal", seSet:"standard",
       profile:{ name:"プレイヤー", nameColor:"white", plateColor:"sakura", pattern:"none", title:"ゆめぐも見習い" } };
     function loadSettings(){
       try {
@@ -4487,7 +4903,18 @@
         // 保存済みのカスタム値は壊さない：既定に保存分を重ねるだけ
         if (s.keys) ACTIONS.forEach(function(a){ if (typeof s.keys[a] === "string" && s.keys[a]) SETTINGS.keys[a] = s.keys[a]; });
         if (s.pad) ACTIONS.forEach(function(a){ if (typeof s.pad[a] === "number") SETTINGS.pad[a] = s.pad[a]; });
-        if (typeof s.palette === "string" && PALETTES[s.palette]) SETTINGS.palette = s.palette;
+        // 配色（色だけ）と形状（描き方だけ）は独立した2設定。旧セーブの「カラーパレット」しか
+        // 無い場合は、旧パレットに対応する配色＋形状の組へ移行する（PALETTE_MIGRATION）。
+        // 削除済みパレット（ミルキー／キャンディ）は標準＋通常へ戻す
+        var hasColor = typeof s.colorScheme === "string" && !!COLOR_SCHEMES[s.colorScheme];
+        var hasShape = typeof s.shape === "string" && !!SHAPES[s.shape];
+        if (hasColor) SETTINGS.colorScheme = s.colorScheme;
+        if (hasShape) SETTINGS.shape = s.shape;
+        if ((!hasColor || !hasShape) && typeof s.palette === "string"){
+          var mig = PALETTE_MIGRATION[s.palette] || ["standard", "round"];
+          if (!hasColor) SETTINGS.colorScheme = mig[0];
+          if (!hasShape) SETTINGS.shape = mig[1];
+        }
         if (typeof s.frame === "string" && FRAMES[s.frame]) SETTINGS.frame = s.frame;
         if (typeof s.bg === "string" && BG_THEMES[s.bg]) SETTINGS.bg = s.bg;
         if (typeof s.bgmOn === "boolean") SETTINGS.bgmOn = s.bgmOn;
@@ -4523,7 +4950,7 @@
       { id:"yaku-hs", cat:1, name:"横ストレート", cond:"横ストレートを初めて成立させる", reward:"称号「横一文字」" },
       { id:"yaku-sq4", cat:1, name:"スクエア4", cond:"スクエア4を初めて成立させる", reward:"名札の模様「チェック」" },
       { id:"yaku-ssq4", cat:1, name:"セイムスクエア4", cond:"セイムスクエア4を初めて成立させる", reward:"名前の色「キラキラ金」" },
-      { id:"yaku-sq9", cat:1, name:"スクエア9", cond:"スクエア9を初めて成立させる", reward:"パレット「深海」" },
+      { id:"yaku-sq9", cat:1, name:"スクエア9", cond:"スクエア9を初めて成立させる", reward:"配色「深海」" },
       { id:"yaku-half", cat:1, name:"ハーフスプレッド", cond:"ハーフスプレッドを初めて成立させる", reward:"名札の色「にじ」" },
       { id:"yaku-spread", cat:1, name:"スプレッド", cond:"スプレッドを初めて成立させる", reward:"名札「ゆめいろ」" },
       { id:"yaku-all", cat:1, name:"全役制覇", cond:"全11役を成立させる", reward:"名前の色「ゆめいろグラデーション」＋称号「役づくりマスター」" },
@@ -4532,12 +4959,12 @@
       { id:"chant-15000", cat:2, name:"大魔法", cond:"魔法力15,000以上で詠唱する", reward:"フレーム色「金」" },
       { id:"chant-25000", cat:2, name:"カンスト詠唱", cond:"魔法力25,000で詠唱する", reward:"背景「お菓子」" },
       { id:"comeback", cat:2, name:"起死回生", cond:"半減詠唱でラウンドを取る", reward:"称号「起死回生」" },
-      { id:"win-weak", cat:3, name:"よわい勝利", cond:"CPU「よわい」に勝つ", reward:"パレット「キャンディ」" },
+      { id:"win-weak", cat:3, name:"よわい勝利", cond:"CPU「よわい」に勝つ", reward:"形状「もこもこ」" },
       { id:"win-normal", cat:3, name:"ふつう勝利", cond:"CPU「ふつう」に勝つ", reward:"効果音セット「ぽよん」" },
-      { id:"win-strong", cat:3, name:"つよい勝利", cond:"CPU「つよい」に勝つ", reward:"パレット「ネオン」" },
+      { id:"win-strong", cat:3, name:"つよい勝利", cond:"CPU「つよい」に勝つ", reward:"形状「ネオン」" },
       { id:"win-nightmare", cat:3, name:"あくむ勝利", cond:"CPU「あくむ」に勝つ", reward:"背景「星空」" },
       { id:"endless-play", cat:4, name:"エンドレスをプレイ", cond:"エンドレスモードで1回遊ぶ", reward:"称号「終わりがないのが「終わり」」" },
-      { id:"endless-300", cat:4, name:"180秒生存", cond:"エンドレスで1回の挑戦で180秒生き残る", reward:"パレット「夕焼け」" },
+      { id:"endless-300", cat:4, name:"180秒生存", cond:"エンドレスで1回の挑戦で180秒生き残る", reward:"配色「夕焼け」" },
       { id:"endless-600", cat:4, name:"300秒生存", cond:"エンドレスで1回の挑戦で300秒生き残る", reward:"背景「深海」" },
       { id:"endless-900", cat:4, name:"600秒生存", cond:"エンドレスで1回の挑戦で600秒生き残る", reward:"称号「暇人」" },
       { id:"endless-chant10", cat:4, name:"詠唱10回", cond:"エンドレスで1回の挑戦で10回詠唱する", reward:"効果音セット「レトロ」" },
@@ -4552,7 +4979,8 @@
     var ACH_CATS = ["入門","役","詠唱","CPU戦","エンドレス","累計・通信","特別"];
     /* 報酬アイテム → 解除に必要な実績id。ここに無いアイテムは最初から自由に使える */
     var ACH_LOCK = {
-      palette:   { candy:"win-weak", neon:"win-strong", yuuyake:"endless-300", shinkai:"yaku-sq9" },
+      colorScheme:{ yuuyake:"endless-300", shinkai:"yaku-sq9" },
+      shape:     { neon:"win-strong", moko:"win-weak" },
       frame:     { gold:"chant-15000" },
       bg:        { star:"win-nightmare", cloud:"wins-10", sweets:"chant-25000", deepsea:"endless-600" },
       seSet:     { kirakira:"chant-star10", poyon:"win-normal", retro:"endless-chant10" },
@@ -4657,9 +5085,27 @@
         row.className = "ach-notify-item";
         var nm = document.createElement("div");
         nm.className = "ach-notify-name"; nm.textContent = "✦ " + def.name;
+        var side = document.createElement("div");
+        side.className = "ach-notify-side";
         var rw = document.createElement("div");
         rw.className = "ach-notify-reward"; rw.textContent = "報酬：" + def.reward;
-        row.appendChild(nm); row.appendChild(rw);
+        side.appendChild(rw);
+        // 実績ウィンドウと同じ報酬プレビュー（色ドット／フレーム／背景／名前色／名札／称号）を添える
+        var prevs = document.createElement("div");
+        prevs.className = "ach-previews";
+        achRewardItems(def.id).forEach(function(ri){
+          var pv = achPreviewEl(ri);
+          if (pv) prevs.appendChild(pv);
+        });
+        // 「全実績制覇」は通常の対応表（ACH_LOCK）に無いため、隠し側の対応表からも引く
+        if (!prevs.childNodes.length && typeof hiddenRewardItems === "function"){
+          hiddenRewardItems(def.id).forEach(function(ri){
+            var pv2 = achPreviewEl(ri);
+            if (pv2) prevs.appendChild(pv2);
+          });
+        }
+        if (prevs.childNodes.length) side.appendChild(prevs);
+        row.appendChild(nm); row.appendChild(side);
         list.appendChild(row);
       });
       ACH_PENDING = [];
@@ -4681,12 +5127,25 @@
        通常のお知らせの「後」へ、金色基調の豪華な別枠パネルで出す（通常分とは混ぜない）。
        ファンファーレも通常より華やかな専用の fanfareGrand を鳴らす */
     var HIDDEN_PENDING = [];
+    /* 隠し実績専用の豪華ファンファーレは、解除した瞬間とお知らせパネル表示時の両方で鳴らす。
+       公式リンクのように解除とパネル表示が同じ瞬間に起きるケースでは二重に重ならないよう、
+       直前に鳴らしてから短時間は再び鳴らさない */
+    var GRAND_FANFARE_LAST = 0;
+    function playGrandFanfare(){
+      var now = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+      if (now - GRAND_FANFARE_LAST < 900) return;
+      GRAND_FANFARE_LAST = now;
+      playSE("fanfareGrand");
+    }
     function unlockHidden(id){
       var def = HIDDEN_MAP[id];
       if (!def || ACH.hidden[id]) return;
       ACH.hidden[id] = true;
       saveAch();
       HIDDEN_PENDING.push(def);
+      // 解除した瞬間に、その場で（対戦中・エンドレス中でも）豪華ファンファーレを鳴らす。
+      // お知らせパネル自体は従来通りタイトル復帰時に出す
+      playGrandFanfare();
     }
     /* 隠し実績id → その実績で解放される報酬アイテムの一覧（ACH_LOCK_HIDDEN の逆引き） */
     function hiddenRewardItems(id){
@@ -4726,7 +5185,7 @@
       HIDDEN_PENDING = [];
       list.scrollTop = 0;
       document.getElementById("hach-notify").classList.add("show");
-      playSE("fanfareGrand");
+      playGrandFanfare();
       navSetCtx("hachnotify", "hach-notify-list");
     }
     function closeHAchNotify(){
@@ -4750,7 +5209,8 @@
     /* ロックされるようになったアイテムを選択中だった場合は、そのカテゴリの自由な既定値へ自動で戻す */
     function sanitizeRewardSelections(){
       var changed = false;
-      if (isItemLocked("palette", SETTINGS.palette)){ SETTINGS.palette = "standard"; changed = true; }
+      if (isItemLocked("colorScheme", SETTINGS.colorScheme)){ SETTINGS.colorScheme = "standard"; changed = true; }
+      if (isItemLocked("shape", SETTINGS.shape)){ SETTINGS.shape = "round"; changed = true; }
       if (isItemLocked("frame", SETTINGS.frame)){ SETTINGS.frame = "pink"; changed = true; }
       if (isItemLocked("bg", SETTINGS.bg)){ SETTINGS.bg = "gear"; changed = true; }
       if (isItemLocked("seSet", SETTINGS.seSet)){ SETTINGS.seSet = "standard"; changed = true; }
@@ -4760,6 +5220,136 @@
       if (isItemLocked("title", SETTINGS.profile.title)){ SETTINGS.profile.title = "ゆめぐも見習い"; changed = true; }
       if (changed) saveSettings();
     }
+    /* ================= 検証用・隠しコマンド（タイトル画面でのみ有効） =================
+       タイトル画面（NAV.ctx === "title" のときだけ）で順に押すと発動する2つのコマンド。
+       UI上にコマンドの存在は表示しない（発動時にだけ小さな確認表示を出す）。
+       【K→A→I→H→O→U（kaihou）】
+       1回目：現在の実績データを別キーへバックアップした上で、通常実績・隠し実績の
+       すべてを解除済みにする。2回目（バックアップがある状態）：バックアップから
+       元の実績データへ復元し、バックアップを消す（トグル式）。
+       バックアップが無い状態では復元側は動かない（＝1回目は必ず強制解除側になる）。
+       【R→E→S→E→T（reset）】
+       実績データを初期状態（通常・隠しとも全て未解除、役の記録・累計もリセット）に戻す。
+       発動前に、kaihou と同じバックアップキーへ現在の実績データを保存する。ただし
+       バックアップが既に存在する場合は上書きしない（元のバックアップを保持する）ので、
+       リセット後に kaihou を押せば元の実績データへ復元できる。
+       どちらのコマンドも unlockAch／unlockHidden を経由せず直接フラグを立てるので、
+       解除お知らせの待ち行列やファンファーレは発生しない */
+    /* 封印中（2026-12-06）：隠しコマンド「kaihou」「RESET」は一時的に無効化する。
+       タイトル画面でキーシーケンスを入力しても、全解除・復元・リセットは一切発動しない。
+       実績システム自体や通常プレイには影響しない。再開するときはこのフラグを false に戻す */
+    var HIDDEN_COMMANDS_SEALED = true;
+    var ACH_BACKUP_KEY = "yumeAchieveBackupV1";
+    var KAIHOU_SEQ = ["KeyK", "KeyA", "KeyI", "KeyH", "KeyO", "KeyU"];
+    var RESET_SEQ = ["KeyR", "KeyE", "KeyS", "KeyE", "KeyT"];
+    var kaihouIdx = 0;
+    var resetIdx = 0;
+    var kaihouToastTimer = null;
+    function kaihouReadBackup(){
+      try {
+        var raw = localStorage.getItem(ACH_BACKUP_KEY);
+        if (!raw) return null;
+        var a = JSON.parse(raw);
+        if (!a || typeof a !== "object") return null;
+        return a;
+      } catch (e) { return null; }
+    }
+    function kaihouHasBackup(){
+      try { return localStorage.getItem(ACH_BACKUP_KEY) != null && kaihouReadBackup() !== null; }
+      catch (e) { return false; }
+    }
+    function kaihouShowToast(msg){
+      var el = document.getElementById("kaihou-toast");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add("show");
+      if (kaihouToastTimer) clearTimeout(kaihouToastTimer);
+      kaihouToastTimer = setTimeout(function(){ el.classList.remove("show"); kaihouToastTimer = null; }, 2600);
+    }
+    /* バックアップデータ（ACH と同じ形）を、loadAch と同じ寛容な読み方で ACH へ反映する */
+    function kaihouApplyData(a){
+      ACH.unlocked = {}; ACH.hidden = {}; ACH.yaku = {}; ACH.totals = { shapes:0, wins:0 };
+      if (a.unlocked && typeof a.unlocked === "object")
+        ACH_DEFS.forEach(function(d){ if (a.unlocked[d.id] === true) ACH.unlocked[d.id] = true; });
+      if (a.hidden && typeof a.hidden === "object")
+        HIDDEN_DEFS.forEach(function(d){ if (a.hidden[d.id] === true) ACH.hidden[d.id] = true; });
+      if (a.unlocked && a.unlocked["win-nightmare-flawless"] === true) ACH.hidden["h-nightmare-flawless"] = true;
+      if (a.yaku && typeof a.yaku === "object")
+        ["cs","cc","ac","as","vs","hs","sq4","ssq4","sq9","half","spread"].forEach(function(k){ if (a.yaku[k] === true) ACH.yaku[k] = true; });
+      if (a.totals && typeof a.totals === "object"){
+        if (typeof a.totals.shapes === "number" && isFinite(a.totals.shapes)) ACH.totals.shapes = Math.max(0, Math.floor(a.totals.shapes));
+        if (typeof a.totals.wins === "number" && isFinite(a.totals.wins)) ACH.totals.wins = Math.max(0, Math.floor(a.totals.wins));
+      }
+    }
+    function kaihouToggle(){
+      if (HIDDEN_COMMANDS_SEALED) return;
+      if (kaihouHasBackup()){
+        // 復元側：バックアップから元の実績データに戻し、バックアップを消す
+        var bak = kaihouReadBackup();
+        if (!bak) return; // バックアップが無い／壊れている場合は復元しない
+        kaihouApplyData(bak);
+        saveAch();
+        try { localStorage.removeItem(ACH_BACKUP_KEY); } catch (e) {}
+        // 復元で再びロックされた報酬を選択中だった場合は、既定値へ戻す
+        sanitizeRewardSelections();
+        if (typeof updateProfiles === "function") updateProfiles();
+        kaihouShowToast("実績を復元しました");
+        return;
+      }
+      // 強制解除側：まず現在の実績データをバックアップしてから、全解除する。
+      // バックアップを保存できなかった場合は、復元できなくなるので発動しない
+      try { localStorage.setItem(ACH_BACKUP_KEY, JSON.stringify(ACH)); } catch (e) { return; }
+      if (!kaihouHasBackup()) return;
+      ACH_DEFS.forEach(function(d){ ACH.unlocked[d.id] = true; });
+      HIDDEN_DEFS.forEach(function(d){ ACH.hidden[d.id] = true; });
+      ["cs","cc","ac","as","vs","hs","sq4","ssq4","sq9","half","spread"].forEach(function(k){ ACH.yaku[k] = true; });
+      saveAch();
+      if (typeof updateProfiles === "function") updateProfiles();
+      kaihouShowToast("全実績を解除しました");
+    }
+    /* 実績リセット（R→E→S→E→T）：発動前に現在の実績データをバックアップへ保存する。
+       バックアップが既にある場合は上書きしない（kaihou で作った元のバックアップを保持し、
+       リセット後に kaihou を押せばそちらへ復元できるようにする）。
+       バックアップが無く、保存にも失敗した場合は、復元できなくなるので発動しない */
+    function achReset(){
+      if (HIDDEN_COMMANDS_SEALED) return;
+      if (!kaihouHasBackup()){
+        try { localStorage.setItem(ACH_BACKUP_KEY, JSON.stringify(ACH)); } catch (e) { return; }
+        if (!kaihouHasBackup()) return;
+      }
+      ACH.unlocked = {}; ACH.hidden = {}; ACH.yaku = {}; ACH.totals = { shapes:0, wins:0 };
+      saveAch();
+      // 貯まっていた解除お知らせは、リセット前の状態のものなので破棄する
+      ACH_PENDING = []; HIDDEN_PENDING = [];
+      // リセットで再びロックされた報酬を選択中だった場合は、既定値へ戻す
+      sanitizeRewardSelections();
+      if (typeof updateProfiles === "function") updateProfiles();
+      kaihouShowToast("実績をリセットしました");
+    }
+    document.addEventListener("keydown", function(e){
+      // 封印中はキーシーケンスを一切受け付けない（進捗も進めない）
+      if (HIDDEN_COMMANDS_SEALED){ kaihouIdx = 0; resetIdx = 0; return; }
+      // タイトル画面以外では無効。文脈がタイトルでない間は進捗もリセットする
+      if (typeof NAV === "undefined" || !NAV || NAV.ctx !== "title"){ kaihouIdx = 0; resetIdx = 0; return; }
+      if (e.repeat) return;
+      if (e.ctrlKey || e.metaKey || e.altKey){ kaihouIdx = 0; resetIdx = 0; return; }
+      if (e.code === KAIHOU_SEQ[kaihouIdx]){
+        kaihouIdx++;
+        if (kaihouIdx >= KAIHOU_SEQ.length){ kaihouIdx = 0; kaihouToggle(); }
+      } else if (e.code === KAIHOU_SEQ[0]){
+        kaihouIdx = 1;
+      } else {
+        kaihouIdx = 0;
+      }
+      if (e.code === RESET_SEQ[resetIdx]){
+        resetIdx++;
+        if (resetIdx >= RESET_SEQ.length){ resetIdx = 0; achReset(); }
+      } else if (e.code === RESET_SEQ[0]){
+        resetIdx = 1;
+      } else {
+        resetIdx = 0;
+      }
+    });
     /* 着地のたびの判定（自分の盤面のみ：対戦のP／エンドレスのE）。図形の累計・役の初成立・二役同時を見る */
     var YAKU_ACH = { cs:"yaku-cs", cc:"yaku-cc", ac:"yaku-ac", as:"yaku-as", vs:"yaku-vs", hs:"yaku-hs",
                      sq4:"yaku-sq4", ssq4:"yaku-ssq4", sq9:"yaku-sq9", half:"yaku-half", spread:"yaku-spread" };
@@ -4850,77 +5440,85 @@
       poyon:{ label:"ぽよん" },
       retro:{ label:"レトロ" }
     };
-    /* カラーパレット6種（l=ハイライト／m=本体／d=影・枠）。図形への模様・記号・形文字は付けない */
-    var PALETTE_ORDER = ["standard","okabe","contrast","pastel","jewel","milky","candy","neon","yuuyake","shinkai"];
-    /* 全パレット共通の方針：黄（色1）は明るい黄色、緑（色2）は明確に暗く深い緑にして、
-       色相だけでなく明度でも差を付ける（黄緑のような中間色は使わない）。赤（色0）と緑も明度・色相の両方で離す */
-    var PALETTES = {
+    /* 配色（色だけ）と形状（描き方だけ）は独立した2つの設定で、自由に組み合わせられる。
+       配色は l=ハイライト／m=本体／d=影 の色情報だけを持ち、玉や図形の描き方は一切決めない。
+       形状は描き方だけを持ち、色は選択中の配色から取る。現在選択中の形状は PAL_STYLE に入り、
+       applyShape が切り替える（CSS側は body[data-shape] で切り替わる） */
+    var PAL_STYLE = "round";
+    var COLOR_ORDER = ["standard","okabe","contrast","pastel","yuuyake","shinkai"];
+    /* 全配色共通の方針：色の判別しやすさを最優先する。黄（色1）は明るい黄色、緑（色2）は明確に暗く深い緑にして、
+       色相だけでなく明度でも差を付ける（黄緑のような中間色は使わない）。赤（色0）と緑も明度・色相の両方で離す。
+       色4はゴミ専用で、全配色共通で「黒に近い灰色」に統一する（以前の明るい灰色は他の色と見分けにくかったため。
+       ハイライトだけ一段明るくして玉の丸みが読める幅は残す） */
+    var COLOR_SCHEMES = {
       standard:{ label:"標準", colors:[
         {l:"#ffc2cd", m:"#ff5d78", d:"#d63a55"},
         {l:"#fff2a8", m:"#ffc61a", d:"#d99a00"},
         {l:"#7fd6a4", m:"#078a4e", d:"#055c33"},
         {l:"#bfe0ff", m:"#3d8bff", d:"#1f63c9"},
-        {l:"#e6e9ef", m:"#a7adba", d:"#7d8494"} ] },
+        {l:"#767c86", m:"#30343a", d:"#14161a"} ] },
       okabe:{ label:"Okabe-Ito", colors:[
         {l:"#ffb59d", m:"#d55e00", d:"#a34400"},
         {l:"#fdf6b8", m:"#f0e442", d:"#c9b800"},
         {l:"#93dcc0", m:"#008a62", d:"#00573d"},
         {l:"#a9d3f0", m:"#0072b2", d:"#00517f"},
-        {l:"#f3c6e0", m:"#cc79a7", d:"#a34e80"} ] },
+        {l:"#767c86", m:"#30343a", d:"#14161a"} ] },
       contrast:{ label:"高コントラスト", colors:[
         {l:"#ffb3b3", m:"#e60000", d:"#990000"},
         {l:"#fff9a8", m:"#ffd800", d:"#d9a400"},
         {l:"#8fe08f", m:"#009400", d:"#005c00"},
         {l:"#b3c6ff", m:"#0044ff", d:"#002fa3"},
-        {l:"#e0e0e0", m:"#616161", d:"#212121"} ] },
+        {l:"#767c86", m:"#30343a", d:"#14161a"} ] },
+      /* パステル：淡い雰囲気は保ったまま、色同士の色相・明度の差を広げて判別しやすくした。
+         ピンクは少し深いローズに、黄は金寄りに、緑はミントを深く、青はペリウィンクル寄りに寄せ、
+         4色が「淡い」だけで似通わないようにする */
       pastel:{ label:"パステル", colors:[
-        {l:"#ffe3e8", m:"#ffb3c1", d:"#e58aa5"},
-        {l:"#fff7cc", m:"#ffd94d", d:"#e0aa1e"},
-        {l:"#b5e6c8", m:"#4cb877", d:"#2f8a54"},
-        {l:"#dcefff", m:"#a8cdf0", d:"#6f9fd0"},
-        {l:"#efefef", m:"#cfd4d9", d:"#9aa1a8"} ] },
-      /* 宝石：深く濃い宝石色。黄はトパーズらしく明るい琥珀、緑はエメラルドらしく暗く深く */
-      jewel:{ label:"宝石", colors:[
-        {l:"#ff7a8a", m:"#c8102e", d:"#7f0a1e"},
-        {l:"#ffec9e", m:"#ffb300", d:"#c67c00"},
-        {l:"#4cc38a", m:"#00704a", d:"#00402a"},
-        {l:"#6f9be8", m:"#123c8c", d:"#0a2456"},
-        {l:"#cbb8d9", m:"#7a6a8a", d:"#4a3d5c"} ] },
-      /* ミルキー：白をたっぷり混ぜた淡い乳色。黄は一番明るく、緑はこの組の中で一番深くする */
-      milky:{ label:"ミルキー", colors:[
-        {l:"#ffe9ec", m:"#ff9fae", d:"#e0708a"},
-        {l:"#fffbe0", m:"#ffe066", d:"#e3b93e"},
-        {l:"#cdeeda", m:"#5da87e", d:"#3c7a58"},
-        {l:"#eef6ff", m:"#9ec2f0", d:"#6f97cc"},
-        {l:"#f4f1ec", m:"#d8d3cc", d:"#a89f96"} ] },
-      /* キャンディ（実績報酬）：いちごピンク／レモン／ミント／ソーダのお菓子色。4色は色相と明度でしっかり離す */
-      candy:{ label:"キャンディ", colors:[
-        {l:"#ffd3e0", m:"#ff6b9d", d:"#d63a6e"},
-        {l:"#fff9b8", m:"#ffe135", d:"#d9a400"},
-        {l:"#c8f7e3", m:"#17b978", d:"#0a7a4e"},
-        {l:"#bdefff", m:"#29b6f6", d:"#0277bd"},
-        {l:"#fdfaff", m:"#d9c8f5", d:"#a58fd0"} ] },
-      /* ネオン（実績報酬）：暗い背景に映える蛍光トーン。ピンク／黄／緑／水色を原色寄りの蛍光で離す */
-      neon:{ label:"ネオン", colors:[
-        {l:"#ffb3ec", m:"#ff2fd6", d:"#b3008f"},
-        {l:"#feffb0", m:"#f5ff00", d:"#a8b800"},
-        {l:"#b3ffd9", m:"#00e676", d:"#00994d"},
-        {l:"#b3f4ff", m:"#00d5ff", d:"#0091b3"},
-        {l:"#e6ccff", m:"#b26bff", d:"#7b2fbf"} ] },
-      /* 夕焼け（実績報酬）：オレンジ／ローズ／すみれ／藍の夕空グラデーション */
+        {l:"#ffe0e8", m:"#ff9fb2", d:"#e0688c"},
+        {l:"#fff3b8", m:"#ffd23e", d:"#dda00f"},
+        {l:"#aee9c6", m:"#3fba7d", d:"#22854f"},
+        {l:"#d3e6ff", m:"#84b4ee", d:"#5583c4"},
+        {l:"#767c86", m:"#30343a", d:"#14161a"} ] },
+      /* 夕焼け（実績報酬）：朱／金／ローズ／すみれ。夕焼けらしい鮮やかな色のまま、
+         4色を色相（21°／45°／334°／261°）と明度（金＞朱＞ローズ＞すみれ）の両方ではっきり離し、
+         似た色同士に見える事故が起きないように作り直した。すみれはローズ（ピンク）に寄って見えたため、
+         彩度を上げて深く濃い紫にし、明度でもローズから一段落としてある。
+         玉はシンプルなグラデーションで描かれ、中に夕日や地平線の絵は入らない（配色は色だけ） */
       yuuyake:{ label:"夕焼け", colors:[
-        {l:"#ffdcb0", m:"#ff8a2a", d:"#d95f00"},
-        {l:"#ffc7d6", m:"#fb4d7d", d:"#c22454"},
-        {l:"#d9c2ff", m:"#8b5cf6", d:"#5f34c9"},
-        {l:"#b3c6ff", m:"#3445b8", d:"#1f2a75"},
-        {l:"#ffeef5", m:"#d8b4c8", d:"#a87e96"} ] },
-      /* 深海（実績報酬）：青緑中心の深い色。エメラルド／深青／海緑／深紫藍で層の深さを分ける */
+        {l:"#ffb37a", m:"#ff5a1f", d:"#d63c00"},
+        {l:"#fff3a0", m:"#ffc21a", d:"#d99a00"},
+        {l:"#ffadd2", m:"#f23d8e", d:"#bc1f66"},
+        {l:"#b78cff", m:"#5a0ee6", d:"#34047f"},
+        {l:"#767c86", m:"#30343a", d:"#14161a"} ] },
+      /* 深海（実績報酬）：水色／緑色／青色／ほぼ黒に近い紺色の4色で、紫は使わない。
+         水色と緑は以前の淡色では区別がつかなかったため、どちらも彩度を大きく上げて濃くし、
+         色相（水色≈197°／緑≈142°）をはっきり分け、明度でも一段差を付けた。
+         青と紺は従来通り「中間・ほぼ黒」の明度の階段で判別させる。
+         ほぼ黒の紺は盤面の暗いマスに沈まないよう、ハイライト（l）を鋼色寄りの明るい紺にして
+         玉のツヤと輪郭のグラデーションがはっきり残る幅を持たせてある */
       shinkai:{ label:"深海", colors:[
-        {l:"#7fe8d4", m:"#0aa68f", d:"#065f52"},
-        {l:"#8fc7ff", m:"#1668c4", d:"#0a3d75"},
-        {l:"#a8e6a1", m:"#2e8b57", d:"#17573a"},
-        {l:"#b9a8ff", m:"#4b3a9e", d:"#2a1e63"},
-        {l:"#eafcff", m:"#b8d8e0", d:"#7fa8b5"} ] }
+        {l:"#b8efff", m:"#1fb6f2", d:"#0a7cb8"},
+        {l:"#b9f6cd", m:"#12c95e", d:"#07853c"},
+        {l:"#8ec6ff", m:"#2273e6", d:"#0e4196"},
+        {l:"#7e9bd8", m:"#182c56", d:"#070f26"},
+        {l:"#767c86", m:"#30343a", d:"#14161a"} ] }
+    };
+    /* 形状（描き方だけ）：通常／宝石／ドット絵／ネオン／もこもこ。色は持たず、選択中の配色で描く。
+       宝石とドット絵は最初から自由に選べる。ネオン／もこもこは実績報酬（ACH_LOCK.shape） */
+    var SHAPES = {
+      round:{ label:"通常" },
+      jewel:{ label:"宝石" },
+      pixel:{ label:"ドット絵" },
+      neon:{ label:"ネオン" },
+      moko:{ label:"もこもこ" }
+    };
+    var SHAPE_ORDER = ["round","jewel","pixel","neon","moko"];
+    /* 旧「カラーパレット」→ 配色＋形状 への移行表（loadSettings が旧セーブの変換に使う）。
+       色だけのパレットは同じ配色＋形状・通常に、形を持つパレットは配色・標準＋その形状になる */
+    var PALETTE_MIGRATION = {
+      standard:["standard","round"], okabe:["okabe","round"], contrast:["contrast","round"], pastel:["pastel","round"],
+      jewel:["standard","jewel"], dot:["standard","pixel"], neon:["standard","neon"],
+      yuuyake:["yuuyake","round"], shinkai:["shinkai","round"], mokomoko:["standard","moko"],
+      milky:["standard","round"], candy:["standard","round"]
     };
     /* 盤面フレーム色4種：p=あなた側の枠／c=相手側の枠／light・mid・deep=枠に連なる装置（ベルト・盤面脇の機械）の濃淡。
        既定のピンクは現行の見た目そのまま（あなた側ピンク、相手側は紫） */
@@ -5136,31 +5734,153 @@
       var opp = (typeof NET !== "undefined" && G.mode === "online" && NET.peerProfile) ? NET.peerProfile : cpuProfile();
       applyProfileTo(document.getElementById("prof-c"), opp);
     }
-    function applyPalette(name){
-      var pal = PALETTES[name] || PALETTES.standard;
+    /* 配色の適用：色の CSS変数（--cN／--cNl／--cNd）と GEM_COLORS だけを差し替える。
+       描き方（形状）には一切触れないので、配色を変えても形はそのまま残る */
+    function applyColorScheme(name){
+      var scheme = COLOR_SCHEMES[name] || COLOR_SCHEMES.standard;
       var root = document.documentElement;
-      pal.colors.forEach(function(c, i){
+      scheme.colors.forEach(function(c, i){
         root.style.setProperty("--c" + i, c.m);
         root.style.setProperty("--c" + i + "l", c.l);
         root.style.setProperty("--c" + i + "d", c.d);
         if (typeof GEM_COLORS !== "undefined") GEM_COLORS[i] = c.m;
-        // 図形の外周の輪郭はパレットに依存しない固定の深い紺にする（applyPaletteでは変えない）
+        // 図形の外周の輪郭は配色に依存しない固定の深い紺にする（ここでは変えない）
+        /* ネオン形状専用の補正色（--nN）も同じタイミングで差し替える。補正は色相ベース
+           （neonAdjustColor）で、盤面 CSS と見本描画と図形 SVG がすべて同じ補正色を使う。
+           ゴミ（色4）は補正せず、黒に近い灰色のままにする */
+        var nc = i < 4 ? neonAdjustColor(c) : c;
+        root.style.setProperty("--n" + i, nc.m);
+        root.style.setProperty("--n" + i + "l", nc.l);
+        root.style.setProperty("--n" + i + "d", nc.d);
       });
       // NEXT表示は innerHTML キャッシュ済みのため、次回描画で新しい色に付け替える
       ["next-p","next-c","next-e"].forEach(function(id){ var el = document.getElementById(id); if (el) el._h = null; });
     }
-    /* 設定画面のパレット行に、現在のパレットの4色（実際にツモで使う色0〜3）のゆめぐもサンプルを描く。
-       色付けは盤面の .gem と同じ radial-gradient（ハイライト色→本体62%→影色）。updateSettingsUI から呼ばれる */
-    function renderPalSamples(){
-      var holder = document.getElementById("set-pal-samples");
+    /* 形状の適用：描き方だけを切り替える（body[data-shape] と PAL_STYLE）。色には一切触れない */
+    function applyShape(name){
+      if (!SHAPES[name]) name = "round";
+      PAL_STYLE = name;
+      document.body.setAttribute("data-shape", name);
+      ["next-p","next-c","next-e"].forEach(function(id){ var el = document.getElementById(id); if (el) el._h = null; });
+    }
+    /* 見本ドット（設定サンプル／実績プレビュー共用）：色 c を、指定した形状の描き方で塗る。
+       配色のプレビューでは形状は常に通常（round）にして色だけを見せ、形状のプレビューでは
+       その形状の描き方で塗る */
+    /* ネオン形状側の色補正：色の「番号」ではなく色相で補正先を決める単一の実装。
+       盤面（CSS変数 --nN）・見本描画・図形の SVG はすべてこの関数の結果を使う。
+       黄（色相35〜70°）はアンバー寄りへ、緑（70〜165°）は鮮やかな緑寄りへ寄せ、
+       淡色同士で黄と緑が似て見えるのを防ぐ。ピンク系（295〜360°）は鮮やかなピンクへ
+       彩度を上げる（以前は番号決め打ちで色2に緑を混ぜていたため、夕焼けのローズが
+       盤面で灰色に濁って見えた）。暗い色は鋼色へ持ち上げて闇に沈ませない */
+    function neonMixHex(a, b, t){
+      function p(h, i){ return parseInt(h.slice(i, i + 2), 16); }
+      function q(v){ var s = Math.round(v).toString(16); return s.length < 2 ? "0" + s : s; }
+      return "#" + q(p(a,1) + (p(b,1) - p(a,1)) * t) + q(p(a,3) + (p(b,3) - p(a,3)) * t) + q(p(a,5) + (p(b,5) - p(a,5)) * t);
+    }
+    function neonAdjustColor(c){
+      var r = parseInt(c.m.slice(1,3),16)/255, g = parseInt(c.m.slice(3,5),16)/255, b = parseInt(c.m.slice(5,7),16)/255;
+      var mx = Math.max(r,g,b), mn = Math.min(r,g,b), hue = 0;
+      if (mx !== mn){
+        var d = mx - mn;
+        if (mx === r) hue = ((g - b) / d + (g < b ? 6 : 0)) * 60;
+        else if (mx === g) hue = ((b - r) / d + 2) * 60;
+        else hue = ((r - g) / d + 4) * 60;
+      }
+      if (hue >= 35 && hue < 70) return { l:neonMixHex(c.l, "#ffd400", .45), m:neonMixHex(c.m, "#ff8a00", .32), d:neonMixHex(c.d, "#cc6a00", .30) };
+      if (hue >= 70 && hue < 165) return { l:neonMixHex(c.l, "#00e676", .50), m:neonMixHex(c.m, "#00c853", .38), d:neonMixHex(c.d, "#007a3d", .28) };
+      /* ピンク系（ローズ／マゼンタ寄りの赤も含む）は鮮やかなピンクへ寄せて彩度を上げる。
+         盤面の暗いマスと管の暗い中身の上でも、ピンクと一目で分かる色にする */
+      if (hue >= 295 && hue < 360) return { l:neonMixHex(c.l, "#ffa4c8", .35), m:neonMixHex(c.m, "#ff2e7e", .45), d:neonMixHex(c.d, "#c9005c", .35) };
+      /* 暗い色（深海の「ほぼ黒に近い紺」など）はそのままでは管が闇に沈むので、明るい鋼色へ寄せて持ち上げる */
+      if (mx <= 0.5) return { l:neonMixHex(c.l, "#6ea8ff", .30), m:neonMixHex(c.m, "#6ea8ff", .45), d:neonMixHex(c.d, "#6ea8ff", .30) };
+      return c;
+    }
+    function palDotPaint(el, c, shapeKey){
+      if (!c) return;
+      var st = shapeKey || "round";
+      if (st === "jewel") el.classList.add("psh-jewel");
+      else if (st === "pixel") el.classList.add("psh-pixel");
+      else if (st === "moko") el.classList.add("psh-moko");
+      if (st === "pixel"){
+        // ドット絵見本：形は psh-pixel の階段状ピクセル円。塗りも滑らかなグラデーションにせず、本物と同じベタ段差の帯にする。
+        // 輪郭は本物と同じ黒：本体は黒で塗り、色面は psh-pixel::before（--pfill）に輪郭分だけ小さく重ねる
+        el.style.background = "#000";
+        el.style.setProperty("--pfill", "linear-gradient(180deg, " + c.l + " 0, " + c.l + " 18%, " + c.m + " 18%, " + c.m + " 73%, " + c.d + " 73%, " + c.d + " 100%)");
+        el.style.boxShadow = "0 1px 2px rgba(20,8,40,.25)";
+      } else if (st === "jewel"){
+        el.style.background = "linear-gradient(155deg, " + c.l + " 0, " + c.l + " 27%, " + c.m + " 27%, " + c.m + " 58%, " + c.d + " 58%, " + c.d + " 100%)";
+      } else if (st === "neon"){
+        // ネオン見本：輪だけのネオン管（中は暗く空け、中央の光はなし）。管は太く、本体色を主役にする（本物と同じ描き方＋色補正）
+        var nc = neonAdjustColor(c);
+        el.style.background = "radial-gradient(circle at 50% 50%, rgba(10,6,26,.96) 0, rgba(10,6,26,.96) 26%, " + nc.d + " 50%, " + nc.l + " 64%, " + nc.m + " 84%, " + nc.d + " 100%)";
+        el.style.border = "3.5px solid " + nc.m;
+        el.style.boxShadow = "inset 0 0 5px 1px " + nc.m + ", 0 0 9px 2px " + nc.m + ", 0 1px 2px rgba(20,8,40,.25)";
+      } else if (st === "moko"){
+        // もこもこ見本：発光（ハロー）は付けず、雲の輪郭（psh-moko の clip-path）と柔らかい陰影のむらだけで綿らしく見せる（本物と同じ描き方）
+        el.style.background = "radial-gradient(circle at 34% 22%, rgba(255,255,255,.72) 0, rgba(255,255,255,0) 52%), radial-gradient(circle at 72% 30%, rgba(255,255,255,.30) 0, rgba(255,255,255,0) 42%), radial-gradient(circle at 68% 82%, rgba(70,25,60,.16) 0, rgba(70,25,60,0) 52%), radial-gradient(circle at 50% 44%, " + c.l + ", " + c.m + " 58%, " + c.d + ")";
+        el.style.boxShadow = "none";
+        el.style.filter = "drop-shadow(0 1px 2px rgba(20,8,40,.28))";
+      } else {
+        el.style.background = "radial-gradient(circle at 34% 30%, " + c.l + ", " + c.m + " 62%, " + c.d + ")";
+      }
+    }
+    /* 図形（ブロック）1マス分の見本タイル：その形状の図形の面の描き方を1マスで再現する。
+       実績の形状プレビューで使う（色は引数の c。融合した一つの塊の面だけを見せる） */
+    function shapeTilePaint(el, shapeKey, c){
+      if (!c) return;
+      var st = shapeKey || "round";
+      if (st === "jewel"){
+        // 宝石カット：複数の平らなファセット面（ベタ段差＋面の境目の線）。白い丸は入れない
+        el.style.borderRadius = "2px";
+        el.style.background =
+          "linear-gradient(63deg, rgba(255,255,255,.28) 0, rgba(255,255,255,.28) 24%, rgba(255,255,255,0) 24%, rgba(255,255,255,0) 58%, rgba(0,0,0,.26) 58%, rgba(0,0,0,.26) 82%, rgba(0,0,0,0) 82%)," +
+          "linear-gradient(24deg, rgba(255,255,255,.16) 0, rgba(255,255,255,0) 45%, rgba(0,0,0,.18) 78%)," +
+          "linear-gradient(132deg, " + c.l + " 0, " + c.l + " 34%, " + c.m + " 34%, " + c.m + " 66%, " + c.d + " 66%, " + c.d + " 100%)";
+      } else if (st === "pixel"){
+        // ドット絵の図形見本：1マス＝低解像度の四角1個（丸にはしない）。ベタ段差の帯＋四角い黒の縁で、本物と同じ描き方にする
+        el.style.borderRadius = "0";
+        el.style.background = "linear-gradient(180deg, " + c.l + " 0, " + c.l + " 14%, " + c.m + " 14%, " + c.m + " 84%, " + c.d + " 84%, " + c.d + " 100%)";
+        el.style.boxShadow = "inset 0 0 0 2px #000, 0 1px 2px rgba(20,8,40,.25)";
+      } else if (st === "neon"){
+        // ネオンの図形見本：面のベタ塗りではなく、外周を太い発光チューブでなぞり内側は暗く空けた見本にする（本物と同じ描き方＋色補正）
+        // 角は管が曲がるように丸くし、外側へ光がにじむグローも本物に合わせて強めに付ける
+        var tc = neonAdjustColor(c);
+        el.style.borderRadius = "10px";
+        el.style.background = "linear-gradient(180deg, #0e0924 0, #07030f 100%)";
+        el.style.border = "4px solid " + tc.m;
+        el.style.boxShadow = "inset 0 0 6px 1px " + tc.m + ", 0 0 16px 5px " + tc.m + ", 0 1px 3px rgba(20,8,40,.3)";
+      } else if (st === "moko"){
+        // もこもこの図形見本：面の線・発光はなし。柔らかい陰影のむらと滑らかなグラデーションだけ（本物と同じ質感）
+        el.style.borderRadius = "8px";
+        el.style.background = "radial-gradient(circle at 30% 16%, rgba(255,255,255,.55) 0, rgba(255,255,255,0) 46%), radial-gradient(circle at 74% 30%, rgba(255,255,255,.22) 0, rgba(255,255,255,0) 42%), radial-gradient(circle at 62% 92%, rgba(70,25,60,.20) 0, rgba(70,25,60,0) 55%), linear-gradient(180deg, " + c.l + " 0, " + c.m + " 55%, " + c.d + " 100%)";
+      } else {
+        el.style.borderRadius = "2px";
+        el.style.background = "linear-gradient(132deg, " + c.l + " 0, " + c.l + " 34%, " + c.m + " 34%, " + c.m + " 66%, " + c.d + " 66%, " + c.d + " 100%)";
+      }
+    }
+    /* 設定画面の配色行：現在の配色の4色（実際にツモで使う色0〜3）を通常形状のドットで描く（色だけの見本） */
+    function renderColorSamples(){
+      var holder = document.getElementById("set-color-samples");
       if (!holder) return;
-      var pal = PALETTES[SETTINGS.palette] || PALETTES.standard;
+      var scheme = COLOR_SCHEMES[SETTINGS.colorScheme] || COLOR_SCHEMES.standard;
       holder.innerHTML = "";
       for (var k = 0; k < 4; k++){
-        var c = pal.colors[k];
         var s = document.createElement("span");
         s.className = "pal-sample";
-        s.style.background = "radial-gradient(circle at 34% 30%, " + c.l + ", " + c.m + " 62%, " + c.d + ")";
+        palDotPaint(s, scheme.colors[k], "round");
+        holder.appendChild(s);
+      }
+    }
+    /* 設定画面の形状行：現在の配色の4色を、現在の形状の描き方で描く（組み合わせの見本） */
+    function renderShapeSamples(){
+      var holder = document.getElementById("set-shape-samples");
+      if (!holder) return;
+      var scheme = COLOR_SCHEMES[SETTINGS.colorScheme] || COLOR_SCHEMES.standard;
+      holder.innerHTML = "";
+      for (var k = 0; k < 4; k++){
+        var s = document.createElement("span");
+        s.className = "pal-sample";
+        palDotPaint(s, scheme.colors[k], SETTINGS.shape);
         holder.appendChild(s);
       }
     }
@@ -5736,12 +6456,13 @@
       for (var i = 0; i < 7; i++){ KB.push("set-kb-" + i); PAD.push("set-pad-" + i); }
       var t = {};
       for (var a = 0; a < 7; a++){
-        t[KB[a]]  = { l:PAD[a], r:PAD[a], u:(a > 0 ? KB[a-1] : "set-reset"), d:(a < 6 ? KB[a+1] : "set-pal-row") };
-        t[PAD[a]] = { l:KB[a], r:KB[a], u:(a > 0 ? PAD[a-1] : "set-back"), d:(a < 6 ? PAD[a+1] : "set-pal-row") };
+        t[KB[a]]  = { l:PAD[a], r:PAD[a], u:(a > 0 ? KB[a-1] : "set-reset"), d:(a < 6 ? KB[a+1] : "set-color-row") };
+        t[PAD[a]] = { l:KB[a], r:KB[a], u:(a > 0 ? PAD[a-1] : "set-back"), d:(a < 6 ? PAD[a+1] : "set-color-row") };
       }
       // 選択系は「1項目＝1行」の縦並び：上下で行を移る。左右は値の切り替えに使うので、移動表では自分自身に留める
-      t["set-pal-row"]   = { l:"set-pal-row",   r:"set-pal-row",   u:KB[6],           d:"set-frame-row" };
-      t["set-frame-row"] = { l:"set-frame-row", r:"set-frame-row", u:"set-pal-row",   d:"set-bg-row" };
+      t["set-color-row"] = { l:"set-color-row", r:"set-color-row", u:KB[6],           d:"set-shape-row" };
+      t["set-shape-row"] = { l:"set-shape-row", r:"set-shape-row", u:"set-color-row", d:"set-frame-row" };
+      t["set-frame-row"] = { l:"set-frame-row", r:"set-frame-row", u:"set-shape-row", d:"set-bg-row" };
       t["set-bg-row"]    = { l:"set-bg-row",    r:"set-bg-row",    u:"set-frame-row", d:"set-seset-row" };
       t["set-seset-row"] = { l:"set-seset-row", r:"set-seset-row", u:"set-bg-row",    d:BG[0] };
       // 音量行は「ON/OFF ⇔ スライダー」の2要素。スライダーにフォーカスがあるときの左右は音量調整に使う（移動表の左右はトグルとの往復）
@@ -5804,7 +6525,9 @@
       settings: buildSettingsTable(),
       profile: buildProfileTable(),
       achieve: tableFromGroups([
-        {axis:"v", ids:["ach-scroll","btn-achieve-close"]}]),
+        {axis:"v", ids:["ach-scroll","btn-hachieve-open","btn-achieve-close"]}]),
+      hachieve: tableFromGroups([
+        {axis:"v", ids:["hach-scroll","btn-hachieve-close"]}]),
       achnotify: tableFromGroups([
         {axis:"v", ids:["ach-notify-list","btn-achnotify-close"]}]),
       hachnotify: tableFromGroups([
@@ -5868,7 +6591,7 @@
       if (el && navIsVisible(NAV.id)) el.click();
     }
     function isMenuCtx(){
-      return ["title","diff","pause","settings","profile","achieve","achnotify","hachnotify","howto","result","endlessresult","online","tenkey","netend"].indexOf(NAV.ctx) >= 0;
+      return ["title","diff","pause","settings","profile","achieve","hachieve","achnotify","hachnotify","howto","result","endlessresult","online","tenkey","netend"].indexOf(NAV.ctx) >= 0;
     }
     // マウスで押したボタンへフォーカスを同期する（現在の文脈の表にある場合だけ）
     document.addEventListener("click", function(e){
@@ -5905,9 +6628,11 @@
         kb.classList.toggle("capturing", !!capKb);
         pd.classList.toggle("capturing", !!capPd);
       });
-      // 選択系の行は「現在の値」だけを表示する（パレット＝名前＋4色サンプル、フレーム色＝名前＋見本、背景＝名前）
-      document.getElementById("set-pal-name").textContent = (PALETTES[SETTINGS.palette] || PALETTES.standard).label;
-      renderPalSamples();
+      // 選択系の行は「現在の値」だけを表示する（配色＝名前＋4色サンプル、形状＝名前＋現在の組み合わせの見本、フレーム色＝名前＋見本、背景＝名前）
+      document.getElementById("set-color-name").textContent = (COLOR_SCHEMES[SETTINGS.colorScheme] || COLOR_SCHEMES.standard).label;
+      renderColorSamples();
+      document.getElementById("set-shape-name").textContent = (SHAPES[SETTINGS.shape] || SHAPES.round).label;
+      renderShapeSamples();
       document.getElementById("set-frame-name").textContent = (FRAMES[SETTINGS.frame] || FRAMES.pink).label;
       document.getElementById("set-frame-swatch").style.borderColor = (FRAMES[SETTINGS.frame] || FRAMES.pink).p;
       document.getElementById("set-bg-name").textContent = (BG_THEMES[SETTINGS.bg] || BG_THEMES.gear).label;
@@ -5920,12 +6645,23 @@
       document.getElementById("set-se-vol").value = SETTINGS.seVol;
       applyAudioSettings(); // BGM/SEの音量・ON/OFFを設定へ即時連動させる
     }
-    /* 選択系の設定値の反映：選んだ瞬間に全画面へ効かせ、その場で保存する（従来のボタン選択と同じ挙動） */
-    function setPalette(name){
-      if (!PALETTES[name]) return;
-      if (isItemLocked("palette", name)) return; // 実績報酬は解除するまで選べない
-      SETTINGS.palette = name;
-      applyPalette(name);
+    /* 選択系の設定値の反映：選んだ瞬間に全画面へ効かせ、その場で保存する（従来のボタン選択と同じ挙動）。
+       配色と形状は独立：片方を変えても、もう片方はそのまま残る */
+    function setColorScheme(name){
+      if (!COLOR_SCHEMES[name]) return;
+      if (isItemLocked("colorScheme", name)) return; // 実績報酬は解除するまで選べない
+      SETTINGS.colorScheme = name;
+      applyColorScheme(name);
+      saveSettings();
+      updateSettingsUI();
+      if (["playing","grace","settle","battle-countdown"].indexOf(G.state) >= 0) render();
+      if (["endless","endless-countdown","endless-wait"].indexOf(G.state) >= 0) renderEndless();
+    }
+    function setShape(name){
+      if (!SHAPES[name]) return;
+      if (isItemLocked("shape", name)) return; // 実績報酬は解除するまで選べない
+      SETTINGS.shape = name;
+      applyShape(name);
       saveSettings();
       updateSettingsUI();
       if (["playing","grace","settle","battle-countdown"].indexOf(G.state) >= 0) render();
@@ -5988,7 +6724,8 @@
     /* フォーカス中の選択系の行（なければ null）。その行の左右はフォーカス移動ではなく値の切り替えに使う */
     function focusedChoice(){
       if (NAV.ctx === "settings"){
-        if (NAV.id === "set-pal-row") return "palette";
+        if (NAV.id === "set-color-row") return "colorScheme";
+        if (NAV.id === "set-shape-row") return "shape";
         if (NAV.id === "set-frame-row") return "frame";
         if (NAV.id === "set-bg-row") return "bg";
         if (NAV.id === "set-seset-row") return "seSet";
@@ -6014,8 +6751,10 @@
        cycleChoice はこの表だけを使って全カテゴリを同じ手順で切り替える */
     function choiceMeta(kind){
       switch (kind){
-        case "palette": return { order:PALETTE_ORDER, cur:SETTINGS.palette, nameEl:"set-pal-name", rowEl:"set-pal-row",
-          label:function(k){ return PALETTES[k].label; }, apply:function(k){ setPalette(k); } };
+        case "colorScheme": return { order:COLOR_ORDER, cur:SETTINGS.colorScheme, nameEl:"set-color-name", rowEl:"set-color-row",
+          label:function(k){ return COLOR_SCHEMES[k].label; }, apply:function(k){ setColorScheme(k); } };
+        case "shape": return { order:SHAPE_ORDER, cur:SETTINGS.shape, nameEl:"set-shape-name", rowEl:"set-shape-row",
+          label:function(k){ return SHAPES[k].label; }, apply:function(k){ setShape(k); } };
         case "frame": return { order:FRAME_ORDER, cur:SETTINGS.frame, nameEl:"set-frame-name", rowEl:"set-frame-row",
           label:function(k){ return FRAMES[k].label; }, apply:function(k){ setFrame(k); } };
         case "bg": return { order:BG_ORDER, cur:SETTINGS.bg, nameEl:"set-bg-name", rowEl:"set-bg-row",
@@ -6115,9 +6854,33 @@
       if (NAV.id === "set-se-vol") return "se";
       return null;
     }
+    /* 設定画面のフォーカス移動の押しっぱなし対応（音量スライダーの VOL_HOLD と同じ仕組み）：
+       上下キー／十字キーの最初の1押しで1ステップだけ移動し（呼び出し側のエッジ処理が担当）、
+       そのまま押し続けると380msたってから navHoldTick（メインループから毎フレーム呼ばれる）が
+       短い間隔で移動を繰り返す。離せば（キーアップ／パッドを離す／設定画面を閉じる）止まる */
+    var NAV_HOLD = { dir:0, src:null, next:0 };
+    function navHoldStart(dir, src, ts){
+      NAV_HOLD.dir = dir; NAV_HOLD.src = src;
+      NAV_HOLD.next = (typeof ts === "number" ? ts : performance.now()) + 380;
+    }
+    function navHoldClear(src, dir){
+      if (src && NAV_HOLD.src && NAV_HOLD.src !== src) return;
+      if (dir && NAV_HOLD.dir !== dir) return;
+      NAV_HOLD.dir = 0; NAV_HOLD.src = null;
+    }
+    function navHoldTick(ts){
+      if (!NAV_HOLD.dir) return;
+      // 設定画面以外では押しっぱなしは終わり
+      if (NAV.ctx !== "settings"){ navHoldClear(); return; }
+      if (ts >= NAV_HOLD.next){
+        navMove(NAV_HOLD.dir > 0 ? "d" : "u");
+        NAV_HOLD.next = ts + 70;
+      }
+    }
     function openSettings(from){
       SETTINGS_RETURN = from;
       CAPTURE = null;
+      navHoldClear();
       clearChoiceBrowse();
       updateSettingsUI();
       setHint("");
@@ -6126,6 +6889,7 @@
     }
     function closeSettings(){
       CAPTURE = null;
+      navHoldClear();
       document.getElementById("ov-settings").classList.remove("show");
       if (SETTINGS_RETURN === "pause") navSetCtx("pause", "pause-options");
       else navSetCtx("title", "btn-settings");
@@ -6187,17 +6951,29 @@
       if (kind === "seSet") return null;
       var wrap = document.createElement("span");
       wrap.className = "ach-prev";
-      if (kind === "palette"){
-        var pal = PALETTES[key];
-        if (!pal) return null;
+      if (kind === "colorScheme"){
+        // 配色のプレビュー：その配色の4色ドット（形は通常にして、色だけを見せる）
+        var scheme = COLOR_SCHEMES[key];
+        if (!scheme) return null;
         wrap.classList.add("ach-prev-dots");
         for (var i = 0; i < 4; i++){
-          var c = pal.colors[i];
           var d = document.createElement("span");
           d.className = "ach-prev-dot";
-          d.style.background = "radial-gradient(circle at 34% 30%, " + c.l + ", " + c.m + " 62%, " + c.d + ")";
+          palDotPaint(d, scheme.colors[i], "round");
           wrap.appendChild(d);
         }
+      } else if (kind === "shape"){
+        // 形状のプレビュー：図形（ブロック）1マスの見本タイル＋玉の見本を、その形状の描き方で出す。
+        // 色は標準配色の色で固定し、「描き方」だけが伝わるようにする
+        var stdColors = COLOR_SCHEMES.standard.colors;
+        var tile = document.createElement("span");
+        tile.className = "ach-prev-tile";
+        shapeTilePaint(tile, key, stdColors[2]);
+        wrap.appendChild(tile);
+        var od = document.createElement("span");
+        od.className = "ach-prev-dot";
+        palDotPaint(od, stdColors[0], key);
+        wrap.appendChild(od);
       } else if (kind === "frame"){
         var f = FRAMES[key];
         if (!f) return null;
@@ -6247,6 +7023,97 @@
        達成度はカード上部に固定表示。解除済みは明るく（金の縁＋✦）、未解除は控えめに表示する。
        各行は左＝名前と条件／右＝報酬テキストとプレビューの横並び。
        「全実績制覇」は隠し実績なので一覧にも達成度にも含めない */
+    /* 積み上げが必要な実績の現在進捗（未解除のものだけ表示する）。
+       累計系は ACH.totals、エンドレス記録系は自己ベスト（EN.best）から取る */
+    function achProgressText(d){
+      if (!d || ACH.unlocked[d.id]) return null;
+      switch (d.id){
+        case "shapes-500": return "現在：" + (ACH.totals.shapes || 0) + "個";
+        case "wins-10": return "現在：" + (ACH.totals.wins || 0) + "勝";
+        case "endless-300":
+        case "endless-600":
+        case "endless-900": return "現在：" + Math.floor(EN.best.time || 0) + "秒";
+        case "endless-chant10":
+        case "endless-chant25": return "現在：" + Math.floor(EN.best.chants || 0) + "回";
+        default: return null;
+      }
+    }
+    /* 通常実績（全実績制覇を除く一覧分）をすべて解除したかどうか */
+    function allListedAchUnlocked(){
+      return ACH_DEFS.filter(function(d){ return d.id !== "all"; })
+        .every(function(d){ return !!ACH.unlocked[d.id]; });
+    }
+    /* 隠し実績ウィンドウの表示一覧：ユーザー命名の実績名を並べる（H0〜H8）。
+       内部idとの対応と報酬文はここだけに持ち、達成方法（条件）は一切表示しない。
+       報酬はクリア済みのものだけ表示し、未クリアは「？？？」のままにする。
+       クリア済みは報酬テキストに加えて、通常実績ウィンドウと同じ見本プレビューも出す */
+    var HIDDEN_DISPLAY = [
+      { key:"all",                name:"全実績達成",           reward:"称号「ゆめいろユラムを買おう」" },
+      { key:"h-endless-1800",     name:"エンドレスの達人",     reward:"称号「究極の暇人」" },
+      { key:"h-nightmare-flawless", name:"CPUに完全勝利",     reward:"称号「勝ったな」" },
+      { key:"h-cs9",              name:"大連鎖",               reward:"名前の色「オーロラ」" },
+      { key:"h-cc6",              name:"一色に染め上げて！",   reward:"名札の色「ほしくず」" },
+      { key:"h-cross",            name:"縦と横",               reward:"称号「十文字斬り」" },
+      { key:"h-as2",              name:"図形の多様性の極み",   reward:"名札の模様「ダイヤ柄」" },
+      { key:"h-sq4ssq4",          name:"スクエアスクエア",     reward:"称号「何も知らずにすくすく育って！」" },
+      { key:"h-link",             name:"ゆめいろユラム，好評発売中！", reward:"称号「ゆめいろユラム好評発売中！」" }
+    ];
+    function hiddenDisplayUnlocked(key){
+      if (key === "all") return !!ACH.unlocked["all"];
+      return !!ACH.hidden[key];
+    }
+    function renderHAchieve(){
+      var list = document.getElementById("hach-list");
+      if (!list) return;
+      list.innerHTML = "";
+      HIDDEN_DISPLAY.forEach(function(h){
+        var got = hiddenDisplayUnlocked(h.key);
+        var item = document.createElement("div");
+        item.className = "hach-item " + (got ? "got" : "dim");
+        var main = document.createElement("div");
+        main.className = "ach-item-main";
+        var ihead = document.createElement("div");
+        ihead.className = "ach-item-head";
+        var mark = document.createElement("span");
+        mark.className = "ach-mark"; mark.textContent = "✦";
+        var nm = document.createElement("span");
+        nm.className = "ach-name"; nm.textContent = h.name;
+        ihead.appendChild(mark); ihead.appendChild(nm);
+        main.appendChild(ihead);
+        item.appendChild(main);
+        // 右カラム：報酬テキスト＋プレビュー（クリア済みだけ。通常実績ウィンドウと同じ並べ方）
+        var side = document.createElement("div");
+        side.className = "hach-side";
+        var rw = document.createElement("span");
+        rw.className = "hach-reward"; rw.textContent = got ? ("報酬：" + h.reward) : "報酬：？？？";
+        side.appendChild(rw);
+        if (got){
+          var prevs = document.createElement("div");
+          prevs.className = "ach-previews";
+          hiddenRewardItems(h.key).forEach(function(ri){
+            var pv = achPreviewEl(ri);
+            if (pv) prevs.appendChild(pv);
+          });
+          if (prevs.childNodes.length) side.appendChild(prevs);
+        }
+        item.appendChild(side);
+        list.appendChild(item);
+      });
+    }
+    function openHAchieve(){
+      if (!allListedAchUnlocked()) return;
+      achHoldClear();
+      renderHAchieve();
+      document.getElementById("ov-hachieve").classList.add("show");
+      var sc = document.getElementById("hach-scroll");
+      if (sc) sc.scrollTop = 0;
+      navSetCtx("hachieve", "hach-scroll");
+    }
+    function closeHAchieve(){
+      achHoldClear();
+      document.getElementById("ov-hachieve").classList.remove("show");
+      navSetCtx("achieve", "btn-hachieve-open");
+    }
     function renderAchieve(){
       // 「全実績制覇」（id:"all"）は隠し実績：一覧には出さず、達成度の分母・分子にも入れない。
       // 一覧の33件をすべて解除して100%になった瞬間に、unlockAch 側で "all" が解除され、
@@ -6256,6 +7123,9 @@
       listed.forEach(function(d){ if (ACH.unlocked[d.id]) n++; });
       var pct = listed.length ? Math.round(n / listed.length * 100) : 0;
       document.getElementById("ach-progress").textContent = "解除済み " + n + " / " + listed.length + "（" + pct + "%）";
+      // 隠し実績ウィンドウへのボタンは、一覧分をすべて解除した場合のみ出す
+      var hrow = document.getElementById("ach-hidden-open-row");
+      if (hrow) hrow.classList.toggle("show", n >= listed.length);
       var list = document.getElementById("ach-list");
       list.innerHTML = "";
       ACH_CATS.forEach(function(catName, ci){
@@ -6283,6 +7153,12 @@
           var cond = document.createElement("div");
           cond.className = "ach-cond"; cond.textContent = d.cond;
           main.appendChild(cond);
+          var progText = achProgressText(d);
+          if (progText){
+            var prog = document.createElement("div");
+            prog.className = "ach-prog"; prog.textContent = progText;
+            main.appendChild(prog);
+          }
           item.appendChild(main);
           // 右カラム：報酬テキスト＋プレビュー（横並びにして1件の高さを抑える）
           var side = document.createElement("div");
@@ -6306,12 +7182,13 @@
        実績ウィンドウのリストと、実績解除の通知パネルのリストが対象（操作感を揃える） */
     function achListFocused(){
       return (NAV.ctx === "achieve" && NAV.id === "ach-scroll") ||
+             (NAV.ctx === "hachieve" && NAV.id === "hach-scroll") ||
              (NAV.ctx === "achnotify" && NAV.id === "ach-notify-list") ||
              (NAV.ctx === "hachnotify" && NAV.id === "hach-notify-list");
     }
     function achScrollTarget(){
       if (!achListFocused()) return null;
-      return document.getElementById(NAV.ctx === "achieve" ? "ach-scroll" : NAV.ctx === "hachnotify" ? "hach-notify-list" : "ach-notify-list");
+      return document.getElementById(NAV.ctx === "achieve" ? "ach-scroll" : NAV.ctx === "hachieve" ? "hach-scroll" : NAV.ctx === "hachnotify" ? "hach-notify-list" : "ach-notify-list");
     }
     /* 実績リストのスクロール（キーボード／ゲームパッドの上下入力から使う）。
        その方向へもうスクロールできない位置では false を返し、呼び出し側がフォーカス移動へ切り替える
@@ -6462,6 +7339,7 @@
         // 他の入力処理より先に受けて、どの状態でも確実に効くようにする
         if (edge(1) && NAV.ctx === "achnotify"){ closeAchNotify(); PAD.prev = pressed; PAD.softHeld = false; return; }
         if (edge(1) && NAV.ctx === "hachnotify"){ closeHAchNotify(); PAD.prev = pressed; PAD.softHeld = false; return; }
+        if (edge(1) && NAV.ctx === "hachieve"){ closeHAchieve(); PAD.prev = pressed; PAD.softHeld = false; return; }
         if (edge(1) && NAV.ctx === "achieve"){ closeAchieve(); PAD.prev = pressed; PAD.softHeld = false; return; }
         // 音量スライダーにフォーカスがあるときは、パッドの左右（十字キー／スティック）は
         // エッジではなく「押している間ずっと」で扱う：最初のフレームで1ステップ、
@@ -6487,6 +7365,16 @@
             if (ACH_HOLD.src !== "pad" || ACH_HOLD.dir !== padAchDir) achHoldStart(padAchDir, "pad", ts);
           } else if (ACH_HOLD.src === "pad") achHoldClear("pad");
         } else if (ACH_HOLD.src === "pad") achHoldClear("pad");
+        // 設定画面では、十字キー上下／スティック上下の押しっぱなしでフォーカス移動を連続させる
+        // （キーボードと同じ仕組み。最初の1ステップは下のエッジ処理が担当し、以後は navHoldTick が繰り返す）
+        if (NAV.ctx === "settings"){
+          var padNavDir = 0;
+          if (pressed[12] || ay < -0.5) padNavDir = -1;
+          else if (pressed[13] || ay > 0.5) padNavDir = 1;
+          if (padNavDir !== 0){
+            if (NAV_HOLD.src !== "pad" || NAV_HOLD.dir !== padNavDir) navHoldStart(padNavDir, "pad", ts);
+          } else if (NAV_HOLD.src === "pad") navHoldClear("pad");
+        } else if (NAV_HOLD.src === "pad") navHoldClear("pad");
         var d = null;
         if (edge(14)) d = "l"; else if (edge(15)) d = "r"; else if (edge(12)) d = "u"; else if (edge(13)) d = "d";
         else if (stickEdge) d = sdir;
@@ -6627,6 +7515,7 @@
         if (NAV.ctx === "diff"){ closeDiffModal(); e.preventDefault(); return; }
         if (NAV.ctx === "settings"){ closeSettings(); e.preventDefault(); return; }
         if (NAV.ctx === "profile"){ closeProfile(); e.preventDefault(); return; }
+        if (NAV.ctx === "hachieve"){ closeHAchieve(); e.preventDefault(); return; }
         if (NAV.ctx === "achieve"){ closeAchieve(); e.preventDefault(); return; }
         if (NAV.ctx === "howto"){ closeHowto(); e.preventDefault(); return; }
         if (NAV.ctx === "online"){ closeOnlineToTitle(); e.preventDefault(); return; }
@@ -6667,6 +7556,16 @@
             e.preventDefault();
             return;
           }
+          // 設定画面では上下キーの押しっぱなしでフォーカス移動を連続させる（音量スライダーと同じ仕組み）。
+          // 最初の1押しで1ステップだけ動き、押しっぱなしの間は navHoldTick が短い間隔で移動を繰り返す
+          // （OSのキーリピート＝e.repeat の keydown では追加で動かさない）
+          if (NAV.ctx === "settings" && (dir === "u" || dir === "d")){
+            var nd = dir === "d" ? 1 : -1;
+            if (!e.repeat) navMove(dir);
+            if (NAV_HOLD.src !== "kb" || NAV_HOLD.dir !== nd) navHoldStart(nd, "kb", performance.now());
+            e.preventDefault();
+            return;
+          }
           // 音量スライダーにフォーカスがあるときは、左右キーはフォーカス移動ではなく音量の調整に使う。
           // 最初の1押しで1ステップだけ動かし、押しっぱなしの間は volHoldTick が連続で動かす
           // （OSのキーリピート＝e.repeat の keydown では追加で動かさない）
@@ -6698,6 +7597,9 @@
       // 実績リストの押しっぱなし連続スクロールも、上下キーを離した時点で止める
       if (e.code === "ArrowUp") achHoldClear("kb", -1);
       if (e.code === "ArrowDown") achHoldClear("kb", 1);
+      // 設定画面の押しっぱなし連続移動も、上下キーを離した時点で止める
+      if (e.code === "ArrowUp") navHoldClear("kb", -1);
+      if (e.code === "ArrowDown") navHoldClear("kb", 1);
       if (e.code === SETTINGS.keys.soft){ KB.soft = false; P.soft = PAD.softHeld; E.soft = PAD.softHeld; }
     });
     document.querySelectorAll(".tbtn").forEach(function(b){
@@ -6747,6 +7649,8 @@
     document.getElementById("btn-profile").addEventListener("click", openProfile);
     document.getElementById("btn-achieve").addEventListener("click", openAchieve);
     document.getElementById("btn-achieve-close").addEventListener("click", closeAchieve);
+    document.getElementById("btn-hachieve-open").addEventListener("click", openHAchieve);
+    document.getElementById("btn-hachieve-close").addEventListener("click", closeHAchieve);
     document.getElementById("btn-achnotify-close").addEventListener("click", closeAchNotify);
     // 実績解除のお知らせは、カードの外側（背景）を押しても閉じられる
     document.getElementById("ach-notify").addEventListener("click", function(e){
@@ -6816,7 +7720,8 @@
       document.getElementById("set-pad-" + i).addEventListener("click", function(){ startCapture("pad", a, "set-pad-" + i); });
     });
     /* 選択系の行：クリック／決定でも次の値へ進める（キーボード／パッドの左右切替と同じ反映・保存） */
-    bindChoiceRow("set-pal-row", "palette");
+    bindChoiceRow("set-color-row", "colorScheme");
+    bindChoiceRow("set-shape-row", "shape");
     bindChoiceRow("set-frame-row", "frame");
     bindChoiceRow("set-bg-row", "bg");
     bindChoiceRow("set-seset-row", "seSet");
@@ -6890,33 +7795,57 @@
         sec.insertBefore(layer, sec.firstChild);
       });
       // 背景テーマ「雲のゆめ／お菓子／深海」用：ステージ内に専用レイヤーを作る（テーマのときだけ CSS で表示される）
-      var CLOUD_POS = [[3,14,250,30,0],[56,8,320,38,1],[76,30,190,24,0],[14,56,290,34,1],[64,64,220,28,0],[34,32,160,22,0],[86,80,260,32,1],[6,84,200,26,0]];
-      var SWEET_FILL = "rgba(255,205,225,.10)", SWEET_DOT = "rgba(70,25,60,.22)";
+      /* 雲のゆめの雲配置 [left%, top%, 幅px, 漂う周期s, 薄い雲か, 種別(0=通常／1=遠景／2=雲海)]：
+         遠景の薄い層＋手前の大きな雲＋下部の雲海で「雲の中」の量感を作る */
+      var CLOUD_POS = [[3,10,250,30,0,0],[56,5,320,38,1,1],[76,26,190,24,0,0],[14,48,290,34,1,0],[64,58,220,28,0,0],[34,28,160,22,0,1],[86,72,260,32,1,0],[40,66,300,36,0,1],[22,34,210,27,1,1],[70,40,240,31,0,0],[-6,84,560,40,0,2],[30,88,640,44,0,2],[58,82,520,38,0,2],[84,90,600,42,0,2]];
+      /* お菓子のモチーフ（明るい地の上で「お菓子」と一目で分かるよう、形ごとに色を持たせる）：
+         0=包みキャンディ／1=クッキー／2=渦巻きキャンディ（ペロペロ）／3=星キャンディ／4=ハートキャンディ／
+         5=カップケーキ／6=ミントキャンディ */
       var SWEET_SHAPES = [
-        '<circle cx="20" cy="20" r="10" fill="' + SWEET_FILL + '"/><path d="M11 20 L2 12 L4 20 L2 28 Z" fill="' + SWEET_FILL + '"/><path d="M29 20 L38 12 L36 20 L38 28 Z" fill="' + SWEET_FILL + '"/>',
-        '<circle cx="20" cy="20" r="12" fill="' + SWEET_FILL + '"/><circle cx="15" cy="16" r="2" fill="' + SWEET_DOT + '"/><circle cx="24" cy="14" r="2" fill="' + SWEET_DOT + '"/><circle cx="17" cy="25" r="2" fill="' + SWEET_DOT + '"/><circle cx="26" cy="23" r="2" fill="' + SWEET_DOT + '"/>',
-        '<circle cx="20" cy="15" r="9" fill="' + SWEET_FILL + '"/><rect x="18.8" y="23" width="2.4" height="13" rx="1.2" fill="' + SWEET_FILL + '"/>',
-        '<path d="M20 3 L24.7 15.2 L37.6 15.6 L27.4 23.6 L30.9 36 L20 28.8 L9.1 36 L12.6 23.6 L2.4 15.6 L15.3 15.2 Z" fill="' + SWEET_FILL + '"/>',
-        '<path d="M20 34 C8 25 4 18 4 12.5 C4 7.5 7.8 4.5 11.8 4.5 C15 4.5 18 6.4 20 9.4 C22 6.4 25 4.5 28.2 4.5 C32.2 4.5 36 7.5 36 12.5 C36 18 32 25 20 34 Z" fill="' + SWEET_FILL + '"/>'
+        '<circle cx="20" cy="20" r="10" fill="rgba(247,109,155,.34)"/><path d="M11 20 L2 12 L4 20 L2 28 Z" fill="rgba(247,109,155,.34)"/><path d="M29 20 L38 12 L36 20 L38 28 Z" fill="rgba(247,109,155,.34)"/><circle cx="16.5" cy="16.5" r="3.2" fill="rgba(255,255,255,.5)"/>',
+        '<circle cx="20" cy="20" r="12.5" fill="rgba(203,145,80,.42)"/><circle cx="15" cy="16" r="2.1" fill="rgba(96,54,22,.5)"/><circle cx="24" cy="14" r="2.1" fill="rgba(96,54,22,.5)"/><circle cx="17" cy="25" r="2.1" fill="rgba(96,54,22,.5)"/><circle cx="26" cy="23" r="2.1" fill="rgba(96,54,22,.5)"/><circle cx="21" cy="19" r="1.6" fill="rgba(96,54,22,.5)"/>',
+        '<rect x="18.6" y="24" width="2.8" height="13" rx="1.4" fill="rgba(190,140,90,.55)"/><circle cx="20" cy="15" r="11.5" fill="rgba(255,240,246,.9)"/><circle cx="20" cy="15" r="8.6" fill="rgba(255,143,181,.75)"/><circle cx="20" cy="15" r="5.4" fill="rgba(255,240,246,.9)"/><circle cx="20" cy="15" r="2.6" fill="rgba(240,80,135,.8)"/><path d="M20 15 c.8-2.8 4.6-3 5.6-.4 c1 3-2.2 5.4-5.2 4.6 c-3.6-1-4.8-5.4-2.2-8.2 c2.4-2.6 7-2 9.2 1.2" fill="none" stroke="rgba(255,255,255,.65)" stroke-width="1.5"/>',
+        '<path d="M20 3 L24.7 15.2 L37.6 15.6 L27.4 23.6 L30.9 36 L20 28.8 L9.1 36 L12.6 23.6 L2.4 15.6 L15.3 15.2 Z" fill="rgba(245,185,30,.45)"/>',
+        '<path d="M20 34 C8 25 4 18 4 12.5 C4 7.5 7.8 4.5 11.8 4.5 C15 4.5 18 6.4 20 9.4 C22 6.4 25 4.5 28.2 4.5 C32.2 4.5 36 7.5 36 12.5 C36 18 32 25 20 34 Z" fill="rgba(240,100,150,.34)"/>',
+        '<path d="M11 22 L29 22 L26.5 36 L13.5 36 Z" fill="rgba(150,110,220,.40)"/><path d="M11 22 L29 22 L28.4 26 L11.6 26 Z" fill="rgba(120,84,190,.40)"/><circle cx="14" cy="19" r="5.4" fill="rgba(255,214,231,.95)"/><circle cx="20" cy="16.5" r="6.4" fill="rgba(255,231,240,.95)"/><circle cx="26" cy="19" r="5.4" fill="rgba(255,214,231,.95)"/><circle cx="20" cy="9" r="3" fill="rgba(230,40,80,.75)"/>',
+        '<circle cx="20" cy="20" r="11.5" fill="rgba(64,190,160,.36)"/><path d="M9.5 15 A11.5 11.5 0 0 1 30.5 15 L20 20 Z" fill="rgba(255,255,255,.55)"/><path d="M9.5 25 A11.5 11.5 0 0 0 30.5 25 L20 20 Z" fill="rgba(255,255,255,.55)"/>'
       ];
-      var SWEET_POS = [[7,12,86,0,8],[22,68,64,1,-10],[38,20,74,2,14],[55,78,92,3,0],[70,14,68,4,-6],[84,56,96,0,18],[12,42,58,3,24],[46,48,62,1,6],[90,86,70,2,-14],[64,36,54,4,10]];
+      var SWEET_POS = [[7,14,92,0,8],[24,66,72,1,-10],[38,22,96,2,0],[56,76,88,3,0],[71,16,76,4,-6],[85,52,104,0,18],[13,44,64,5,0],[46,50,70,6,6],[90,86,84,2,-10],[63,38,60,1,10],[3,80,128,1,-6],[86,78,138,1,8],[30,86,76,0,-14],[52,10,64,4,12]];
+      /* 縁から垂れるクリームの帯のパス（幅1600・つららの深さは位置から決定的に変える） */
+      function creamDripPath(base, varn){
+        var d = "M0 0 H1600 V" + base, x = 1600;
+        while (x > 0){
+          var w = 74 + (x * 37) % 56;
+          var dep = base + 12 + (x * 53) % varn;
+          d += " C " + (x - 5) + " " + dep + ", " + (x - w + 5) + " " + dep + ", " + (x - w) + " " + base;
+          x -= w;
+        }
+        return d + " V0 Z";
+      }
       var BUBBLE_POS = [[8,72,16,9,0],[18,84,10,7,1.5],[30,66,22,11,0.8],[44,80,12,8,2.4],[57,70,18,10,0.4],[68,86,11,7.5,1.9],[79,64,20,10.5,1.1],[90,78,13,8.5,0.2],[24,90,14,9.5,2.8],[63,92,9,7,3.2],[85,94,17,10,2.0],[50,88,10,8,1.4]];
-      ["scr-battle","scr-endless"].forEach(function(secId){
+      ["scr-title","scr-battle","scr-endless"].forEach(function(secId){
         var sec = document.getElementById(secId);
         if (!sec) return;
         var cl = document.createElement("div");
         cl.className = "bg-clouds"; cl.setAttribute("aria-hidden", "true");
         CLOUD_POS.forEach(function(p){
           var s = document.createElement("div");
-          s.className = "bgc" + (p[4] ? " light" : "");
+          s.className = "bgc" + (p[4] ? " light" : "") + (p[5] === 1 ? " far" : p[5] === 2 ? " sea" : "");
           s.style.left = p[0] + "%"; s.style.top = p[1] + "%";
-          s.style.width = p[2] + "px"; s.style.height = Math.round(p[2] * 0.26) + "px";
+          s.style.width = p[2] + "px"; s.style.height = Math.round(p[2] * (p[5] === 2 ? 0.17 : 0.26)) + "px";
           s.style.animationDuration = p[3] + "s";
           cl.appendChild(s);
         });
         sec.insertBefore(cl, sec.firstChild);
         var sw = document.createElement("div");
         sw.className = "bg-sweetsfx"; sw.setAttribute("aria-hidden", "true");
+        // 上の縁から垂れるクリーム（奥にピンク、手前に白の2層）
+        [["back", "#ffc7dd", 20, 44], ["", "#fffdf8", 14, 30]].forEach(function(cd){
+          var drip = document.createElement("div");
+          drip.className = "bg-cream" + (cd[0] ? " " + cd[0] : "");
+          drip.innerHTML = '<svg viewBox="0 0 1600 120" preserveAspectRatio="none" aria-hidden="true"><path d="' + creamDripPath(cd[2], cd[3]) + '" fill="' + cd[1] + '"/></svg>';
+          sw.appendChild(drip);
+        });
         SWEET_POS.forEach(function(p){
           var s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
           s.setAttribute("viewBox", "0 0 40 40");
@@ -6929,6 +7858,31 @@
         sec.insertBefore(sw, sec.firstChild);
         var bb = document.createElement("div");
         bb.className = "bg-bubbles"; bb.setAttribute("aria-hidden", "true");
+        // 差し込む光の筋（上から斜めに落ちる淡い帯）
+        var RAY_POS = [[10,170,11,0],[36,100,8.5,1.6],[60,210,12,0.8],[83,120,9.5,2.4]];
+        RAY_POS.forEach(function(p){
+          var r = document.createElement("div");
+          r.className = "bgray";
+          r.style.left = p[0] + "%"; r.style.width = p[1] + "px";
+          r.style.animationDuration = p[2] + "s"; r.style.animationDelay = p[3] + "s";
+          bb.appendChild(r);
+        });
+        // 揺れる海藻の層（奥の層→手前の層の順に敷く）
+        var WEED_FILL = ["rgba(38,140,95,.30)", "rgba(64,190,120,.38)", "rgba(120,220,160,.26)"];
+        var WEED_SHAPES = [
+          '<path d="M30 120 C16 92 44 78 30 52 C20 33 34 18 28 2 C38 14 36 30 40 44 C46 66 20 84 30 120 Z"/>',
+          '<path d="M18 120 C10 88 26 70 18 44 C12 26 22 12 17 0 C26 10 24 24 27 38 C31 58 14 76 18 120 Z"/><path d="M42 120 C36 96 48 82 42 60 C37 44 45 30 41 18 C48 28 47 40 49 52 C52 70 38 88 42 120 Z"/>',
+          '<path d="M30 120 C12 96 14 66 22 40 C27 24 24 10 30 0 C36 10 33 24 38 40 C46 66 48 96 30 120 Z"/>'
+        ];
+        var WEED_POS = [[1,64,190,0,0,9.5,0],[16,50,150,1,0,7.8,1.2],[31,74,230,2,0,10.5,0.6],[47,54,160,0,1,8.6,2.0],[63,70,215,1,0,9.8,1.5],[78,52,145,2,2,7.4,0.3],[92,66,200,0,1,10.2,2.6]];
+        WEED_POS.forEach(function(p){
+          var w = document.createElement("div");
+          w.className = "bgweed";
+          w.style.left = p[0] + "%"; w.style.width = p[1] + "px"; w.style.height = p[2] + "px";
+          w.style.animationDuration = p[5] + "s"; w.style.animationDelay = p[6] + "s";
+          w.innerHTML = '<svg viewBox="0 0 60 120" preserveAspectRatio="none" aria-hidden="true"><g fill="' + WEED_FILL[p[3] % 3] + '">' + WEED_SHAPES[p[3]] + "</g></svg>";
+          bb.appendChild(w);
+        });
         BUBBLE_POS.forEach(function(p){
           var s = document.createElement("span");
           s.className = "bgb";
@@ -7030,7 +7984,8 @@
       document.querySelectorAll(".overlay").forEach(function(ov){ sheetObs.observe(ov, {attributes:true, attributeFilter:["class"]}); });
     }
     loadBest();
-    applyPalette(SETTINGS.palette);
+    applyColorScheme(SETTINGS.colorScheme);
+    applyShape(SETTINGS.shape);
     applyFrame(SETTINGS.frame);
     applyBg(SETTINGS.bg);
     syncDiffUI();
