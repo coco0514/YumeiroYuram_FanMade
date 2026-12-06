@@ -848,6 +848,20 @@
       #chant-fx.side-c .chant-banner-main{ background:linear-gradient(180deg,#c3b3ff,#8a6fe8); box-shadow:0 10px 30px rgba(138,111,232,.5); }
       .chant-banner-sub{ margin-top:12px; font-size:24px; font-weight:800; color:var(--ink); }
       .chant-banner-sub span{ background:rgba(255,255,255,.92); border-radius:999px; padding:4px 20px; box-shadow:0 3px 10px rgba(160,90,140,.25); }
+      /* 相手の詠唱開始を知らせる大バナー：相手（CPU／オンラインの相手）が詠唱した瞬間だけ、
+         画面中央に大きく出て短時間（約1.5秒）で消える。自分の詠唱では出さない。
+         pointer-events は切ってあるのでプレイの邪魔にはならない */
+      #opp-chant-banner{ position:absolute; left:0; right:0; top:36%; display:none; justify-content:center; pointer-events:none; z-index:45; }
+      #opp-chant-banner.show{ display:flex; }
+      #opp-chant-banner span{ display:inline-block; font-size:64px; font-weight:800; letter-spacing:.06em; color:#fff; padding:18px 52px; border-radius:999px; white-space:nowrap;
+        background:linear-gradient(180deg,#c3b3ff,#8a6fe8); border:4px solid #ffd94d;
+        box-shadow:0 12px 34px rgba(80,50,180,.55), 0 0 22px rgba(255,217,77,.5); text-shadow:0 3px 0 rgba(60,30,140,.4); }
+      #opp-chant-banner.show span{ animation:oppchantpop 1.5s ease-out forwards; }
+      @keyframes oppchantpop{ 0%{ opacity:0; transform:scale(.6); } 12%{ opacity:1; transform:scale(1.07); } 20%{ transform:scale(1); } 78%{ opacity:1; } 100%{ opacity:0; transform:translateY(-10px); } }
+      @media (prefers-reduced-motion: reduce){
+        #opp-chant-banner.show span{ animation:oppchantfade 1.5s linear forwards; }
+      }
+      @keyframes oppchantfade{ 0%{ opacity:0; } 10%{ opacity:1; } 80%{ opacity:1; } 100%{ opacity:0; } }
       /* 詠唱側の盤面と魔法力の円の金色グロー */
       .b-wrap.gold-glow{ border-color:#f5b921 !important; box-shadow:0 0 0 4px rgba(255,205,80,.65), 0 0 34px 8px rgba(255,190,40,.75) !important; }
       .magic-wrap.gold-glow .b-circle{ border-color:#f5b921 !important; box-shadow:0 0 0 4px rgba(255,205,80,.55), 0 0 34px 10px rgba(255,190,40,.8), inset 0 0 0 4px rgba(255,255,255,.14) !important; }
@@ -927,6 +941,11 @@
       /* ピンクは「現在選択中（キーボードカーソルの位置）」を示すためだけに使う。
          前回選んだ難易度がピンクで残る表示はせず、オレンジのフォーカス枠もこのポップアップでは出さない */
       #ov-diff .diff-btn.nav-focus{ outline:none !important; background:linear-gradient(180deg,#ffa4c4,#f76d9b); color:#fff; border-color:#f76d9b; box-shadow:0 4px 0 #d84f7f, 0 8px 16px rgba(247,109,155,.35); }
+      /* エンドレスの時間設定ポップアップも、難易度ポップアップとまったく同じ見た目・操作感にする */
+      #ov-endless-mode{ z-index:26; }
+      #ov-endless-mode .diff-btn.nav-focus{ outline:none !important; background:linear-gradient(180deg,#ffa4c4,#f76d9b); color:#fff; border-color:#f76d9b; box-shadow:0 4px 0 #d84f7f, 0 8px 16px rgba(247,109,155,.35); }
+      .diff-btn .diff-sub{ font-size:12.5px; font-weight:700; color:var(--ink-soft); text-align:right; }
+      .diff-btn.nav-focus .diff-sub{ color:#ffe3ee; }
       /* タイトル画面も難易度選択と同じ方式：オレンジの枠ではなく、選択中のボタン自体をピンクにする。
          対象はメニューのボタンとプロフィールボタン（タイトル画面で .nav-focus が付く要素はこの2種だけ） */
       #scr-title .btn.nav-focus{ outline:none !important; background:linear-gradient(180deg,#ffa4c4,#f76d9b); color:#fff; box-shadow:0 4px 0 #d84f7f, 0 8px 16px rgba(247,109,155,.35); }
@@ -1157,6 +1176,7 @@
       <!-- 第7段階演出レイヤー -->
       <div id="battle-countdown"><span id="battle-countdown-num">3</span></div>
       <div id="chant-fx"><div class="chant-flash"></div><div class="chant-ripple"></div><div class="chant-banner"><div class="chant-banner-main">詠唱！</div><div class="chant-banner-sub"><span id="chant-banner-sub"></span></div></div></div>
+      <div id="opp-chant-banner"><span>相手が詠唱しました！</span></div>
       <div id="settle-fx">
         <div id="settle-flash"></div>
         <div class="settle-orb p" id="settle-orb-p"><span class="so-num" id="settle-orb-num-p">0</span></div>
@@ -1263,7 +1283,7 @@
           <div class="score-row cur"><span class="sr-label">現在の記録</span><span class="sr-val" id="sc-cur-magic">0</span></div>
           <div class="score-row best"><span class="sr-label">最高記録</span><span class="sr-val" id="sc-best-magic">0</span></div>
         </div>
-        <div class="score-note">盤面が全てうまった時に詠唱ができない、または、のこり時間が0になるとおしまいです</div>
+        <div class="score-note" id="e-score-note">盤面が全てうまった時に詠唱ができない、または、のこり時間が0になるとおしまいです</div>
       </div>
       <div class="totals-row e-totals">
         <div class="tot-pill"><span class="tot-stars" id="stars-e">★ ×0.0</span></div>
@@ -1278,7 +1298,7 @@
         <button class="tbtn" data-eact="hard">⤓ ハードドロップ</button>
         <button class="tbtn chant" data-eact="chant">詠唱</button>
       </div>
-      <div class="timebar-row e-timebar">
+      <div class="timebar-row e-timebar" id="e-timebar">
         <span class="timebar-medal" aria-hidden="true">⏱</span>
         <div class="timebar"><div class="timebar-fill" id="e-time-fill" style="width:100%;"></div></div>
         <span class="timebar-num" id="e-time-num">のこり 90.0 秒</span>
@@ -1410,6 +1430,22 @@
         </div>
         <div class="btns">
           <button class="btn sub" id="diff-cancel">キャンセル</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- エンドレスの時間設定選択（タイトルで「エンドレス」を押したときだけ開くポップアップ。
+         難易度ポップアップと同じ操作感：選んだ瞬間に開始する） -->
+    <div class="overlay" id="ov-endless-mode">
+      <div class="card" style="max-width:400px;">
+        <h2>エンドレス</h2>
+        <p style="text-align:center; margin:0 0 12px;">遊び方を選ぶと、すぐに始まる。</p>
+        <div class="diff-list">
+          <button class="diff-btn" id="emode-0">90秒から<span class="diff-sub">通常</span></button>
+          <button class="diff-btn" id="emode-1">時間制限なし<span class="diff-sub">盤面が埋まるまで</span></button>
+        </div>
+        <div class="btns">
+          <button class="btn sub" id="emode-cancel">キャンセル</button>
         </div>
       </div>
     </div>
@@ -1549,7 +1585,7 @@
     <!-- エンドレス結果 -->
     <div class="overlay" id="ov-endless-result">
       <div class="card" style="max-width:440px;">
-        <div class="result-title" style="color:#2f9e63;">時間切れ！</div>
+        <div class="result-title" id="e-result-title" style="color:#2f9e63;">時間切れ！</div>
         <p style="text-align:center;">エンドレスの記録</p>
         <div class="e-result-rows" id="e-result-rows"></div>
         <div class="btns">
@@ -2273,7 +2309,7 @@
         if (improved) startEndlessChant(false, "盤面満杯の瞬間に役が成立／段階上昇 → 自動詠唱（半減なし）");
         else {
           addLog("エンドレス：盤面が全部埋まって詠唱できないため終了");
-          endlessGameOver();
+          endlessGameOver("full");
         }
         return;
       }
@@ -2413,8 +2449,11 @@
     }
 
     /* ================= CPU思考 =================
-       配置の賢さは全難易度共通で最高レベル：評価は難易度に一切依存しない。
-       探索はビームサーチ（現在のツモ＋見えているNEXT3つ＝最大4手先）。
+       探索はビームサーチ（見えているツモを先読みする）。評価関数そのものは
+       全難易度で共通だが、ふつう／よわいは「思考を浅く」して弱くする（第10弾）：
+       読みの深さ（何手先まで読むか）・評価ノイズ・上位候補からのミス手・
+       早すぎる詠唱判断を CPU_THINK で難易度ごとに変える。落とす速さは変えない。
+       つよい／あくむは従来どおり（4手先読み・ノイズなし・常に最善手）で現状維持。
        評価関数は「即時の魔法力」だけでなく、役ごとのシャンテン（成立までに不足して
        いる図形／マスの数）を中心に、未完成図形の完成見込み・複数役の同時成立の
        可能性・盤面の汚さ（穴／ゴミ／孤立）・危険度を評価する。
@@ -2656,14 +2695,38 @@
       var res = resolveGrid(g);
       return { score: evaluateBoard(g, res.removed + above), grid: g };
     }
+    /* 難易度ごとの「思考の浅さ」（第10弾）。落とす速さ（DIFFS.cycle）は一切変えず、
+       考える深さと判断の正確さだけで弱くする：
+       depth＝先読みするツモの数（現在のツモを含む。4＝NEXT3つまで読む従来仕様）。
+       noise＝最初の手の評価値へ混ぜるノイズの幅（±この値で無作為にずらす）。
+       blunderP／blunderTop＝その確率で、最善手ではなく上位 blunderTop 件の候補から
+       無作為に1つ選ぶ。候補は常に評価上位陣なので、露骨な自滅手にはならず
+       「考えが浅い相手」として自然に弱くなる。
+       chantAt＝詠唱判断の浅さ：この魔法力に達したら、盤面の伸びしろを読まずに
+       早めに詠唱してしまう基準（0＝使わない。つよい／あくむは従来の判断のまま）。
+       数値はミラー対戦（同難易度同士）のシミュレーションで、1ラウンド終了時点の
+       平均魔法力が ふつう≒5,000／よわい≒3,000 になるよう調整したもの
+       （つよい／あくむ相当の従来思考では同条件で≒7,400） */
+    var CPU_THINK = {
+      weak:     { depth:1, noise:2000, blunderP:0.35, blunderTop:7, chantAt:3500 },
+      normal:   { depth:2, noise:1400, blunderP:0.22, blunderTop:5, chantAt:5000 },
+      strong:   { depth:4, noise:0, blunderP:0, blunderTop:0, chantAt:0 },
+      nightmare:{ depth:4, noise:0, blunderP:0, blunderTop:0, chantAt:0 }
+    };
+    function cpuThink(pl){
+      if (isGraceCPU(pl)) return CPU_THINK.nightmare; // 猶予中のCPUは従来どおり最速・最善で動く
+      return CPU_THINK[SETTINGS.cpuDiff] || CPU_THINK.normal;
+    }
     function planCPUMove(pl){
       if (!pl.piece) return;
-      // 全難易度共通：常に最善手を選ぶ（ランダムなミス手は入れない）。
-      // ビームサーチ：現在のツモ＋見えているNEXT（3ペア）までを複数手先読みする。
+      var think = cpuThink(pl);
+      // ビームサーチ：現在のツモ＋見えているNEXTまでを先読みする。ただし読む深さは
+      // 難易度で変わる（ふつうはNEXT1つまで、よわいは現在のツモだけ）。
       // プレイヤーが知り得ない未来（キューの先＝見えていないツモ）は使わない
       var seq = [{ca:pl.piece.ca, cb:pl.piece.cb}];
       for (var qi = 0; qi < 3 && pl.queue && qi < pl.queue.length; qi++)
         seq.push({ca:pl.queue[qi][0], cb:pl.queue[qi][1]});
+      seq = seq.slice(0, Math.max(1, think.depth));
       var W = [1.0, 0.7, 0.5, 0.35]; // 手が先になるほど割引（今の手の評価を最も重く見る）
       var beam = [{grid:pl.grid, value:0, first:null}];
       for (var d = 0; d < seq.length; d++){
@@ -2681,7 +2744,25 @@
         next.sort(function(a, b){ return b.value - a.value; });
         beam = next.slice(0, 10);
       }
-      pl.plan = (beam.length && beam[0].first) || {rot:0, tx:2};
+      if (!beam.length || !beam[0].first){ pl.plan = {rot:0, tx:2}; return; }
+      // つよい／あくむ（と猶予中のCPU）は従来どおり常に最善手を選ぶ
+      if (!think.noise && !think.blunderP){ pl.plan = beam[0].first; return; }
+      // ふつう／よわい：最初の手ごとに最良値を集め、評価ノイズを混ぜて並べ直し、
+      // たまに上位候補の中から最善でない手を選ぶ（浅い思考の再現）
+      var byFirst = {}, order = [];
+      beam.forEach(function(n){
+        var k = n.first.rot + "," + n.first.tx;
+        if (!byFirst[k]){ byFirst[k] = n; order.push(k); }
+        else if (byFirst[k].value < n.value) byFirst[k] = n;
+      });
+      var cands = order.map(function(k){ return byFirst[k]; });
+      if (think.noise) cands.forEach(function(n){ n.value += (Math.random() * 2 - 1) * think.noise; });
+      cands.sort(function(a, b){ return b.value - a.value; });
+      if (think.blunderP && cands.length > 1 && Math.random() < think.blunderP){
+        pl.plan = cands[rnd(Math.min(think.blunderTop, cands.length))].first;
+        return;
+      }
+      pl.plan = cands[0].first;
     }
     // CPUの現在のタイミング（難易度）。難易度の速さは「ツモ1個を落とす周期」で決まる：
     // ツモが出現してから、その周期の中で移動・回転の操作を行い、最後にハードドロップで
@@ -2783,6 +2864,11 @@
       var oppMagic = opp ? opp.magic : 0;
       // トドメ：この詠唱で相手HPを削り切れる見込みなら即詠唱（猶予中の反撃で逆転されにくい余裕も見る）
       if (opp && pl.magic > oppMagic && pl.magic >= opp.hp + 1500) return true;
+      // ふつう／よわいは詠唱の判断も浅い：低めの基準（CPU_THINK.chantAt）に達したら、
+      // 下の「盤面の成熟」チェックを読まずに早めに詠唱してしまう（第10弾）。
+      // つよい／あくむは chantAt=0 で、この分岐には入らない
+      var think = cpuThink(pl);
+      if (think.chantAt && pl.magic >= think.chantAt) return true;
       /* 盤面の成熟が詠唱の必須条件：魔法力の土台は図形数（(図形数−3)×1000）なので、
          図形数が少ないうち／盤面に空きが多く残っているうちは基本的に詠唱しない。
          詠唱は盤面がほぼ完成してから。例外は「次のツモで埋まり切る」強制条件と、
@@ -2862,6 +2948,19 @@
       ["bwrap-p", "bwrap-c"].forEach(function(id){ var el = document.getElementById(id); if (el) el.classList.remove("gold-glow"); });
       ["magic-wrap-p", "magic-wrap-c"].forEach(function(id){ var el = document.getElementById(id); if (el) el.classList.remove("gold"); });
     }
+    /* 相手が詠唱を開始した瞬間だけ、画面中央に大きく「相手が詠唱しました！」を出す（約1.5秒で消える）。
+       呼び出しは startChant の相手側（by === "C"）の経路だけに置き、自分の詠唱では出さない。
+       CPU戦・オンライン戦（remoteChant 経由）・猶予中の反撃詠唱のいずれも startChant を通る */
+    var oppChantBannerTimer = null;
+    function showOppChantBanner(){
+      var el = document.getElementById("opp-chant-banner");
+      if (!el) return;
+      el.classList.remove("show");
+      void el.offsetWidth; // アニメーションを最初から再生し直す
+      el.classList.add("show");
+      if (oppChantBannerTimer) clearTimeout(oppChantBannerTimer);
+      oppChantBannerTimer = setTimeout(function(){ el.classList.remove("show"); }, 1550);
+    }
     // 詠唱できるのはウィンドウが開いている間だけ（役が残っているだけでは不可）。演出中も不可。
     // 判定は左右共通の単一実装にし、プレイヤー／CPUで条件が食い違わないようにする
     function canChantSide(pl, side){
@@ -2882,6 +2981,7 @@
         chanter.piece = null; chanter.pendingSpawn = false;
         chanter.windowOpen = false;
         playSE("chant");
+        if (by === "C") showOppChantBanner(); // 相手の反撃詠唱も大きく知らせる
         if (by === "P") achOnChant(chanter.stars, chanter.magic); // 実績：詠唱系（反撃詠唱も数える）
         addLog((by === "P" ? "あなた" : "CPU") + "が猶予中に反撃詠唱（確定値 " + chanter.magic + "）→ 精算へ");
         showMsg(by === "P" ? "反撃詠唱！ そのまま精算へ" : oppName() + "が反撃詠唱！ そのまま精算へ");
@@ -2908,6 +3008,7 @@
       if (by === "P" && C.piece){ C.holdAcc = HOLD_MS; C.aiAcc = 0; C.cycleElapsed = 0; cpuScheduleNext(C); }
       // 詠唱開始の演出（手動・CPU・満杯時の自動詠唱すべて同じ演出）
       showChantFx(by, chanter.magic, "相手の猶予 あと5手");
+      if (by === "C") showOppChantBanner(); // 相手の詠唱開始を画面中央に大きく知らせる（自分の詠唱では出さない）
       playSE("chant"); // SE：詠唱（手動・CPU・自動・強制の全経路がここを通る）
       addLog((by === "P" ? "あなた" : "CPU") + "が詠唱" + (opts.halved ? "（半減確定 " + chanter.magic + "）" : "（確定値 " + chanter.magic + "）") + " → 相手に猶予5手");
       showMsg(by === "P" ? "詠唱！ " + oppName() + "に5手の猶予" : oppName() + "が詠唱！ あなたに5手の猶予");
@@ -4025,14 +4126,16 @@
           function(){ G.state = "endless"; spawnPiece(E); }, renderEndless);
       } else if (G.state === "endless"){
         // 役がそろった時の演出中はタイマーを止める（本家仕様）。演出が終われば再開する
+        // 時間制限なし（EN.unlimited）では残り時間の概念自体がない：減算も時間切れ判定もせず、
+        // 経過時間（遊んだ時間）だけを通常と同じ物差しで数え続ける（記録・実績は共通）
         if (!fxBusy(E)){
-          EN.timeLeft -= dt / 1000;
+          if (!EN.unlimited) EN.timeLeft -= dt / 1000;
           EN.elapsed += dt / 1000;
         }
         achEndlessSurvival(); // 実績：180秒／300秒／600秒生存（1回の挑戦の経過時間で判定）
-        if (EN.timeLeft <= 0){
+        if (!EN.unlimited && EN.timeLeft <= 0){
           EN.timeLeft = 0;
-          endlessGameOver();
+          endlessGameOver("time");
         } else {
           stepPlayer(E, dt);
           renderEndless();
@@ -4074,7 +4177,7 @@
 
     /* ================= エンドレスモード ================= */
     var EN = {
-      timeLeft:90, elapsed:0, barMax:90,
+      timeLeft:90, elapsed:0, barMax:90, unlimited:false,
       shapes:0, yaku:0, connect:0, magicTotal:0,
       wait:null, cdT:0, lowCd:null,
       best:{time:0, shapes:0, yaku:0, connect:0, magic:0, chants:0}
@@ -4143,9 +4246,12 @@
       E.windowOpen = false;
       playSE("chant"); // SE：詠唱（エンドレス）
       G.state = "endless-wait";
-      EN.wait = { t:0, dur:3000, magic:magicVal, seconds:secs, from:EN.timeLeft, to:EN.timeLeft + secs };
+      // 時間制限なしでは時間加算もない：変換演出（魔法力→秒の表示）自体を行わず、盤面替えだけを行う
+      EN.wait = { t:0, dur:3000, magic:magicVal, seconds:EN.unlimited ? 0 : secs, from:EN.timeLeft, to:EN.unlimited ? EN.timeLeft : EN.timeLeft + secs };
       if (EN.wait.to > EN.barMax) EN.barMax = EN.wait.to;
-      showMsg(reason ? reason : ("詠唱成立！ 魔法力 " + magicVal + " → +" + secs.toFixed(1) + " 秒"));
+      showMsg(reason ? reason : (EN.unlimited
+        ? ("詠唱成立！ 魔法力 " + magicVal)
+        : ("詠唱成立！ 魔法力 " + magicVal + " → +" + secs.toFixed(1) + " 秒")));
       renderEndless();
       return true;
     }
@@ -4177,9 +4283,13 @@
       });
       if (changed) saveBest();
     }
-    function endlessGameOver(){
+    function endlessGameOver(reason){
       G.state = "endless-over";
       E.piece = null; E.pendingSpawn = false;
+      // 終了の見出しは理由に合わせる：時間切れは「時間切れ！」、盤面が埋まって
+      // 詠唱できなかったとき（時間制限なしの唯一の終了条件）は「盤面いっぱい！」
+      var ert = document.getElementById("e-result-title");
+      if (ert) ert.textContent = (reason === "full" || EN.unlimited) ? "盤面いっぱい！" : "時間切れ！";
       var cur = { time:Math.floor(EN.elapsed), shapes:EN.shapes, yaku:EN.yaku, connect:EN.connect, magic:EN.magicTotal };
       var isNew = {};
       ["time","shapes","yaku","connect","magic"].forEach(function(k){
@@ -4222,7 +4332,7 @@
         var w = EN.wait, pr = Math.min(1, w.t / w.dur);
         numEl._disp = Math.round(w.magic * (1 - pr));
         numEl.textContent = numEl._disp;
-        convEl.textContent = "+" + (w.seconds * pr).toFixed(1) + " 秒";
+        convEl.textContent = EN.unlimited ? "" : ("+" + (w.seconds * pr).toFixed(1) + " 秒");
         dispTime = w.from + w.seconds * pr; // バーは回復分だけ伸びていく（タイマー自体は停止中）
       } else if (G.state === "endless-wipe"){
         // 詠唱で使い切った魔法力は変換演出で既に0まで下がり切っている。
@@ -4241,7 +4351,7 @@
           numEl._disp = ediff > 0 ? Math.min(E.magic, numEl._disp + estep) : Math.max(E.magic, numEl._disp - estep);
         }
         numEl.textContent = numEl._disp;
-        convEl.textContent = (G.state === "endless" && E.windowOpen) ? ("詠唱で +" + (E.magic / 1000).toFixed(1) + " 秒") : "";
+        convEl.textContent = (!EN.unlimited && G.state === "endless" && E.windowOpen) ? ("詠唱で +" + (E.magic / 1000).toFixed(1) + " 秒") : "";
       }
       // 減点が増えたら、円の上部に「−250」のようなポップを出す。
       // 出すのは実際にゆめぐもが消滅した瞬間（プレイ中）だけ：開始時・カウントダウン中・
@@ -4273,18 +4383,22 @@
       var ecir = document.getElementById("e-magic-circle");
       if (ecir){ ecir.classList.toggle("ring-on", canEndlessChant()); ecir.classList.toggle("gold", canEndlessChant()); }
       updatePie(E, "e");
-      // 残り時間バー
-      if (dispTime > EN.barMax) EN.barMax = dispTime;
-      var fill = document.getElementById("e-time-fill");
-      fill.style.width = Math.max(0, Math.min(100, dispTime / EN.barMax * 100)) + "%";
-      fill.classList.toggle("low", dispTime <= 10 && G.state === "endless");
-      document.getElementById("e-time-num").textContent = "のこり " + dispTime.toFixed(1) + " 秒";
+      // 残り時間バー：時間制限なしではバーごと（「のこりN秒」表示も含め）出さない
+      var tbarEl = document.getElementById("e-timebar");
+      if (tbarEl) tbarEl.style.display = EN.unlimited ? "none" : "";
+      if (!EN.unlimited){
+        if (dispTime > EN.barMax) EN.barMax = dispTime;
+        var fill = document.getElementById("e-time-fill");
+        fill.style.width = Math.max(0, Math.min(100, dispTime / EN.barMax * 100)) + "%";
+        fill.classList.toggle("low", dispTime <= 10 && G.state === "endless");
+        document.getElementById("e-time-num").textContent = "のこり " + dispTime.toFixed(1) + " 秒";
+      }
       // 残り5秒以下の警告カウントダウン：大きな数字（5→1）を毎秒ポップ表示し、カウント音を鳴らす。
       // 判定はタイマー実値（EN.timeLeft）で行う。詠唱で回復して5秒を超えたら消え、
       // 再び5秒以下になればまた表示される（EN.lowCd を戻すことで再ポップする）
       var lowEl = document.getElementById("e-lowcd");
       if (lowEl){
-        if (G.state === "endless" && EN.timeLeft <= 5 && EN.timeLeft > 0){
+        if (!EN.unlimited && G.state === "endless" && EN.timeLeft <= 5 && EN.timeLeft > 0){
           var lowNum = document.getElementById("e-lowcd-num");
           var ln = Math.ceil(EN.timeLeft);
           lowEl.style.display = "flex";
@@ -4300,7 +4414,25 @@
         }
       }
     }
-    function startEndless(){
+    /* エンドレスの時間設定ポップアップ：タイトルで「エンドレス」を押したときだけ開く。
+       難易度ポップアップと同じ操作感で、選んだ瞬間に開始する（開始は chooseEndlessMode） */
+    function openEndlessModeModal(){
+      document.getElementById("ov-endless-mode").classList.add("show");
+      navSetCtx("endlessmode", "emode-0");
+    }
+    function closeEndlessModeModal(){
+      document.getElementById("ov-endless-mode").classList.remove("show");
+      navSetCtx("title", "btn-endless");
+    }
+    function chooseEndlessMode(unlimited){
+      document.getElementById("ov-endless-mode").classList.remove("show");
+      startEndless(unlimited);
+    }
+    // unlimited が真理値で渡されたときだけ時間設定を切り替える。引数なしの再開
+    // （結果画面の「もう一度挑戦」／ポーズからの「最初からやり直す」）は、
+    // 直前の挑戦と同じ時間設定のまま始める
+    function startEndless(unlimited){
+      if (typeof unlimited === "boolean") EN.unlimited = unlimited;
       G.mode = "endless"; G.settlePending = false;
       unlockAch("endless-play"); // 実績：エンドレスモードで1回遊ぶ
       updateProfiles(); // 円の上に自分のプロフィールを表示する
@@ -4312,6 +4444,14 @@
       holdBgmForCountdown("endless"); // カウントダウン中は無音。BGMは「スタート！」表示後に再生位置0から開始
       loadBest();
       EN.timeLeft = 90; EN.elapsed = 0; EN.barMax = 90;
+      // 時間設定に合わせて、時間バーと SCORE パネルの説明文を開始時点で切り替える
+      // （バー自体の出し分けは renderEndless でも毎フレーム保つ）
+      var tbarStart = document.getElementById("e-timebar");
+      if (tbarStart) tbarStart.style.display = EN.unlimited ? "none" : "";
+      var snote = document.getElementById("e-score-note");
+      if (snote) snote.textContent = EN.unlimited
+        ? "時間制限なし。盤面が全てうまった時に詠唱ができないとおしまいです"
+        : "盤面が全てうまった時に詠唱ができない、または、のこり時間が0になるとおしまいです";
       EN.shapes = 0; EN.yaku = 0; EN.connect = 0; EN.magicTotal = 0; EN.chants = 0;
       EN.wait = null; EN.cdT = 0; EN.cdPhase = -1; EN.cdToken = (EN.cdToken || 0) + 1;
       EN.lowCd = null; // 前のランの警告カウントダウン表示を持ち越さない
@@ -5890,10 +6030,11 @@
         holder.appendChild(s);
       }
     }
-    /* CPU難易度4段階：配置の賢さ（評価関数）は全難易度で最高レベルに統一し、
-       ミス率のような「わざと下手になる」調整は入れない。
-       落とし方は全難易度で急降下（ハードドロップ）に統一し、難易度の差は
-       「ゆめぐも（ツモ）1個を落とす周期」だけで付ける：あくむは0.4秒に1個。
+    /* CPU難易度4段階：落とし方は全難易度で急降下（ハードドロップ）に統一し、
+       速さの差は「ゆめぐも（ツモ）1個を落とす周期」で付ける：あくむは0.4秒に1個。
+       ふつう／よわいについては第10弾で、周期（速さ）はそのままに「思考の浅さ」
+       （CPU_THINK：読みの深さ・評価ノイズ・ミス手・早い詠唱）でも弱くしている。
+       つよい／あくむの思考は従来どおりで変更なし。
        よわい／ふつう／つよいは、出現→ロックまでの平均が従来の体感
        （よわい約3.1秒／ふつう約2.3秒／つよい約1.7秒）になる周期にする。
        各ツモの周期の中で移動・回転の操作を行い、最後にハードドロップで確定させる。
@@ -6524,6 +6665,8 @@
       title: buildTitleTable(),
       diff: tableFromGroups([
         {axis:"v", ids:["diff-0","diff-1","diff-2","diff-3","diff-cancel"]}]),
+      endlessmode: tableFromGroups([
+        {axis:"v", ids:["emode-0","emode-1","emode-cancel"]}]),
       battle: tableFromGroups([
         {axis:"h", ids:["btn-menu"]}]),
       endless: tableFromGroups([
@@ -6598,7 +6741,7 @@
       if (el && navIsVisible(NAV.id)) el.click();
     }
     function isMenuCtx(){
-      return ["title","diff","pause","settings","profile","achieve","hachieve","achnotify","hachnotify","howto","result","endlessresult","online","tenkey","netend"].indexOf(NAV.ctx) >= 0;
+      return ["title","diff","endlessmode","pause","settings","profile","achieve","hachieve","achnotify","hachnotify","howto","result","endlessresult","online","tenkey","netend"].indexOf(NAV.ctx) >= 0;
     }
     // マウスで押したボタンへフォーカスを同期する（現在の文脈の表にある場合だけ）
     document.addEventListener("click", function(e){
@@ -7419,6 +7562,7 @@
           // 実績ウィンドウ／解除通知パネルのキャンセルは、この分岐より上で先に処理済み
           if (NAV.ctx === "tenkey") closeTenkey(false);
           else if (NAV.ctx === "diff") closeDiffModal();
+          else if (NAV.ctx === "endlessmode") closeEndlessModeModal();
           else if (NAV.ctx === "settings") closeSettings();
           else if (NAV.ctx === "profile") closeProfile();
           else if (NAV.ctx === "howto") closeHowto();
@@ -7540,6 +7684,7 @@
         if (NAV.ctx === "achnotify"){ closeAchNotify(); e.preventDefault(); return; }
         if (NAV.ctx === "hachnotify"){ closeHAchNotify(); e.preventDefault(); return; }
         if (NAV.ctx === "diff"){ closeDiffModal(); e.preventDefault(); return; }
+        if (NAV.ctx === "endlessmode"){ closeEndlessModeModal(); e.preventDefault(); return; }
         if (NAV.ctx === "settings"){ closeSettings(); e.preventDefault(); return; }
         if (NAV.ctx === "profile"){ closeProfile(); e.preventDefault(); return; }
         if (NAV.ctx === "hachieve"){ closeHAchieve(); e.preventDefault(); return; }
@@ -7754,8 +7899,11 @@
     }, {passive:false});
     document.getElementById("btn-start").addEventListener("click", openDiffModal);
     document.getElementById("diff-cancel").addEventListener("click", closeDiffModal);
-    document.getElementById("btn-endless").addEventListener("click", startEndless);
-    document.getElementById("btn-e-again").addEventListener("click", startEndless);
+    document.getElementById("btn-endless").addEventListener("click", openEndlessModeModal);
+    document.getElementById("emode-0").addEventListener("click", function(){ chooseEndlessMode(false); });
+    document.getElementById("emode-1").addEventListener("click", function(){ chooseEndlessMode(true); });
+    document.getElementById("emode-cancel").addEventListener("click", closeEndlessModeModal);
+    document.getElementById("btn-e-again").addEventListener("click", function(){ startEndless(); });
     document.getElementById("btn-e-totitle").addEventListener("click", toTitle);
     document.getElementById("btn-again").addEventListener("click", function(){ if (G.mode === "online"){ toTitle(); } else startGame(); });
     document.getElementById("btn-totitle").addEventListener("click", toTitle);
