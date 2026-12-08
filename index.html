@@ -1014,6 +1014,16 @@
 
       /* ---------- 第11段階：オンラインマッチ（ロビー／切断表示） ---------- */
       #ov-netend{ z-index:60; }
+      /* マッチ確定時の相手の名刺カード：対戦画面の上に大きく出す（第11段階の追加） */
+      #ov-matchcard{ z-index:70; }
+      .matchcard-card{ text-align:center; max-width:520px; }
+      .matchcard-card h2{ margin-bottom:14px; }
+      .matchcard-prof{ margin:6px auto 12px; }
+      .matchcard-prof .prof-plate{ padding:14px 34px 16px; max-width:420px; }
+      .matchcard-prof .prof-title{ font-size:17px; }
+      .matchcard-prof .prof-name{ font-size:38px; max-width:360px; }
+      .matchcard-note{ font-size:16px; font-weight:700; margin:4px 0 2px; }
+      .matchcard-hint{ font-size:13px; opacity:.75; margin:0; }
       .on-code{ font-size:52px; font-weight:800; letter-spacing:.35em; text-align:center; color:#f7547d; font-variant-numeric:tabular-nums; margin:6px 0 2px; text-indent:.35em; }
       .on-code-label{ text-align:center; font-size:12.5px; font-weight:800; color:var(--ink-soft); letter-spacing:.1em; }
       #online-code-input{ font-family:inherit; font-size:24px; font-weight:800; letter-spacing:.3em; text-align:center; width:170px; padding:8px 6px 8px 14px; border:2px solid #f3d9e8; border-radius:12px; color:var(--ink); background:#fff8fb; font-variant-numeric:tabular-nums; }
@@ -1637,6 +1647,16 @@
         <div class="btns">
           <button class="btn ghost" id="btn-online-back">タイトルに戻る</button>
         </div>
+      </div>
+    </div>
+
+    <!-- マッチ確定時の相手の名刺カード：誰とマッチしたか大きく確認する（第11段階の追加） -->
+    <div class="overlay" id="ov-matchcard">
+      <div class="card matchcard-card">
+        <h2>対戦相手</h2>
+        <div class="prof in-flow matchcard-prof" id="matchcard-prof"><div class="prof-plate"><span class="prof-title"></span><span class="prof-name"></span></div></div>
+        <p class="matchcard-note">まもなく対戦開始！</p>
+        <p class="matchcard-hint">タップ／クリックで閉じる</p>
       </div>
     </div>
 
@@ -4166,13 +4186,14 @@
           function(){ G.state = "endless"; spawnPiece(E); }, renderEndless);
       } else if (G.state === "endless"){
         // 役がそろった時の演出中はタイマーを止める（本家仕様）。演出が終われば再開する
-        // 時間制限なし（EN.unlimited）では残り時間の概念自体がない：減算も時間切れ判定もせず、
-        // 経過時間（遊んだ時間）だけを通常と同じ物差しで数え続ける（記録・実績は共通）
+        // 時間制限なし（EN.unlimited）では残り時間の概念自体がない：減算も時間切れ判定もしない。
+        // タイマーも止める：経過時間は進めず、生存系の実績（180／300／600秒）と時間の記録は付かない
+        // （放置で取れてしまうのを防ぐため。図形・役・魔法力などのプレイ実績は通常通り付く）
         if (!fxBusy(E)){
           if (!EN.unlimited) EN.timeLeft -= dt / 1000;
-          EN.elapsed += dt / 1000;
+          if (!EN.unlimited) EN.elapsed += dt / 1000;
         }
-        achEndlessSurvival(); // 実績：180秒／300秒／600秒生存（1回の挑戦の経過時間で判定）
+        if (!EN.unlimited) achEndlessSurvival(); // 実績：180秒／300秒／600秒生存（1回の挑戦の経過時間で判定）
         if (!EN.unlimited && EN.timeLeft <= 0){
           EN.timeLeft = 0;
           endlessGameOver("time");
@@ -4315,10 +4336,12 @@
       if (G.mode !== "endless") return;
       if (G.state === "endless-over") return; // ゲームオーバー済みは endlessGameOver が記録済み
       if (EN.elapsed <= 0 && (EN.chants || 0) <= 0 && EN.shapes <= 0) return; // まだ何も始まっていない挑戦は記録しない
-      achEndlessSurvival(); // 180秒／300秒／600秒生存と隠し実績1800秒耐久の判定
+      // 時間制限なしでは生存系の実績も時間の記録も付けない（タイマー停止中）
+      if (!EN.unlimited) achEndlessSurvival(); // 180秒／300秒／600秒生存と隠し実績1800秒耐久の判定
       var cur = { time:Math.floor(EN.elapsed), shapes:EN.shapes, yaku:EN.yaku, connect:EN.connect, magic:EN.magicTotal, chants:EN.chants || 0 };
       var changed = false;
       ["time","shapes","yaku","connect","magic","chants"].forEach(function(k){
+        if (EN.unlimited && k === "time") return;
         if (cur[k] > (EN.best[k] || 0)){ EN.best[k] = cur[k]; changed = true; }
       });
       if (changed) saveBest();
@@ -4333,7 +4356,8 @@
       var cur = { time:Math.floor(EN.elapsed), shapes:EN.shapes, yaku:EN.yaku, connect:EN.connect, magic:EN.magicTotal };
       var isNew = {};
       ["time","shapes","yaku","connect","magic"].forEach(function(k){
-        isNew[k] = cur[k] > EN.best[k];
+        // 時間制限なしでは時間の記録は付けない（タイマー停止中。経過時間は0のまま）
+        isNew[k] = (EN.unlimited && k === "time") ? false : cur[k] > EN.best[k];
         if (isNew[k]) EN.best[k] = cur[k];
       });
       // 詠唱回数の自己ベストは結果表には出さないが、実績ウィンドウの進捗表示用にここで保存する
@@ -4341,7 +4365,7 @@
       saveBest();
       var labels = { time:"タイム", shapes:"図形作成数", yaku:"役作成数", connect:"合計コネクト数", magic:"合計魔法力" };
       var rows = ["time","shapes","yaku","connect","magic"].map(function(k){
-        var cv = k === "time" ? fmtTime(cur[k]) : cur[k].toLocaleString("ja-JP");
+        var cv = k === "time" ? (EN.unlimited ? "—" : fmtTime(cur[k])) : cur[k].toLocaleString("ja-JP");
         var bv = k === "time" ? fmtTime(EN.best[k]) : EN.best[k].toLocaleString("ja-JP");
         return '<div class="e-result-row"><span>' + labels[k] + (isNew[k] ? ' <span class="newrec">NEW RECORD!</span>' : "") +
           '</span><span class="rv">' + cv + ' <small>／ 最高 ' + bv + "</small></span></div>";
@@ -4407,7 +4431,7 @@
       E._prevPen = E.penalty;
       // SCOREパネル：現在の記録（このラン）と最高記録（保存済みベスト）
       var scSet = function(id, v){ var el = document.getElementById(id); if (el && el._v !== v){ el._v = v; el.textContent = v; } };
-      scSet("sc-cur-time", fmtTimeH(EN.elapsed)); scSet("sc-best-time", fmtTimeH(EN.best.time));
+      scSet("sc-cur-time", EN.unlimited ? "—" : fmtTimeH(EN.elapsed)); scSet("sc-best-time", fmtTimeH(EN.best.time));
       scSet("sc-cur-shapes", EN.shapes + "個"); scSet("sc-best-shapes", EN.best.shapes + "個");
       scSet("sc-cur-yaku", EN.yaku + "個"); scSet("sc-best-yaku", EN.best.yaku + "個");
       scSet("sc-cur-connect", EN.connect + "個"); scSet("sc-best-connect", EN.best.connect + "個");
@@ -4789,6 +4813,7 @@
     NET.setStatus = function(t){ document.getElementById("on-status").textContent = t || ""; };
     NET.roomStatus = function(t){ document.getElementById("on-room-status").textContent = t || ""; };
     NET.cleanup = function(){
+      hideMatchCard();
       NET.active = false; NET.connected = false; NET.inMatch = false;
       NET.myReady = false; NET.peerReady = false; NET.peerProfile = null;
       NET.atResult = false; NET.myRematch = false; NET.peerRematch = false; NET.peerGone = false;
@@ -4975,7 +5000,24 @@
       if (!NET.active) return;
       document.getElementById("ov-online").classList.remove("show");
       startOnlineMatch();
+      showMatchCard(); // マッチ確定時に相手の名刺を大きく出す（誰とマッチしたか確認するため）
     };
+    // マッチ確定時の相手の名刺カード：対戦画面の上に大きく出し、3秒で自動的に閉じる
+    // （タップ／クリックでも閉じられる。試合自体は裏でカウントダウンから進む）
+    var matchcardTimer = null;
+    function showMatchCard(){
+      var ov = document.getElementById("ov-matchcard");
+      if (!ov || !NET.peerProfile) return; // 相手のプロフィールが未着なら出さない（対戦画面の名札は別途出る）
+      applyProfileTo(document.getElementById("matchcard-prof"), NET.peerProfile);
+      ov.classList.add("show");
+      if (matchcardTimer) clearTimeout(matchcardTimer);
+      matchcardTimer = setTimeout(hideMatchCard, 3000);
+    }
+    function hideMatchCard(){
+      var ov = document.getElementById("ov-matchcard");
+      if (ov) ov.classList.remove("show");
+      if (matchcardTimer){ clearTimeout(matchcardTimer); matchcardTimer = null; }
+    }
     // 精算の確定依頼：ゲストは最終スナップショットをホストへ送って待つ。ホストは即計算する
     NET.requestSettle = function(){
       if (G.settlePending) return;
@@ -5001,7 +5043,7 @@
         // 相手のプロフィールは信用しない：名前は10文字までに切り詰め、色・称号は
         // こちらの一覧にある値だけを採用する（表示は textContent なのでHTMLにはならない）
         var sp = sanitizeProfile(d.prof);
-        if (sp){ NET.peerProfile = sp; if (NET.inMatch) updateProfiles(); }
+        if (sp){ NET.peerProfile = sp; if (NET.inMatch){ updateProfiles(); var mc = document.getElementById("ov-matchcard"); if (mc && mc.classList.contains("show")) applyProfileTo(document.getElementById("matchcard-prof"), sp); } }
       }
       else if (d.t === "start"){ NET.beginMatch(); }
       else if (d.t === "rematch"){
@@ -5107,6 +5149,7 @@
     document.getElementById("btn-online-host").addEventListener("click", function(){ NET.host(); });
     document.getElementById("btn-online-join").addEventListener("click", function(){ NET.join(); });
     document.getElementById("btn-online-ready").addEventListener("click", function(){ NET.ready(); });
+    document.getElementById("ov-matchcard").addEventListener("click", hideMatchCard);
     document.getElementById("btn-netend-title").addEventListener("click", function(){
       document.getElementById("ov-netend").classList.remove("show");
       toTitle();
